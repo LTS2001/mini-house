@@ -1,19 +1,20 @@
-import { View } from "@tarojs/components";
-import { useEffect, useState } from "react";
-import { Tabbar } from "@nutui/nutui-react-taro";
-import Taro from "@tarojs/taro";
+import { useEffect, useState } from 'react';
+import Taro from '@tarojs/taro';
+import { View } from '@tarojs/components';
+import { Tabbar } from '@nutui/nutui-react-taro';
 
-import HomeImg from "@/static/images/tabbar/home.png";
-import HomeImgSelected from "@/static/images/tabbar/home-select.png";
-import MyImg from "@/static/images/tabbar/user.png";
-import MyImgSelected from "@/static/images/tabbar/user-select.png";
-import TabbarIconComp from "@/components/tabbarIcon";
+import HomeImg from '@/static/images/tabbar/home.png';
+import HomeImgSelected from '@/static/images/tabbar/home-select.png';
+import MyImg from '@/static/images/tabbar/user.png';
+import MyImgSelected from '@/static/images/tabbar/user-select.png';
+import TabbarIconComp from '@/components/tabbarIcon';
 
-import LandlordHomeComp from "./landlord/home";
-import LandlordUserComp from "./landlord/user";
-import TenantHomeComp from "./tenant/home";
-import TenantUserComp from "./tenant/user";
-import TenantMarketComp from "./tenant/market";
+import LandlordHomeComp from './landlord/home';
+import LandlordUserComp from './landlord/user';
+import TenantHomeComp from './tenant/home';
+import TenantUserComp from './tenant/user';
+import TenantMarketComp from './tenant/market';
+import Navbar from '@/auxiliary/components/navbar';
 
 interface ITabbar {
   text: string;
@@ -25,13 +26,13 @@ interface ITabbar {
 export default function TabbarComp() {
   const landlordList: ITabbar[] = [
     {
-      text: "首页",
+      text: '首页',
       icon: <TabbarIconComp src={HomeImg} />,
       iconSelected: <TabbarIconComp src={HomeImgSelected} />,
       comp: <LandlordHomeComp />,
     },
     {
-      text: "我的",
+      text: '我的',
       icon: <TabbarIconComp src={MyImg} />,
       iconSelected: <TabbarIconComp src={MyImgSelected} />,
       comp: <LandlordUserComp />,
@@ -40,19 +41,19 @@ export default function TabbarComp() {
 
   const tenantList: ITabbar[] = [
     {
-      text: "首页",
+      text: '首页',
       icon: <TabbarIconComp src={HomeImg} />,
       iconSelected: <TabbarIconComp src={HomeImgSelected} />,
       comp: <TenantHomeComp />,
     },
     {
-      text: "看市场",
+      text: '看市场',
       icon: <TabbarIconComp src={MyImg} />,
       iconSelected: <TabbarIconComp src={MyImgSelected} />,
       comp: <TenantMarketComp />,
     },
     {
-      text: "我的",
+      text: '我的',
       icon: <TabbarIconComp src={MyImg} />,
       iconSelected: <TabbarIconComp src={MyImgSelected} />,
       comp: <TenantUserComp />,
@@ -64,8 +65,8 @@ export default function TabbarComp() {
    * 获取身份
    */
   const getIdentity = () => {
-    const identity = Taro.getStorageSync("identity");
-    if (identity === "tenant") {
+    const identity = Taro.getStorageSync('identity');
+    if (identity === 'tenant') {
       setTabbarList(tenantList);
     } else {
       setTabbarList(landlordList);
@@ -83,7 +84,7 @@ export default function TabbarComp() {
   };
 
   return (
-    <View>
+    <Navbar>
       <View className='tabbar-page'>{tabbarList[activeIdx]?.comp}</View>
       <Tabbar fixed onSwitch={handleSwitch} defaultValue={activeIdx}>
         {tabbarList.map((item, idx) => {
@@ -96,6 +97,6 @@ export default function TabbarComp() {
           );
         })}
       </Tabbar>
-    </View>
+    </Navbar>
   );
 }
