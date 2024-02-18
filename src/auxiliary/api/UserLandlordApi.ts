@@ -1,7 +1,7 @@
 import request from "../request";
 
 
-const prefix = '/landlord';
+const prefix = '/user/landlord';
 
 export default class UserLandlordApi {
 
@@ -25,8 +25,20 @@ export default class UserLandlordApi {
   static getUser() {
     return request({
       method: 'GET',
-      url: `${prefix}/user`,
+      url: `${prefix}`,
       data: null,
+    })
+  }
+
+  /**
+   * 更新用户
+   * @param data 需要更新的数据
+   */
+  static updateUser(data: { name?: string, remark?: string }) {
+    return request({
+      method: 'PUT',
+      url: `${prefix}`,
+      data,
     })
   }
 }

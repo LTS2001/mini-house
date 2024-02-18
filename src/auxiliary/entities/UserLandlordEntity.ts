@@ -8,7 +8,7 @@ export declare namespace UserLandlordEntity {
     /**
      * 备注
      */
-    remark: string | null;
+    remark?: string;
     /**
      * 手机号
      */
@@ -16,34 +16,35 @@ export declare namespace UserLandlordEntity {
     /**
      * 微信openId
      */
-    openId: string | null;
+    openId?: string;
     /**
      * 微信unionId
      */
-    unionId: string | null;
+    unionId?: string;
     /**
      * 微信sessionKey
      */
-    sessionKey: string | null;
+    sessionKey?: string;
     /**
      * 用户来源->1：微信
      */
-    sourceType: number | null;
+    sourceType?: number;
     /**
      * 状态->1：正常，2：停用，3：删除
      */
-    status: number | null;
+    status?: number;
     /**
      * 头像
      */
-    headImg: string | null;
+    headImg?: string;
     /**
      * 创建日期
      */
-    createdAt: Date | null;
+    createdAt?: Date;
     /**
      * 最近更新日期
      */
-    updatedAt: Date | null;
+    updatedAt?: Date;
   }
+
 }

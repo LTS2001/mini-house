@@ -36,4 +36,81 @@
     color: var(--font-second);
     font-size: 32px;
   }
+
+  .house-page-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .house-list-container {
+    padding: 20px;
+    height: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-second);
+  }
+
+  .house-card {
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    box-shadow: 5px 5px 10px #b7b7b7;
+    border-radius: 8px;
+    background-color: var(--bg-first);
+  }
+
+  .house-name {
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--split-line);
+  }
+
+  .house-content {
+    display: flex;
+    padding-top: 8px;
+  }
+
+  .img-wrap {
+    display: flex;
+    align-items: center;
+
+    image {
+      width: 100px;
+    }
+  }
+
+  .info-wrap {
+    flex: 1;
+    margin-left: 8px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--font-fourth);
+
+    .label {
+      white-space: nowrap;
+      color: var(--font-first);
+    }
+
+    .price {
+      font-size: 16px;
+      color: var(--mini-first);
+    }
+  }
+
+  .info-address {
+    width: calc(100vw - 200px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: space-around;
+    margin: 24px 0 12px;
+  }
 }

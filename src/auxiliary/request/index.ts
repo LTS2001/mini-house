@@ -1,5 +1,6 @@
 import Taro from '@tarojs/taro';
 import Authentication from '../constant/Authentication';
+import ResponseCode from "@/auxiliary/constant/ResponseCode";
 
 const baseurl: string = 'http://192.168.1.5:7001';
 
@@ -7,6 +8,8 @@ const baseurl: string = 'http://192.168.1.5:7001';
  * 请求拦截器与响应拦截器
  */
 Taro.addInterceptor((chain: Taro.Chain) => {
+  Taro.hideLoading();
+  Taro.showLoading();
   // 请求拦截器
   Object.assign(chain.requestParams, {
     url: baseurl + chain.requestParams.url,
@@ -22,11 +25,11 @@ Taro.addInterceptor((chain: Taro.Chain) => {
     .then((res: any) => {
       // 客户端与服务联系成功
       if (res.statusCode === 200) {
-        if (res.header.token) {
-          Taro.setStorageSync(Authentication.Token, res.header.token);
+        if (res.header.Token) {
+          Taro.setStorageSync(Authentication.Token, res.header.Token);
         }
-        // 获取服务器成功的数据-----------------> 目前有问题，后续完善
-        if (res.data) {
+        // 获取服务器成功的数据
+        if (res.data && res.data?.code === ResponseCode.success) {
           return res.data?.data;
         } else {
           return Promise.reject(res.data);
@@ -36,7 +39,14 @@ Taro.addInterceptor((chain: Taro.Chain) => {
     })
     .catch((error: any) => {
       // 代表与服务器联系失败
+      Taro.showToast({
+        title: error.errMsg,
+        icon: 'error'
+      })
       return Promise.reject(error);
+    })
+    .finally(() => {
+      Taro.hideLoading();
     });
 });
 
@@ -51,7 +61,7 @@ export default function <T = any>(params: {
   url: string;
   data: T;
 }) {
-  const { url, method, data } = params;
+  const {url, method, data} = params;
   return Taro.request({
     url,
     method,

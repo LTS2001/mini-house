@@ -12,7 +12,15 @@ export default class UserLandlordBusiness {
   /**
    * 获取当前用户信息
    */
-  static getUserLandlord(){
+  static getUserLandlord() {
     return UserLandlordApi.getUser();
+  }
+
+  /**
+   * 更新用户信息
+   * @param data 需要更新的数据
+   */
+  static updateUserLandlord(data: { name?: string, remark?: string }) {
+    return UserLandlordApi.updateUser(data);
   }
 }

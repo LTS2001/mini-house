@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import {useEffect, useState} from 'react';
 import Taro from '@tarojs/taro';
-import { View } from '@tarojs/components';
-import { Tabbar } from '@nutui/nutui-react-taro';
+import {View} from '@tarojs/components';
+import {Tabbar} from '@nutui/nutui-react-taro';
 
 import HomeImg from '@/static/images/tabbar/home.png';
 import HomeImgSelected from '@/static/images/tabbar/home-select.png';
@@ -27,36 +27,36 @@ export default function TabbarComp() {
   const landlordList: ITabbar[] = [
     {
       text: '首页',
-      icon: <TabbarIconComp src={HomeImg} />,
-      iconSelected: <TabbarIconComp src={HomeImgSelected} />,
-      comp: <LandlordHomeComp />,
+      icon: <TabbarIconComp src={HomeImg}/>,
+      iconSelected: <TabbarIconComp src={HomeImgSelected}/>,
+      comp: <LandlordHomeComp/>,
     },
     {
       text: '我的',
-      icon: <TabbarIconComp src={MyImg} />,
-      iconSelected: <TabbarIconComp src={MyImgSelected} />,
-      comp: <LandlordUserComp />,
+      icon: <TabbarIconComp src={MyImg}/>,
+      iconSelected: <TabbarIconComp src={MyImgSelected}/>,
+      comp: <LandlordUserComp/>,
     },
   ];
 
   const tenantList: ITabbar[] = [
     {
       text: '首页',
-      icon: <TabbarIconComp src={HomeImg} />,
-      iconSelected: <TabbarIconComp src={HomeImgSelected} />,
-      comp: <TenantHomeComp />,
+      icon: <TabbarIconComp src={HomeImg}/>,
+      iconSelected: <TabbarIconComp src={HomeImgSelected}/>,
+      comp: <TenantHomeComp/>,
     },
     {
       text: '看市场',
-      icon: <TabbarIconComp src={MyImg} />,
-      iconSelected: <TabbarIconComp src={MyImgSelected} />,
-      comp: <TenantMarketComp />,
+      icon: <TabbarIconComp src={MyImg}/>,
+      iconSelected: <TabbarIconComp src={MyImgSelected}/>,
+      comp: <TenantMarketComp/>,
     },
     {
       text: '我的',
-      icon: <TabbarIconComp src={MyImg} />,
-      iconSelected: <TabbarIconComp src={MyImgSelected} />,
-      comp: <TenantUserComp />,
+      icon: <TabbarIconComp src={MyImg}/>,
+      iconSelected: <TabbarIconComp src={MyImgSelected}/>,
+      comp: <TenantUserComp/>,
     },
   ];
 
@@ -85,7 +85,18 @@ export default function TabbarComp() {
 
   return (
     <Navbar>
-      <View className='tabbar-page'>{tabbarList[activeIdx]?.comp}</View>
+      {
+        tabbarList.map((item, idx) => {
+          return (
+            <View
+              className='tabbar-page'
+              style={{display: idx === activeIdx ? 'block' : 'none'}}
+            >
+              {item.comp}
+            </View>
+          )
+        })
+      }
       <Tabbar fixed onSwitch={handleSwitch} defaultValue={activeIdx}>
         {tabbarList.map((item, idx) => {
           return (
