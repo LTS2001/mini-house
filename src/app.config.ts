@@ -1,17 +1,14 @@
 export default defineAppConfig({
   pages: [
     'pages/identity/index',
-    'pages/addHouse/index',
+    'pages/enterHouse/index',
     'pages/tabbar/index',
     'pages/login/index',
     'pages/selfInfo/index',
-    'pages/modifyName/index',
+    'pages/houseInfo/index',
   ],
   window: {
-    backgroundTextStyle: 'light',
-    navigationBarBackgroundColor: '#fff',
-    navigationBarTitleText: 'WeChat',
-    navigationBarTextStyle: 'white',
+    navigationStyle: 'custom',
   },
   requiredPrivateInfos: ['chooseLocation', 'choosePoi', 'getFuzzyLocation'],
 });

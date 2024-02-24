@@ -1,18 +1,18 @@
-import {Image, View, Button} from "@tarojs/components";
-import settingImg from "@/static/images/icon/setting.png";
-import maintenanceImg from "@/static/images/icon/maintenance.png";
-import leaseImg from "@/static/images/icon/lease.png";
-import arrowImg from "@/static/images/icon/arrow-right.png";
-import "./index.less";
-import Taro, {useDidShow} from "@tarojs/taro";
-import {useEffect, useState} from "react";
-import UserLandlordBusiness from "@/auxiliary/business/UserLandlordBusiness";
-import {UserLandlordEntity} from "@/auxiliary/entities/UserLandlordEntity";
-import Authentication from "@/auxiliary/constant/Authentication";
-import {Popup} from "@nutui/nutui-react-taro";
-import ImgUrl from "@/auxiliary/constant/ImgUrl";
+import { Image, View, Button } from '@tarojs/components';
+import settingImg from '@/static/images/icon/setting.png';
+import maintenanceImg from '@/static/images/icon/maintenance.png';
+import leaseImg from '@/static/images/icon/lease.png';
+import arrowImg from '@/static/images/icon/arrow-right.png';
+import './index.less';
+import Taro, { useDidShow } from '@tarojs/taro';
+import { useEffect, useState } from 'react';
+import UserLandlordBusiness from '@/auxiliary/business/UserLandlordBusiness';
+import { UserLandlordEntity } from '@/auxiliary/entities/UserLandlordEntity';
+import Authentication from '@/auxiliary/constant/Authentication';
+import ImgUrl from '@/auxiliary/constant/ImgUrl';
 import defaultLandlord from '@/static/images/identity/landlord.png';
-// import defaultTenant from '@/static/images/identity/tenant.png';
+import AlterComp from '@/components/alter';
+import houseStore from '@/stores/HouseStore';
 
 function User() {
   // 用户信息
@@ -29,7 +29,7 @@ function User() {
     isLogin ? Taro.navigateTo({
       url: '/pages/selfInfo/index'
     }) : Taro.navigateTo({
-      url: "/pages/login/index",
+      url: '/pages/login/index',
     });
   };
 
@@ -44,8 +44,8 @@ function User() {
     } catch (e) {
       setIsLogin(false);
       Taro.showToast({
-        title: "请登录！",
-        icon: "error",
+        title: '请登录！',
+        icon: 'error',
       });
     }
   };
@@ -66,10 +66,13 @@ function User() {
     setIsLogin(false);
     Taro.removeStorageSync(Authentication.Token);
     Taro.showToast({
-      title: "已退出登录！",
+      title: '已退出登录！',
     });
   };
 
+  /**
+   * 隐藏退出登录提示框
+   */
   const hideLogoutPopup = () => {
     setIsLogout(false);
   };
@@ -81,20 +84,20 @@ function User() {
   return (
     <View className='user-container light'>
       <View
-        onClick={toLogin}
+        onClick={ toLogin }
         className='header'
       >
         <Image
-          src={user?.headImg ? `${ImgUrl.serverRoot}/${user?.headImg}` : defaultLandlord}
+          src={ user?.headImg ? `${ ImgUrl.serverRoot }/${ user?.headImg }` : defaultLandlord }
           className='header-img'
         />
         <View className='header-name font-bold'>
-          {isLogin ? user?.name : "请登录"}
+          { isLogin ? user?.name : '请登录' }
         </View>
       </View>
       <View className='info'>
         <View className='have-house'>
-          <View className='count font-bold'>0</View>
+          <View className='count font-bold'>{ houseStore.houseNumberTotal }</View>
           <View className='title'>已有房屋</View>
         </View>
         <View className='have-tenant'>
@@ -103,44 +106,28 @@ function User() {
         </View>
       </View>
       <View className='body'>
-        <View className='setting' onClick={() => Taro.navigateTo({url: '/pages/selfInfo/index'})}>
-          <Image src={settingImg} className='icon'/>
+        <View className='setting' onClick={ () => Taro.navigateTo({url: '/pages/selfInfo/index'}) }>
+          <Image src={ settingImg } className='icon'/>
           <View className='text'>个人设置</View>
-          <Image src={arrowImg} className='arrow-icon'/>
+          <Image src={ arrowImg } className='arrow-icon'/>
         </View>
         <View className='maintenance'>
-          <Image src={maintenanceImg} className='icon'/>
+          <Image src={ maintenanceImg } className='icon'/>
           <View className='text'>房屋报修</View>
-          <Image src={arrowImg} className='arrow-icon'/>
+          <Image src={ arrowImg } className='arrow-icon'/>
         </View>
         <View className='lease'>
-          <Image src={leaseImg} className='icon'/>
+          <Image src={ leaseImg } className='icon'/>
           <View className='text'>租赁申请</View>
-          <Image src={arrowImg} className='arrow-icon'/>
+          <Image src={ arrowImg } className='arrow-icon'/>
         </View>
       </View>
-      {isLogin && (
-        <Button className='logout-btn' onClick={() => setIsLogout(true)}>
+      { isLogin && (
+        <Button className='logout-btn' onClick={ () => setIsLogout(true) }>
           退出登录
         </Button>
-      )}
-      <Popup
-        visible={isLogout}
-        onClose={hideLogoutPopup}
-        closeable
-        className='logout-popup'
-      >
-        <View className='title font-bold'>温馨提示</View>
-        <View className='main'>您确定要退出登录吗？</View>
-        <View className='btn-group'>
-          <Button className='cancel' onClick={hideLogoutPopup}>
-            取消
-          </Button>
-          <Button className='confirm' onClick={logout}>
-            确定
-          </Button>
-        </View>
-      </Popup>
+      ) }
+      <AlterComp visible={ isLogout } onClose={ hideLogoutPopup } onConfirm={ logout } content='您确定要退出登录吗？'/>
     </View>
   );
 }

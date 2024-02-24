@@ -1,0 +1,66 @@
+.house-info-container {
+  background-color: var(--bg-second);
+
+  .house-img-container {
+    display: flex;
+    overflow: scroll;
+    background-color: var(--bg-first);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .house-img image {
+    margin: 10px 0 10px 10px;
+    width: 80vw;
+    height: 200px;
+  }
+
+  .one-img image {
+    width: calc(100vw - 20px);
+  }
+
+  .house-img:last-of-type image {
+    margin-right: 10px;
+  }
+
+  .collect-fees,
+  .house-message {
+    margin: 16px 0;
+    background-color: var(--bg-first);
+    overflow: hidden;
+
+    .title {
+      font-size: 20px;
+      margin: 16px 0 8px 16px;
+    }
+
+    .text {
+      margin-right: 64px;
+      white-space: nowrap;
+    }
+  }
+
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--split-line);
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+  }
+
+  .collect-fees-content {
+    color: var(--font-fifth);
+  }
+
+  .unit {
+    color: var(--font-third);
+  }
+
+}

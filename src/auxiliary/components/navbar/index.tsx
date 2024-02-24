@@ -1,8 +1,8 @@
-import {Text, View} from '@tarojs/components';
-import {useEffect, useState} from "react";
+import { Text, View } from '@tarojs/components';
+import { useEffect, useState } from 'react';
 import Taro from '@tarojs/taro';
-import {ArrowLeft} from '@nutui/icons-react-taro'
-import M from './index.module.less';
+import { ArrowLeft } from '@nutui/icons-react-taro';
+import './index.less';
 
 interface IProps {
   className?: string;
@@ -16,7 +16,7 @@ interface IProps {
 
 function Navbar(props: IProps) {
 
-  const [navbarHeight, setNavbarHeight] = useState(0)
+  const [navbarHeight, setNavbarHeight] = useState(0);
 
   useEffect(() => {
     const {statusBarHeight} = Taro.getSystemInfoSync();
@@ -32,9 +32,9 @@ function Navbar(props: IProps) {
       color = 'var(--font-first)'
     } = props;
     return (
-      <View className={`light ${className}`}>
+      <View className={ `light ${ className }` }>
         <View
-          className={`font-bold ${M['page-navbar']}`}
+          className='font-bold page-navbar'
           style={
             {
               display: mode ? 'flex' : 'none',
@@ -43,10 +43,11 @@ function Navbar(props: IProps) {
               color
             }
           }>
-          {mode === 'back' ? <ArrowLeft className={M['navbar-left-arrow']} onClick={() => Taro.navigateBack()}/> : null}
-          <Text>{title}</Text>
+          { mode === 'back' ?
+            <ArrowLeft className='navbar-left-arrow' onClick={ () => Taro.navigateBack() }/> : null }
+          <Text>{ title }</Text>
         </View>
-        {props.children}
+        { props.children }
       </View>
     );
   })();

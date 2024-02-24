@@ -54,6 +54,8 @@
     "@tarojs/shared": "3.6.20",
     "@tarojs/taro": "3.6.20",
     "axios": "^1.6.3",
+    "mobx": "^6.12.0",
+    "mobx-react": "^9.1.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "react-refresh": "^0.11.0"
