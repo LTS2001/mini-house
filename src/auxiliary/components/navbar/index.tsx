@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Taro from '@tarojs/taro';
 import { ArrowLeft } from '@nutui/icons-react-taro';
 import './index.less';
+import { observer } from 'mobx-react-lite';
 
 interface IProps {
   className?: string;
@@ -10,6 +11,8 @@ interface IProps {
   bgColor?: string;
   mode?: 'back' | 'home';
   color?: string;
+  isSlot?: boolean;
+  SlotComp?: Function;
 
   [pro: string]: any;
 }
@@ -29,7 +32,9 @@ function Navbar(props: IProps) {
       title = '',
       bgColor = 'var(--bg-first)',
       mode = '',
-      color = 'var(--font-first)'
+      color = 'var(--font-first)',
+      isSlot = false,
+      SlotComp
     } = props;
     return (
       <View className={ `light ${ className }` }>
@@ -38,14 +43,25 @@ function Navbar(props: IProps) {
           style={
             {
               display: mode ? 'flex' : 'none',
-              height: navbarHeight + 'px',
+              minHeight: navbarHeight + 'px',
+              paddingTop: (navbarHeight - 36) + 'px',
               backgroundColor: bgColor,
               color
             }
           }>
-          { mode === 'back' ?
-            <ArrowLeft className='navbar-left-arrow' onClick={ () => Taro.navigateBack() }/> : null }
-          <Text>{ title }</Text>
+          {
+            isSlot ?
+              SlotComp && SlotComp() :
+              (<>
+                {
+                  mode === 'back' ?
+                    <ArrowLeft className='navbar-left-arrow' onClick={ () => Taro.navigateBack() }/> :
+                    null
+                }
+                <Text>{ title }</Text>
+              </>)
+          }
+
         </View>
         { props.children }
       </View>
@@ -53,4 +69,4 @@ function Navbar(props: IProps) {
   })();
 }
 
-export default Navbar;
+export default observer(Navbar);

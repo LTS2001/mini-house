@@ -1,52 +1,62 @@
-import Taro from '@tarojs/taro';
-import Authentication from '../constant/Authentication';
-import ResponseCode from "@/auxiliary/constant/ResponseCode";
-
-const baseurl: string = 'http://192.168.1.5:7001';
+import {
+  hideLoading,
+  showLoading,
+  addInterceptor,
+  Chain,
+  showToast,
+  request
+} from '@tarojs/taro';
+import ResponseCode from '@/auxiliary/constant/ResponseCode';
+import authenticateStore from '@/stores/AuthenticateStore';
 
 /**
  * 请求拦截器与响应拦截器
  */
-Taro.addInterceptor((chain: Taro.Chain) => {
-  Taro.hideLoading();
-  Taro.showLoading();
+addInterceptor((chain: Chain) => {
+  hideLoading();
+  showLoading();
   // 请求拦截器
   Object.assign(chain.requestParams, {
-    url: baseurl + chain.requestParams.url,
     timeout: 5000,
     header: {
-      authorization: Taro.getStorageSync(Authentication.Token),
+      authorization: authenticateStore.token,
     },
   });
-
   // 响应拦截器
   return chain
     .proceed(chain.requestParams)
     .then((res: any) => {
+      hideLoading();
       // 客户端与服务联系成功
       if (res.statusCode === 200) {
         if (res.header.Token) {
-          Taro.setStorageSync(Authentication.Token, res.header.Token);
+          // 后端返回了Token字段，说明是登录接口请求成功
+          authenticateStore.setLoginState(true, res.header.Token);
         }
-        // 获取服务器成功的数据
-        if (res.data && res.data?.code === ResponseCode.success) {
+        if (res.data && res.data.code === ResponseCode.SUCCESS) {// 获取服务器成功的数据
           return res.data?.data;
+        } else if (res.data && res.data.code === ResponseCode.NOT_LOGIN_ERROR) {//未登录
+          authenticateStore.setLoginState(false);
+          showToast({title: '未登录', icon: 'error'});
+          return new Promise(() => {
+          });
+        } else if (res.data?.status === 0) { // 腾讯地图api
+          return res.data;
         } else {
-          return Promise.reject(res.data);
+          showToast({title: res.data.message, icon: 'error'});
+          return new Promise(() => {
+          });
         }
       }
       return Promise.reject(res);
     })
     .catch((error: any) => {
       // 代表与服务器联系失败
-      Taro.showToast({
-        title: error.errMsg,
+      showToast({
+        title: '出错了！',
         icon: 'error'
-      })
+      });
       return Promise.reject(error);
-    })
-    .finally(() => {
-      Taro.hideLoading();
     });
 });
 
@@ -62,7 +72,7 @@ export default function <T = any>(params: {
   data: T;
 }) {
   const {url, method, data} = params;
-  return Taro.request({
+  return request({
     url,
     method,
     data,

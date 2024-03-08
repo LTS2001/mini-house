@@ -1,20 +1,22 @@
-import {useEffect, useState} from 'react';
-import Taro from '@tarojs/taro';
-import {View} from '@tarojs/components';
-import {Tabbar} from '@nutui/nutui-react-taro';
-
+import { useEffect, useState } from 'react';
+import { View } from '@tarojs/components';
+import { Tabbar } from '@nutui/nutui-react-taro';
 import HomeImg from '@/static/images/tabbar/home.png';
 import HomeImgSelected from '@/static/images/tabbar/home-select.png';
 import MyImg from '@/static/images/tabbar/user.png';
 import MyImgSelected from '@/static/images/tabbar/user-select.png';
-import TabbarIconComp from '@/components/tabbarIcon';
-
+import HouseMarketImg from '@/static/images/tabbar/house-market.png';
+import HouseMarketImgSelected from '@/static/images/tabbar/house-market-select.png';
+import TabbarIconComp from '@/components/TabbarIcon';
 import LandlordHomeComp from './landlord/home';
 import LandlordUserComp from './landlord/user';
 import TenantHomeComp from './tenant/home';
 import TenantUserComp from './tenant/user';
 import TenantMarketComp from './tenant/market';
 import Navbar from '@/auxiliary/components/navbar';
+import authenticateStore from '@/stores/AuthenticateStore';
+import Authentication from '@/auxiliary/constant/Authentication';
+import './index.less';
 
 interface ITabbar {
   text: string;
@@ -27,14 +29,14 @@ export default function TabbarComp() {
   const landlordList: ITabbar[] = [
     {
       text: '首页',
-      icon: <TabbarIconComp src={HomeImg}/>,
-      iconSelected: <TabbarIconComp src={HomeImgSelected}/>,
+      icon: <TabbarIconComp src={ HomeImg }/>,
+      iconSelected: <TabbarIconComp src={ HomeImgSelected }/>,
       comp: <LandlordHomeComp/>,
     },
     {
       text: '我的',
-      icon: <TabbarIconComp src={MyImg}/>,
-      iconSelected: <TabbarIconComp src={MyImgSelected}/>,
+      icon: <TabbarIconComp src={ MyImg }/>,
+      iconSelected: <TabbarIconComp src={ MyImgSelected }/>,
       comp: <LandlordUserComp/>,
     },
   ];
@@ -42,20 +44,20 @@ export default function TabbarComp() {
   const tenantList: ITabbar[] = [
     {
       text: '首页',
-      icon: <TabbarIconComp src={HomeImg}/>,
-      iconSelected: <TabbarIconComp src={HomeImgSelected}/>,
+      icon: <TabbarIconComp src={ HomeImg }/>,
+      iconSelected: <TabbarIconComp src={ HomeImgSelected }/>,
       comp: <TenantHomeComp/>,
     },
     {
       text: '看市场',
-      icon: <TabbarIconComp src={MyImg}/>,
-      iconSelected: <TabbarIconComp src={MyImgSelected}/>,
+      icon: <TabbarIconComp src={ HouseMarketImg }/>,
+      iconSelected: <TabbarIconComp src={ HouseMarketImgSelected }/>,
       comp: <TenantMarketComp/>,
     },
     {
       text: '我的',
-      icon: <TabbarIconComp src={MyImg}/>,
-      iconSelected: <TabbarIconComp src={MyImgSelected}/>,
+      icon: <TabbarIconComp src={ MyImg }/>,
+      iconSelected: <TabbarIconComp src={ MyImgSelected }/>,
       comp: <TenantUserComp/>,
     },
   ];
@@ -65,10 +67,9 @@ export default function TabbarComp() {
    * 获取身份
    */
   const getIdentity = () => {
-    const identity = Taro.getStorageSync('identity');
-    if (identity === 'tenant') {
+    if (authenticateStore.identity === Authentication.TENANT) { // 租客
       setTabbarList(tenantList);
-    } else {
+    } else if (authenticateStore.identity === Authentication.LANDLORD) { // 房东
       setTabbarList(landlordList);
     }
   };
@@ -77,7 +78,7 @@ export default function TabbarComp() {
     getIdentity();
   }, []);
 
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [activeIdx, setActiveIdx] = useState(1);
 
   const handleSwitch = (idx: number) => {
     setActiveIdx(idx);
@@ -90,23 +91,23 @@ export default function TabbarComp() {
           return (
             <View
               className='tabbar-page'
-              style={{display: idx === activeIdx ? 'block' : 'none'}}
+              style={ {display: idx === activeIdx ? 'block' : 'none'} }
             >
-              {item.comp}
+              { item.comp }
             </View>
-          )
+          );
         })
       }
-      <Tabbar fixed onSwitch={handleSwitch} defaultValue={activeIdx}>
-        {tabbarList.map((item, idx) => {
+      <Tabbar fixed onSwitch={ handleSwitch } defaultValue={ activeIdx }>
+        { tabbarList.map((item, idx) => {
           return (
             <Tabbar.Item
-              key={idx}
-              title={item.text}
-              icon={idx === activeIdx ? item.iconSelected : item.icon}
+              key={ idx }
+              title={ item.text }
+              icon={ idx === activeIdx ? item.iconSelected : item.icon }
             />
           );
-        })}
+        }) }
       </Tabbar>
     </Navbar>
   );

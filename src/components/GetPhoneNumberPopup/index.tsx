@@ -10,6 +10,7 @@ interface IProps {
   visible: boolean;
   onClose?: Function;
   onConfirm?: Function;
+  phone: string;
 }
 
 export default function GetPhoneNumberPopup(props: IProps) {
@@ -18,8 +19,18 @@ export default function GetPhoneNumberPopup(props: IProps) {
     className,
     visible,
     onClose,
-    onConfirm
+    onConfirm,
+    phone
   } = props;
+
+  /**
+   * 处理手机私密
+   */
+  const handlePhonePrivacy = () => {
+    const prefix = phone.slice(0, 3);
+    const suffix = phone.slice(phone.length - 4, phone.length);
+    return `${ prefix }****${ suffix }`;
+  };
 
   /**
    * 处理popup关闭
@@ -52,7 +63,7 @@ export default function GetPhoneNumberPopup(props: IProps) {
         <View className='explain-body'>为了更好的服务客户</View>
       </View>
       <View className='phone'>
-        <View className='phone-number font-bold'>181****5362</View>
+        <View className='phone-number font-bold'>{ handlePhonePrivacy() }</View>
         <View className='phone-explain'>微信绑定号码</View>
         <Image className='phone-icon' src={ GreenCheckmarkImg }/>
       </View>

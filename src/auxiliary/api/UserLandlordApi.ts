@@ -1,7 +1,8 @@
-import request from "../request";
+import request from '../request';
+import MainBusinessConstant from '@/auxiliary/constant/MainBusinessConstant';
 
-
-const prefix = '/user/landlord';
+const ROOT = MainBusinessConstant.ROOT_SERVER;
+const PREFIX = '/user/landlord';
 
 export default class UserLandlordApi {
 
@@ -12,11 +13,11 @@ export default class UserLandlordApi {
   static login(phone: string) {
     return request({
       method: 'POST',
-      url: `${prefix}/login`,
+      url: `${ ROOT }${ PREFIX }/login`,
       data: {
         phone,
       },
-    })
+    });
   }
 
   /**
@@ -25,9 +26,9 @@ export default class UserLandlordApi {
   static getUser() {
     return request({
       method: 'GET',
-      url: `${prefix}`,
+      url: `${ ROOT }${ PREFIX }`,
       data: null,
-    })
+    });
   }
 
   /**
@@ -37,8 +38,20 @@ export default class UserLandlordApi {
   static updateUser(data: { name?: string, remark?: string }) {
     return request({
       method: 'PUT',
-      url: `${prefix}`,
+      url: `${ ROOT }${ PREFIX }`,
       data,
-    })
+    });
+  }
+
+  /**
+   * 通过id列表获取用户信息列表
+   * @param ids
+   */
+  static getUsersByIds(ids: string) {
+    return request({
+      method: 'GET',
+      url: `${ ROOT }${ PREFIX }/list?ids=${ ids }`,
+      data: null
+    });
   }
 }

@@ -4,9 +4,17 @@ export default class ImgUrl {
    */
   static serverRoot = 'http://192.168.1.5:3000';
   /**
-   * 用户头像路径
+   * 图片服务器根路径
    */
-  static headImgUrl = 'http://192.168.1.5:7001/user/landlord/headImg';
+  static SERVER_ROOT = 'http://192.168.1.5:3000';
+  /**
+   * 房东用户头像路径
+   */
+  static LANDLORD_HEAD_IMG_URL = 'http://192.168.1.5:7001/user/landlord/headImg';
+  /**
+   * 租客用户头像路径
+   */
+  static TENANT_HEAD_IMG_URL = 'http://192.168.1.5:7001/user/tenant/headImg';
   /**
    * 房屋图片路径
    */

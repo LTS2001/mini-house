@@ -1,7 +1,9 @@
-import request from "@/auxiliary/request";
-import {HouseInfoEntity} from "@/auxiliary/entities/HouseInfoEntity";
+import request from '@/auxiliary/request';
+import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
+import MainBusinessConstant from '@/auxiliary/constant/MainBusinessConstant';
 
-const prefix = '/house/info';
+const ROOT = MainBusinessConstant.ROOT_SERVER;
+const PREFIX = '/house/info';
 
 export default class HouseInfoApi {
   /**
@@ -11,9 +13,9 @@ export default class HouseInfoApi {
   static addHouseInfo(houseReq: HouseInfoEntity.IAddHouseReq) {
     return request({
       method: 'POST',
-      url: prefix,
+      url: ROOT + PREFIX,
       data: houseReq,
-    })
+    });
   }
 
   /**
@@ -23,9 +25,9 @@ export default class HouseInfoApi {
   static updateHouseInfo(houseReq: HouseInfoEntity.IUpdateHouseReq) {
     return request({
       method: 'PUT',
-      url: prefix,
+      url: ROOT + PREFIX,
       data: houseReq,
-    })
+    });
   }
 
   /**
@@ -34,9 +36,9 @@ export default class HouseInfoApi {
   static getHouseInfo() {
     return request({
       method: 'GET',
-      url: prefix,
+      url: ROOT + PREFIX,
       data: null,
-    })
+    });
   }
 
   /**
@@ -46,8 +48,19 @@ export default class HouseInfoApi {
   static delHouseImg(data: { houseId: number, imgName: string }) {
     return request({
       method: 'DELETE',
-      url: prefix + '/img',
+      url: ROOT + PREFIX + '/img',
       data,
-    })
+    });
+  }
+
+  /**
+   * 分页获取房屋
+   */
+  static getHousesByPage() {
+    return request({
+      method: 'GET',
+      url: `${ ROOT }${ PREFIX }/page`,
+      data: null
+    });
   }
 }

@@ -5,10 +5,16 @@ export default defineAppConfig({
     'pages/tabbar/index',
     'pages/login/index',
     'pages/selfInfo/index',
-    'pages/houseInfo/index',
+    'pages/landlordLookHouse/index',
+    'pages/tenantLookHouse/index',
   ],
   window: {
     navigationStyle: 'custom',
   },
   requiredPrivateInfos: ['chooseLocation', 'choosePoi', 'getFuzzyLocation'],
+  permission: {
+    'scope.userFuzzyLocation': {
+      desc: '你的位置信息将用于查找您附近的房屋',
+    },
+  }
 });

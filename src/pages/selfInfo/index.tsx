@@ -1,25 +1,20 @@
 import Navbar from '@/auxiliary/components/navbar';
-import Taro, { showToast, useDidShow } from '@tarojs/taro';
-import UserLandlordBusiness from '@/auxiliary/business/UserLandlordBusiness';
+import { showToast } from '@tarojs/taro';
 import { Image, Text, View } from '@tarojs/components';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import './index.less';
 import { useState } from 'react';
-import { UserLandlordEntity } from '@/auxiliary/entities/UserLandlordEntity';
 import ImgUrl from '@/auxiliary/constant/ImgUrl';
 import { CommonUtil } from '@/auxiliary/utils/CommonUtil';
 import { Form, ImagePreview, Input, Popup, Uploader } from '@nutui/nutui-react-taro';
-import Authentication from '@/auxiliary/constant/Authentication';
 import ResponseCode from '@/auxiliary/constant/ResponseCode';
+import useIdentity from '@/hooks/useIdentity';
+import authenticateStore from '@/stores/AuthenticateStore';
+import userStore from '@/stores/UserStore';
+import { observer } from 'mobx-react-lite';
 
-export default function selfInfo() {
-  // 用户信息
-  const [user, setUser] = useState<UserLandlordEntity.IUserLandlord>({
-    id: 0,
-    name: '',
-    phone: '',
-    headImg: '',
-  });
+function selfInfo() {
+  const {user, setUser} = userStore;
   // 用户头像预览
   const [imagePreview, setImagePreview] = useState(false);
   // 修改名字popup
@@ -27,19 +22,16 @@ export default function selfInfo() {
   // form表单实例
   const [form] = Form.useForm();
 
+  const {getUserInfo, userImgUrl, updateUser} = useIdentity();
+
   /**
    * 获取用户信息
    */
-  const getUserInfo = async () => {
+  const getUser = async () => {
     // 获取用户信息
-    try {
-      const res: any = await UserLandlordBusiness.getUserLandlord();
-      setUser(res);
-    } catch (e) {
-    }
+    const res: any = await getUserInfo();
+    setUser(res);
   };
-
-  useDidShow(getUserInfo);
 
   /**
    * 获取状态标签的背景色
@@ -60,13 +52,13 @@ export default function selfInfo() {
    */
   const headImgUploadSuccess = ({responseText}) => {
     const res = JSON.parse(responseText.data);
-    if (res.code !== ResponseCode.success) {
+    if (res.code !== ResponseCode.SUCCESS) {
       showToast({title: '头像上传失败！', icon: 'error'});
       return;
     }
     showToast({title: '头像上传成功！', icon: 'success'});
     // 发送请求获取用户信息
-    getUserInfo();
+    getUser();
   };
 
   /**
@@ -80,27 +72,18 @@ export default function selfInfo() {
    * 处理确定修改名字
    */
   const handleConfirm = async () => {
-    let updateUserData: { name?: string };
+    let updateUserName: string;
     try {
-      updateUserData = form.getFieldsValue(true);
-    } catch (_) {
+      updateUserName = form.getFieldValue('name');
+    } catch (_) { // 值跟原来一样会报错
       showToast({title: '保存成功', icon: 'success'});
       setModifyNameVisible(false);
       return;
     }
-
-    try {
-      const res: any = await UserLandlordBusiness.updateUserLandlord(updateUserData);
-      setUser({
-        ...user,
-        name: res.name,
-        updatedAt: res.updatedAt,
-      });
-      setModifyNameVisible(false);
-      showToast({title: '保存成功', icon: 'success'});
-    } catch (e) {
-      console.error(e.message);
-    }
+    const res: any = await updateUser({name: updateUserName});
+    setUser(res);
+    setModifyNameVisible(false);
+    showToast({title: '保存成功', icon: 'success'});
   };
 
   return (
@@ -114,9 +97,9 @@ export default function selfInfo() {
       <View className='show-wrap'>
         <View className='info-item header-img-item'>
           <Uploader
-            url={ ImgUrl.headImgUrl }
+            url={ userImgUrl }
             maxCount={ 1 }
-            headers={ {authorization: Taro.getStorageSync(Authentication.Token)} }
+            headers={ {authorization: authenticateStore.token} }
             onSuccess={ headImgUploadSuccess }
             onFailure={ headImgUploadFail }
             className='uploader-wrap'
@@ -165,6 +148,7 @@ export default function selfInfo() {
       <Popup
         visible={ modifyNameVisible }
         onClose={ () => setModifyNameVisible(false) }
+        style={ {height: '80vh'} }
         position='bottom'
         className='modify-name-popup-container'
       >
@@ -174,7 +158,7 @@ export default function selfInfo() {
           <View className='confirm' onTap={ handleConfirm }>确定</View>
         </View>
         <Form form={ form }>
-          <Form.Item name='name' initialValue={ user.name }>
+          <Form.Item name='name' initialValue={ user?.name }>
             <Input placeholder='请输入你的名字' type='text'></Input>
           </Form.Item>
         </Form>
@@ -183,3 +167,5 @@ export default function selfInfo() {
     </Navbar>
   );
 }
+
+export default observer(selfInfo);

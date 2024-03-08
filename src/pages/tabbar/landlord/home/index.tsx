@@ -1,25 +1,23 @@
 import { useEffect, useState } from 'react';
+import { observer } from 'mobx-react-lite';
 import { Image, Text, View } from '@tarojs/components';
 import Forbid from '@/static/images/icon/forbid.png';
 import Navbar from '@/auxiliary/components/navbar';
 import './index.less';
 import Taro, { useDidShow } from '@tarojs/taro';
-import Authentication from '@/auxiliary/constant/Authentication';
 import HouseInfoBusiness from '@/auxiliary/business/HouseInfoBusiness';
-import TagComp from '@/components/tag';
+import TagComp from '@/components/Tag';
 import { CommonUtil } from '@/auxiliary/utils/CommonUtil';
-import ButtonComp from '@/components/button';
+import ButtonComp from '@/components/Button';
 import ImgUrl from '@/auxiliary/constant/ImgUrl';
-import AlterComp from '@/components/alter';
+import AlterComp from '@/components/Alter';
 import houseStore from '@/stores/HouseStore';
 import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
+import authenticateStore from '@/stores/AuthenticateStore';
 
 function Home() {
-  // 是否登录
-  const [isLogin, setIsLogin] = useState(false);
-
-  // 房屋信息
-  const [houseList, setHouseList] = useState<Array<any>>([]);
+  const {allHouseInfo: houseList, setAllHouseInfo, setHouseNumberTotal, setEditorCurHouses} = houseStore;
+  const {isLogin} = authenticateStore;
 
   // 删除房屋提示框
   const [delHouseAlterVisible, setDelHouseAlterVisible] = useState(false);
@@ -30,23 +28,15 @@ function Home() {
   const getHouseInfo = async () => {
     if (!isLogin) return;
     // 获取房屋信息
-    try {
-      const res: any = await HouseInfoBusiness.getHouseInfo();
-      setHouseList(res);
-      houseStore.setHouseNumberTotal(res.length || 0);
-    } catch (_) {
-    }
+    const res: any = await HouseInfoBusiness.getHouseInfo();
+    setAllHouseInfo(res);
+    setHouseNumberTotal(res?.length || 0);
   };
 
   // 登录成功后获取房屋信息
   useEffect(() => {
     getHouseInfo();
   }, [isLogin]);
-
-  useEffect(() => {
-    const loginState = Taro.getStorageSync(Authentication.isLogin);
-    setIsLogin(!!loginState);
-  }, []);
 
   // 从添加房屋页面跳转过来时获取房屋
   useDidShow(getHouseInfo);
@@ -69,7 +59,7 @@ function Home() {
       url: '/pages/enterHouse/index',
     });
     // 将当前点击编辑的房屋信息存入store里面
-    houseStore.setEditorCurHouses(houseInfo);
+    setEditorCurHouses(houseInfo);
   };
 
   /**
@@ -90,7 +80,6 @@ function Home() {
    * 确认删除房屋
    */
   const confirmDelHouse = () => {
-    console.log('!');
     closeDelAlter();
     Taro.showToast({
       title: '删除成功！',
@@ -104,10 +93,10 @@ function Home() {
    */
   const toHouseInfo = (houses: HouseInfoEntity.IResultHouseInfos) => {
     Taro.navigateTo({
-      url: '/pages/houseInfo/index',
+      url: '/pages/landlordLookHouse/index',
     });
     // 将当前点击编辑的房屋信息存入store里面
-    houseStore.setEditorCurHouses(houses);
+    setEditorCurHouses(houses);
   };
 
   return (
@@ -120,7 +109,7 @@ function Home() {
     >
       <View className='home-container'>
         {
-          houseList.length
+          houseList?.length && isLogin
             ? (
               <View className='house-list-container'>
                 {
@@ -135,8 +124,23 @@ function Home() {
                           <View className='info-wrap'>
                             <View className='info-item'>
                               <Text className='label'>状态：</Text>
-                              <TagComp content='待租' bgColor='var(--mini-fifth)'/>
-                              <TagComp content='未发布' bgColor='var(--mini-fifth)'/>
+                              <TagComp
+                                content={
+                                  item.status == 1 || item.status == 4 ?
+                                    '待租' : item.status == 2 ?
+                                      '已租' : '删除'
+                                }
+                                bgColor={
+                                  item.status == 1 || item.status == 4 ?
+                                    'var(--mini-third)' : item.status == 2 ?
+                                      'var(--mini-first)' : 'var(--mini-fifth)'
+                                }
+                              />
+                              <TagComp
+                                content={
+                                  item.status == 4 ? '已发布' : '未发布'
+                                }
+                                bgColor={ item.status == 4 ? 'var(--mini-first)' : 'var(--mini-third)' }/>
                             </View>
                             <View className='info-item'>
                               <Text className='label'>租金：</Text>
@@ -193,4 +197,4 @@ function Home() {
     ;
 }
 
-export default Home;
+export default observer(Home);

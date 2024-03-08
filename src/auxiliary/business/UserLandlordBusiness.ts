@@ -1,4 +1,4 @@
-import UserLandlordApi from "../api/UserLandlordApi";
+import UserLandlordApi from '../api/UserLandlordApi';
 
 export default class UserLandlordBusiness {
   /**
@@ -22,5 +22,13 @@ export default class UserLandlordBusiness {
    */
   static updateUserLandlord(data: { name?: string, remark?: string }) {
     return UserLandlordApi.updateUser(data);
+  }
+
+  /**
+   * 通过id列表获取用户信息列表
+   * @param ids
+   */
+  static getUsersByIds(ids: string) {
+    return UserLandlordApi.getUsersByIds(ids);
   }
 }

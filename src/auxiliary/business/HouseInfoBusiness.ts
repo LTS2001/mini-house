@@ -33,4 +33,11 @@ export default class HouseInfoBusiness {
   static delHouseInfo(houseId: number, imgName: string) {
     return HouseInfoApi.delHouseImg({houseId, imgName});
   }
+
+  /**
+   * 分页获取房屋
+   */
+  static getHousesByPage() {
+    return HouseInfoApi.getHousesByPage();
+  }
 }

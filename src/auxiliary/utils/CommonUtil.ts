@@ -11,6 +11,10 @@ export class CommonUtil {
     month = month < 10 ? '0' + month : month;
     let day: number | string = d.getUTCDate();
     day = day < 10 ? '0' + day : day;
-    return `${year}-${month}-${day}`;
+    let hours: number | string = d.getHours();
+    hours = hours < 10 ? '0' + hours : hours;
+    let minutes: number | string = d.getMinutes();
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    return `${ year }-${ month }-${ day } ${ hours }:${ minutes }`;
   }
 }

@@ -1,0 +1,127 @@
+.tenant-user-container {
+  background-color: var(--bg-third);
+  padding-bottom: 32px;
+
+  .bg-header {
+    height: 250px;
+    background: linear-gradient(45deg, var(--mini-first), var(--mini-second));
+  }
+
+  .user-main {
+    display: flex;
+    flex-direction: column;
+    margin: -110px 20px 0;
+    border-radius: 8px;
+    box-shadow: 3px 3px 20px var(--box-shadow);
+    background-color: var(--bg-first);
+  }
+
+  .user-info {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    margin: -40px 0 0;
+
+    .img-wrap {
+      background-color: var(--bg-first);
+      border-radius: 100%;
+      overflow: hidden;
+    }
+
+    image {
+      width: 120px;
+      height: 120px;
+    }
+
+    .user-name {
+      font-size: 20px;
+      color: var(--mini-first);
+      letter-spacing: 2px;
+    }
+  }
+
+  .body {
+    padding: 40px 16px 24px;
+
+    .domain-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 10px;
+      border-top: 1px solid var(--split-line);
+
+      &:last-of-type {
+        border-bottom: 1px solid var(--split-line);
+      }
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .arrow-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .text {
+      flex: 1;
+      margin-left: 8px;
+    }
+  }
+
+  .logout-btn {
+    margin-top: 24px;
+    border: none;
+    width: 250px;
+    background-color: var(--mini-fifth);
+    color: var(--font-second);
+  }
+
+  .setting-popup {
+    box-sizing: border-box;
+    height: 60%;
+
+    .title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 20px 10px;
+    }
+
+    .confirm {
+      color: var(--mini-first);
+    }
+
+    .title-text {
+      font-size: 16px;
+    }
+
+    .cancel {
+      color: var(--font-third)
+    }
+
+    .name {
+      display: flex;
+      align-items: center;
+      padding: 10px 20px;
+      border-width: 1px 0 1px 0;
+      border-style: solid;
+      border-color: var(--split-line);
+
+      .nut-input {
+        padding: 4px 16px;
+        border-radius: 4px;
+        border: 1px solid var(--split-line);
+      }
+    }
+
+    .uploader-img {
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+    }
+  }
+}

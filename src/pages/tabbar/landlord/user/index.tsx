@@ -1,26 +1,27 @@
 import { Image, View, Button } from '@tarojs/components';
+import { observer } from 'mobx-react-lite';
 import settingImg from '@/static/images/icon/setting.png';
 import maintenanceImg from '@/static/images/icon/maintenance.png';
 import leaseImg from '@/static/images/icon/lease.png';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import './index.less';
-import Taro, { useDidShow } from '@tarojs/taro';
+import Taro from '@tarojs/taro';
 import { useEffect, useState } from 'react';
-import UserLandlordBusiness from '@/auxiliary/business/UserLandlordBusiness';
-import { UserLandlordEntity } from '@/auxiliary/entities/UserLandlordEntity';
-import Authentication from '@/auxiliary/constant/Authentication';
 import ImgUrl from '@/auxiliary/constant/ImgUrl';
-import defaultLandlord from '@/static/images/identity/landlord.png';
-import AlterComp from '@/components/alter';
+import AlterComp from '@/components/Alter';
 import houseStore from '@/stores/HouseStore';
+import userStore from '@/stores/UserStore';
+import authenticateStore from '@/stores/AuthenticateStore';
+import useIdentity from '@/hooks/useIdentity';
+import useEnhance from '@/hooks/useEnhance';
 
 function User() {
-  // 用户信息
-  const [user, setUser] = useState<UserLandlordEntity.IUserLandlord>();
-  // 是否登录
-  const [isLogin, setIsLogin] = useState(false);
-  // 确认推出登录弹出框
-  const [isLogout, setIsLogout] = useState(false);
+  const {landlordLogout} = useEnhance();
+  const {user, setUser} = userStore;
+  const {isLogin} = authenticateStore;
+  const {getUserInfo} = useIdentity();
+  // 确认退出登录弹出框
+  const [logoutPopupVisible, setLogoutPopupVisible] = useState(false);
 
   /**
    * 跳转登录页面
@@ -36,50 +37,27 @@ function User() {
   /**
    * 获取用户信息
    */
-  const getUserData = async () => {
-    try {
-      const res: any = await UserLandlordBusiness.getUserLandlord();
-      setUser(res);
-      setIsLogin(true);
-    } catch (e) {
-      setIsLogin(false);
-      Taro.showToast({
-        title: '请登录！',
-        icon: 'error',
-      });
-    }
+  const getUser = async () => {
+    const res: any = await getUserInfo();
+    setUser(res);
   };
 
   useEffect(() => {
-    getUserData();
+    getUser();
   }, []);
 
-  useEffect(() => {
-    Taro.setStorageSync(Authentication.isLogin, isLogin);
-  }, [isLogin]);
 
   /**
    * 退出登录
    */
-  const logout = () => {
-    setIsLogout(false);
-    setIsLogin(false);
-    Taro.removeStorageSync(Authentication.Token);
+  const confirmLogout = () => {
+    landlordLogout();
+    setLogoutPopupVisible(false);
     Taro.showToast({
       title: '已退出登录！',
     });
   };
 
-  /**
-   * 隐藏退出登录提示框
-   */
-  const hideLogoutPopup = () => {
-    setIsLogout(false);
-  };
-
-  useDidShow(() => {
-    getUserData();
-  });
 
   return (
     <View className='user-container light'>
@@ -88,7 +66,11 @@ function User() {
         className='header'
       >
         <Image
-          src={ user?.headImg ? `${ ImgUrl.serverRoot }/${ user?.headImg }` : defaultLandlord }
+          src={
+            user?.headImg && isLogin ?
+              `${ ImgUrl.serverRoot }/${ user?.headImg }` :
+              `${ ImgUrl.serverRoot }/male.png`
+          }
           className='header-img'
         />
         <View className='header-name font-bold'>
@@ -123,13 +105,18 @@ function User() {
         </View>
       </View>
       { isLogin && (
-        <Button className='logout-btn' onClick={ () => setIsLogout(true) }>
+        <Button className='logout-btn' onClick={ () => setLogoutPopupVisible(true) }>
           退出登录
         </Button>
       ) }
-      <AlterComp visible={ isLogout } onClose={ hideLogoutPopup } onConfirm={ logout } content='您确定要退出登录吗？'/>
+      <AlterComp
+        visible={ logoutPopupVisible }
+        onClose={ () => setLogoutPopupVisible(false) }
+        onConfirm={ confirmLogout }
+        content='您确定要退出登录吗？'
+      />
     </View>
   );
 }
 
-export default User;
+export default observer(User);

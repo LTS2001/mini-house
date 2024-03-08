@@ -80,7 +80,7 @@ export declare namespace HouseInfoEntity {
      */
     parentId?: number;
     /**
-     * 状态 ->1：待租，2：已租，3：删除
+     * 状态 ->1：待租，2：已租，3：删除，4：待租已发布
      */
     status?: number;
   }
