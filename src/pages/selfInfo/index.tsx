@@ -1,17 +1,18 @@
-import Navbar from '@/auxiliary/components/navbar';
-import { showToast } from '@tarojs/taro';
+import Navbar from '@/components/Navbar';
+import { redirectTo, showToast } from '@tarojs/taro';
 import { Image, Text, View } from '@tarojs/components';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import './index.less';
 import { useState } from 'react';
-import ImgUrl from '@/auxiliary/constant/ImgUrl';
-import { CommonUtil } from '@/auxiliary/utils/CommonUtil';
+import ImageConstant from '@/constant/ImageConstant';
+import { CommonUtil } from '@/utils/CommonUtil';
 import { Form, ImagePreview, Input, Popup, Uploader } from '@nutui/nutui-react-taro';
-import ResponseCode from '@/auxiliary/constant/ResponseCode';
+import CodeConstant from '@/constant/CodeConstant';
 import useIdentity from '@/hooks/useIdentity';
-import authenticateStore from '@/stores/AuthenticateStore';
+import authStore from '@/stores/AuthStore';
 import userStore from '@/stores/UserStore';
 import { observer } from 'mobx-react-lite';
+import ButtonComp from '@/components/Button';
 
 function selfInfo() {
   const {user, setUser} = userStore;
@@ -22,7 +23,7 @@ function selfInfo() {
   // form表单实例
   const [form] = Form.useForm();
 
-  const {getUserInfo, userImgUrl, updateUser} = useIdentity();
+  const {getUserInfo, uploadUserHeadImgUrl, updateUser} = useIdentity();
 
   /**
    * 获取用户信息
@@ -52,20 +53,13 @@ function selfInfo() {
    */
   const headImgUploadSuccess = ({responseText}) => {
     const res = JSON.parse(responseText.data);
-    if (res.code !== ResponseCode.SUCCESS) {
+    if (res.code !== CodeConstant.SUCCESS) {
       showToast({title: '头像上传失败！', icon: 'error'});
       return;
     }
-    showToast({title: '头像上传成功！', icon: 'success'});
     // 发送请求获取用户信息
     getUser();
-  };
-
-  /**
-   * 上传头像失败回调
-   */
-  const headImgUploadFail = () => {
-    showToast({title: '头像上传失败！', icon: 'error'});
+    showToast({title: '头像上传成功！', icon: 'success'});
   };
 
   /**
@@ -86,6 +80,18 @@ function selfInfo() {
     showToast({title: '保存成功', icon: 'success'});
   };
 
+  /**
+   * 切换身份
+   */
+  const switchIdentity = () => {
+    // 切换身份之前保存当前身份作为上一次身份
+    authStore.setPreIdentityState(authStore.identity);
+    authStore.clearIdentityState();
+    redirectTo({
+      url: '/pages/identity/index',
+    });
+  };
+
   return (
     <Navbar
       mode='back'
@@ -97,16 +103,15 @@ function selfInfo() {
       <View className='show-wrap'>
         <View className='info-item header-img-item'>
           <Uploader
-            url={ userImgUrl }
+            url={ uploadUserHeadImgUrl }
             maxCount={ 1 }
-            headers={ {authorization: authenticateStore.token} }
+            headers={ {authorization: authStore.token} }
             onSuccess={ headImgUploadSuccess }
-            onFailure={ headImgUploadFail }
             className='uploader-wrap'
           >
             <Text className='text'>头像</Text>
             <Image
-              src={ user?.headImg ? `${ ImgUrl.serverRoot }/${ user?.headImg }` : '' }
+              src={ user?.headImg ? `${ ImageConstant.SERVER_ROOT }/${ user?.headImg }` : '' }
               onTap={ () => setImagePreview(true) }
               className='header-img'
             />
@@ -140,8 +145,16 @@ function selfInfo() {
           <Text className='item-content'>{ CommonUtil.formatUtcTime(user?.updatedAt) }</Text>
         </View>
       </View>
+      <View className='flex justify-center'>
+        <ButtonComp
+          title='切换身份'
+          size='large'
+          className='switch-identity'
+          onClick={ switchIdentity }
+        />
+      </View>
       <ImagePreview
-        images={ [{src: `${ ImgUrl.serverRoot }/${ user?.headImg }`}] }
+        images={ [{src: `${ ImageConstant.SERVER_ROOT }/${ user?.headImg }`}] }
         visible={ imagePreview }
         onClose={ () => setImagePreview(false) }
       />

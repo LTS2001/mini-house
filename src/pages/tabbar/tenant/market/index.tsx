@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import Navbar from '@/auxiliary/components/navbar';
+import Navbar from '@/components/Navbar';
 import { Location, Search } from '@nutui/icons-react-taro';
 import { Image, Text, View } from '@tarojs/components';
 import { Input } from '@nutui/nutui-react-taro';
 import Taro, { showToast } from '@tarojs/taro';
-import MapBusiness from '@/auxiliary/business/MapBusiness';
+import MapBusiness from '@/business/MapBusiness';
 import './index.less';
-import ImgUrl from '@/auxiliary/constant/ImgUrl';
+import ImageConstant from '@/constant/ImageConstant';
 import locationStore from '@/stores/LocationStore';
-import HouseInfoBusiness from '@/auxiliary/business/HouseInfoBusiness';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
-import UserLandlordBusiness from '@/auxiliary/business/UserLandlordBusiness';
-import { UserLandlordEntity } from '@/auxiliary/entities/UserLandlordEntity';
+import HouseBusiness from '@/business/HouseBusiness';
+import { HouseEntity } from '@/entities/HouseEntity';
+import LandlordBusiness from '@/business/LandlordBusiness';
+import { UserLandlordEntity } from '@/entities/LandlordEntity';
 import houseStore from '@/stores/HouseStore';
 import userStore from '@/stores/UserStore';
-import LinkCollectBusiness from '@/auxiliary/business/LinkCollectBusiness';
+import HouseCollectBusiness from '@/business/HouseCollectBusiness';
+import systemStore from '@/stores/SystemStore';
 
 const SlotComp = () => {
   const handleSelectAddress = () => {
@@ -25,6 +26,7 @@ const SlotComp = () => {
     <View
       onClick={ handleSelectAddress }
       className='slot-comp-container'
+      id='navbar-comp'
     >
       <View className='item-wrap location-wrap'>
         <Location
@@ -33,25 +35,17 @@ const SlotComp = () => {
         />
         <Text className='location-text'>{ locationStore.title }</Text>
       </View>
-      <View className='item-wrap search-wrap'>
-        <Search
-          size={ 16 }
-        />
-        <Input placeholder='房屋名称/房东名称/地址'/>
-      </View>
     </View>
   );
 };
 
 const TenantMarketComp = () => {
-  const {setEditorCurHouses} = houseStore;
+  const {setEditorCurHouses, setHouseCollectList, houseCollectList} = houseStore;
   const {setCurrentLandlord} = userStore;
   // 房屋列表
-  const [houses, setHouses] = useState<Array<HouseInfoEntity.IResultHouseInfos>>([]);
+  const [houses, setHouses] = useState<Array<HouseEntity.IResultHouse>>([]);
   // 房东列表
   const [landlordList, setLandlordList] = useState<Array<UserLandlordEntity.IUserLandlord>>([]);
-  // 收藏列表
-  const [collectedList, setCollectList] = useState<Array<{ houseId: number, count: number }>>([]);
 
   useEffect(() => {
     Taro.getFuzzyLocation({
@@ -73,14 +67,13 @@ const TenantMarketComp = () => {
    * 获取全部房屋
    */
   const getHouses = async () => {
-    const res: any = await HouseInfoBusiness.getHousesByPage();
+    const res: any = await HouseBusiness.getHousesByPage();
     if (res instanceof Array) {
       setHouses(res);
       const landlordIds: number[] = res.map(item => item.landlordId);
       // 获取房东信息
-      const landlordList: any = await UserLandlordBusiness.getUsersByIds([...new Set(landlordIds)].join(','));
+      const landlordList: any = await LandlordBusiness.getLandlordByIds([...new Set(landlordIds)].join(','));
       landlordList instanceof Array && setLandlordList(l => [...l, ...landlordList]);
-
     }
   };
 
@@ -89,10 +82,10 @@ const TenantMarketComp = () => {
    */
   const getHouseCollectNum = async () => {
     if (houses instanceof Array && houses[0]?.houseId) {
-      const collectList: any = await LinkCollectBusiness.getCollectHouseNum(
+      const collectList: any = await HouseCollectBusiness.getCollectHouseNum(
         houses.map(house => house?.houseId).join(',')!
       );
-      setCollectList(collect => [...collect, ...collectList]);
+      setHouseCollectList([...houseCollectList, ...collectList]);
     }
   };
   useEffect(() => {
@@ -150,7 +143,7 @@ const TenantMarketComp = () => {
    * 查看当前房屋详情信息
    * @param houses 当前房屋信息
    */
-  const toHouseInfo = (houses: HouseInfoEntity.IResultHouseInfos) => {
+  const toHouseInfo = (houses: HouseEntity.IResultHouse) => {
     // 将当前点击查看的房屋信息存入store里面
     setEditorCurHouses(houses);
     // 将当前房屋的房东存储store里面
@@ -158,14 +151,6 @@ const TenantMarketComp = () => {
     Taro.navigateTo({
       url: '/pages/tenantLookHouse/index',
     });
-  };
-
-  /**
-   * 获取当前房屋的收藏数量
-   * @param houseId 房屋id
-   */
-  const getCurrentHouseCollectNum = (houseId: number) => {
-    return collectedList.find(c => c.houseId === houseId)?.count || 0;
   };
 
   return (
@@ -176,13 +161,21 @@ const TenantMarketComp = () => {
       SlotComp={ SlotComp }
       className='market-container'
     >
-      <View className='market-main'>
+      <View className='search-wrap'>
+        <View className='input-wrap'>
+          <Search
+            size={ 16 }
+          />
+          <Input placeholder='房屋名称/房东名称/地址'/>
+        </View>
+      </View>
+      <View className='market-main' style={ {height: `calc(${ systemStore.haveNavbarContainerHeight } - 40px)`} }>
         {
           houses?.map((house, idx: number) => {
             return (
               <View className='market-card' key={ idx } onTap={ () => toHouseInfo(house) }>
                 <Image
-                  src={ `${ ImgUrl.SERVER_ROOT }/${ getHouseFirstImg(house.headImg) || 'female.png' }` }
+                  src={ `${ ImageConstant.SERVER_ROOT }/${ getHouseFirstImg(house.houseImg) || 'female.png' }` }
                   mode='aspectFill'
                   className='card-img'
                 />
@@ -190,7 +183,7 @@ const TenantMarketComp = () => {
                   <View className='house-name'>{ house.name }</View>
                   <View className='info'>
                     <View className='collect'>
-                      <Text>{ getCurrentHouseCollectNum(house.houseId) }</Text>
+                      <Text>{ houseCollectList.find(c => c.houseId === house.houseId)?.count }</Text>
                       <Text>收藏</Text>
                     </View>
                     <View className='price font-bold'>
@@ -201,7 +194,7 @@ const TenantMarketComp = () => {
                   </View>
                   <View className='landlord-info'>
                     <Image
-                      src={ `${ ImgUrl.SERVER_ROOT }/${ getLandlordInfo(house.landlordId)?.headImg || 'male.png' }` }
+                      src={ `${ ImageConstant.SERVER_ROOT }/${ getLandlordInfo(house.landlordId)?.headImg || '/common/male.png' }` }
                       className='landlord-head-img'
                     />
                     <Text className='landlord-text'>{ getLandlordInfo(house.landlordId)?.name }</Text>

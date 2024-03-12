@@ -1,5 +1,5 @@
 import { configure, makeAutoObservable } from 'mobx';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
+import { HouseEntity } from '@/entities/HouseEntity';
 
 configure({
   enforceActions: 'always',
@@ -26,10 +26,15 @@ class HouseStore {
   allHouseInfo: any = null;
 
   /**
+   * 房屋的收藏列表
+   */
+  houseCollectList: any = [];
+
+  /**
    * 设置当前编辑的房屋信息
    * @param houses 房屋信息
    */
-  setEditorCurHouses = (houses: HouseInfoEntity.IResultHouseInfos) => {
+  setEditorCurHouses = (houses: HouseEntity.IResultHouse) => {
     this.currentHouses = houses;
   };
 
@@ -52,7 +57,7 @@ class HouseStore {
    * 设置该房东全部房屋
    * @param housesList
    */
-  setAllHouseInfo(housesList: Array<HouseInfoEntity.IResultHouseInfos>) {
+  setAllHouseInfo(housesList: Array<HouseEntity.IResultHouse>) {
     this.allHouseInfo = housesList;
     this.houseNumberTotal = housesList?.length;
   }
@@ -63,6 +68,27 @@ class HouseStore {
   clearAllHouseInfo() {
     this.allHouseInfo = null;
     this.houseNumberTotal = 0;
+  }
+
+  /**
+   * 设置房屋收藏列表
+   */
+  setHouseCollectList(collectList: Array<{ houseId: number, count: number }>) {
+    this.houseCollectList = collectList;
+  }
+
+  /**
+   * 修改房屋收藏列表
+   * @param houseId 房屋id
+   * @param status 状态（0：未收藏，1：已收藏）
+   */
+  updateHouseCollectList(houseId: number, status: number) {
+    const collect = this.houseCollectList.find(c => c.houseId === houseId);
+    if (status === 0 && collect?.count != null) {
+      collect.count--;
+    } else if (status === 1 && collect?.count != null) {
+      collect.count++;
+    }
   }
 }
 

@@ -4,6 +4,29 @@
     justify-content: flex-start;
   }
 
+  .search-wrap {
+    display: flex;
+    justify-content: center;
+    height: 40px;
+    background-color: var(--mini-first);
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    box-sizing: border-box;
+    width: calc(100vw - 48px);
+    height: 32px;
+    border-radius: 16px;
+    background-color: var(--bg-first);
+
+    .nut-input {
+      padding: 0;
+      margin-left: 8px;
+    }
+  }
+
   .slot-comp-container {
     .item-wrap {
       display: flex;
@@ -17,34 +40,27 @@
     .location-text {
       margin-left: 8px;
     }
-
-    .search-wrap {
-      margin: 16px 16px 0;
-      padding: 0 16px;
-      box-sizing: border-box;
-      width: calc(100vw - 48px);
-      height: 32px;
-      border-radius: 16px;
-      background-color: var(--bg-first);
-
-      .nut-input {
-        padding: 0;
-        margin-left: 8px;
-      }
-    }
   }
 
   .market-main {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: flex-start;
     padding: 16px;
+    box-sizing: border-box;
+    overflow: scroll;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
 
     .market-card {
       margin-bottom: 16px;
       border-radius: 8px;
       box-shadow: 5px 5px 10px var(--box-shadow);
       width: calc((100vw - 48px) / 2);
+      height: auto;
       overflow: hidden;
     }
 

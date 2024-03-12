@@ -5,15 +5,17 @@ import maintenanceImg from '@/static/images/icon/maintenance.png';
 import leaseImg from '@/static/images/icon/lease.png';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import './index.less';
-import Taro from '@tarojs/taro';
+import Taro, { navigateTo } from '@tarojs/taro';
 import { useEffect, useState } from 'react';
-import ImgUrl from '@/auxiliary/constant/ImgUrl';
+import ImageConstant from '@/constant/ImageConstant';
 import AlterComp from '@/components/Alter';
 import houseStore from '@/stores/HouseStore';
 import userStore from '@/stores/UserStore';
-import authenticateStore from '@/stores/AuthenticateStore';
+import authenticateStore from '@/stores/AuthStore';
 import useIdentity from '@/hooks/useIdentity';
 import useEnhance from '@/hooks/useEnhance';
+import Navbar from '@/components/Navbar';
+import systemStore from '@/stores/SystemStore';
 
 function User() {
   const {landlordLogout} = useEnhance();
@@ -22,6 +24,25 @@ function User() {
   const {getUserInfo} = useIdentity();
   // 确认退出登录弹出框
   const [logoutPopupVisible, setLogoutPopupVisible] = useState(false);
+
+  // 功能区列表
+  const [domainList] = useState([{
+    icon: <Image src={ settingImg } className='icon'/>,
+    text: '个人设置',
+    name: 'personalSettings',
+    to: '/pages/selfInfo/index',
+  }, {
+    icon: <Image src={ maintenanceImg } className='icon'/>,
+    text: '房屋报修',
+    name: 'houseRepair',
+    to: '',
+  }, {
+    icon: <Image src={ leaseImg } className='icon'/>,
+    text: '租赁申请',
+    name: 'leaseApplication',
+    to: '',
+  }]);
+
 
   /**
    * 跳转登录页面
@@ -60,7 +81,10 @@ function User() {
 
 
   return (
-    <View className='user-container light'>
+    <Navbar
+      className='user-container'
+      style={ {height: systemStore.notNavbarContainerHeight} }
+    >
       <View
         onClick={ toLogin }
         className='header'
@@ -68,8 +92,8 @@ function User() {
         <Image
           src={
             user?.headImg && isLogin ?
-              `${ ImgUrl.serverRoot }/${ user?.headImg }` :
-              `${ ImgUrl.serverRoot }/male.png`
+              `${ ImageConstant.SERVER_ROOT }/${ user?.headImg }` :
+              `${ ImageConstant.SERVER_ROOT }/common/male.png`
           }
           className='header-img'
         />
@@ -88,21 +112,21 @@ function User() {
         </View>
       </View>
       <View className='body'>
-        <View className='setting' onClick={ () => Taro.navigateTo({url: '/pages/selfInfo/index'}) }>
-          <Image src={ settingImg } className='icon'/>
-          <View className='text'>个人设置</View>
-          <Image src={ arrowImg } className='arrow-icon'/>
-        </View>
-        <View className='maintenance'>
-          <Image src={ maintenanceImg } className='icon'/>
-          <View className='text'>房屋报修</View>
-          <Image src={ arrowImg } className='arrow-icon'/>
-        </View>
-        <View className='lease'>
-          <Image src={ leaseImg } className='icon'/>
-          <View className='text'>租赁申请</View>
-          <Image src={ arrowImg } className='arrow-icon'/>
-        </View>
+        {
+          domainList.map(domain => {
+            return (
+              <View
+                key={ domain.name }
+                onClick={ () => navigateTo({url: domain.to}) }
+                className='domain-item'
+              >
+                { domain.icon }
+                <View className='text'>{ domain.text }</View>
+                <Image src={ arrowImg } className='arrow-icon'/>
+              </View>
+            );
+          })
+        }
       </View>
       { isLogin && (
         <Button className='logout-btn' onClick={ () => setLogoutPopupVisible(true) }>
@@ -115,7 +139,7 @@ function User() {
         onConfirm={ confirmLogout }
         content='您确定要退出登录吗？'
       />
-    </View>
+    </Navbar>
   );
 }
 

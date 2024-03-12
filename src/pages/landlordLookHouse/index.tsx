@@ -1,18 +1,18 @@
-import Navbar from '@/auxiliary/components/navbar';
+import Navbar from '@/components/Navbar';
 import './index.less';
 import houseStore from '@/stores/HouseStore';
 import HouseImageList from '@/components/HouseImageList';
 import ShowCollectFees from '@/components/ShowCollectFees';
 import ShowHouseMessage from '@/components/ShowHouseMessage';
 import { useEffect, useState } from 'react';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
+import { HouseEntity } from '@/entities/HouseEntity';
 
 export default function HouseInfo() {
   // 房屋信息
-  const [houses, setHouses] = useState<HouseInfoEntity.IResultHouseInfos>();
+  const [houses, setHouses] = useState<HouseEntity.IResultHouse>();
 
   useEffect(() => {
-    const houses: HouseInfoEntity.IResultHouseInfos = houseStore.currentHouses;
+    const houses: HouseEntity.IResultHouse = houseStore.currentHouses;
     houses && setHouses(houses);
 
     return () => {
@@ -28,7 +28,7 @@ export default function HouseInfo() {
       title={ houses?.name }
       className='landlord-look-container'
     >
-      <HouseImageList houses={ houses }/>
+      <HouseImageList imgList={ JSON.parse(houses?.houseImg || '[]') }/>
       <ShowCollectFees houses={ houses }/>
       <ShowHouseMessage houses={ houses }/>
     </Navbar>

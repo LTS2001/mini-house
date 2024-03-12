@@ -1,16 +1,15 @@
 import { Image, View } from '@tarojs/components';
-import ImgUrl from '@/auxiliary/constant/ImgUrl';
+import ImageConstant from '@/constant/ImageConstant';
 import { ImagePreview } from '@nutui/nutui-react-taro';
 import { useState } from 'react';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
 import './index.less';
 
 interface IProps {
-  houses?: HouseInfoEntity.IResultHouseInfos;
+  imgList: string[];
 }
 
 const HouseImageList = (props: IProps) => {
-  const {houses} = props;
+  const {imgList} = props;
 
   // 图片预览
   const [showPreview, setShowPreview] = useState(false);
@@ -28,21 +27,21 @@ const HouseImageList = (props: IProps) => {
     <>
       <View className='house-img-container'>
         {
-          JSON.parse(houses?.headImg || '[]').map((url: string, idx: number) => {
+          imgList.map((url: string, idx: number) => {
             return (
               <View
                 onClick={ () => openShowPreview(idx) }
                 key={ idx }
-                className={ `house-img ${ JSON.parse(houses?.headImg || '[]').length === 1 ? 'one-img' : '' }` }
+                className={ `house-img ${ imgList.length === 1 ? 'one-img' : '' }` }
               >
-                <Image src={ `${ ImgUrl.serverRoot }/${ url }` } mode='aspectFill'/>
+                <Image src={ `${ ImageConstant.SERVER_ROOT }/${ url }` } mode='aspectFill'/>
               </View>
             );
           })
         }
       </View>
       <ImagePreview
-        images={ JSON.parse(houses?.headImg || '[]').map((src: string) => ({src: `${ ImgUrl.serverRoot }/${ src }`})) }
+        images={ imgList.map((src: string) => ({src: `${ ImageConstant.SERVER_ROOT }/${ src }`})) }
         visible={ showPreview }
         defaultValue={ previewPoint }
         onClose={ () => setShowPreview(false) }

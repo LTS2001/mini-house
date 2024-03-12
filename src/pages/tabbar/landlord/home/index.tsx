@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Image, Text, View } from '@tarojs/components';
 import Forbid from '@/static/images/icon/forbid.png';
-import Navbar from '@/auxiliary/components/navbar';
+import Navbar from '@/components/Navbar';
 import './index.less';
 import Taro, { useDidShow } from '@tarojs/taro';
-import HouseInfoBusiness from '@/auxiliary/business/HouseInfoBusiness';
+import HouseBusiness from '@/business/HouseBusiness';
 import TagComp from '@/components/Tag';
-import { CommonUtil } from '@/auxiliary/utils/CommonUtil';
+import { CommonUtil } from '@/utils/CommonUtil';
 import ButtonComp from '@/components/Button';
-import ImgUrl from '@/auxiliary/constant/ImgUrl';
+import ImageConstant from '@/constant/ImageConstant';
 import AlterComp from '@/components/Alter';
 import houseStore from '@/stores/HouseStore';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
-import authenticateStore from '@/stores/AuthenticateStore';
+import { HouseEntity } from '@/entities/HouseEntity';
+import authenticateStore from '@/stores/AuthStore';
+import systemStore from '@/stores/SystemStore';
+import { HouseConstant } from '@/constant/HouseConstant';
 
 function Home() {
   const {allHouseInfo: houseList, setAllHouseInfo, setHouseNumberTotal, setEditorCurHouses} = houseStore;
@@ -28,7 +30,7 @@ function Home() {
   const getHouseInfo = async () => {
     if (!isLogin) return;
     // 获取房屋信息
-    const res: any = await HouseInfoBusiness.getHouseInfo();
+    const res: any = await HouseBusiness.getHouse();
     setAllHouseInfo(res);
     setHouseNumberTotal(res?.length || 0);
   };
@@ -54,7 +56,7 @@ function Home() {
    * 处理编辑逻辑
    * @param houseInfo 房屋信息
    */
-  const toEditor = (houseInfo: HouseInfoEntity.IResultHouseInfos) => {
+  const toEditor = (houseInfo: HouseEntity.IResultHouse) => {
     Taro.navigateTo({
       url: '/pages/enterHouse/index',
     });
@@ -91,7 +93,7 @@ function Home() {
    * 查看当前房屋详情信息
    * @param houses 当前房屋信息
    */
-  const toHouseInfo = (houses: HouseInfoEntity.IResultHouseInfos) => {
+  const toHouseInfo = (houses: HouseEntity.IResultHouse) => {
     Taro.navigateTo({
       url: '/pages/landlordLookHouse/index',
     });
@@ -105,42 +107,45 @@ function Home() {
       title='全部房屋'
       bgColor='var(--mini-first)'
       color='var(--font-second)'
-      className={ isLogin ? 'login-home' : '' }
+      className={ houseList?.length ? 'login-home' : '' }
     >
-      <View className='home-container'>
+      <View className='home-container' style={ {height: systemStore.haveNavbarContainerHeight} }>
         {
           houseList?.length && isLogin
             ? (
               <View className='house-list-container'>
                 {
-                  houseList.map((item, idx) => {
+                  houseList.map((item: HouseEntity.IResultHouse, idx: number) => {
                     return (
                       <View className='house-card' key={ idx }>
                         <View className='house-name'>{ item.name }</View>
                         <View className='house-content'>
                           <View className='img-wrap'>
-                            <Image src={ `${ ImgUrl.serverRoot }/${ JSON.parse(item.headImg)[0] }` } mode='aspectFill'/>
+                            <Image
+                              src={ `${ ImageConstant.SERVER_ROOT }/${ JSON.parse(item.houseImg)[0] }` }
+                              mode='aspectFill'
+                            />
                           </View>
                           <View className='info-wrap'>
                             <View className='info-item'>
                               <Text className='label'>状态：</Text>
                               <TagComp
                                 content={
-                                  item.status == 1 || item.status == 4 ?
-                                    '待租' : item.status == 2 ?
+                                  item.status == HouseConstant.HouseToStatusMap.notLeaseNotReleased || item.status == HouseConstant.HouseToStatusMap.notLeaseReleased ?
+                                    '待租' : item.status == HouseConstant.HouseToStatusMap.release ?
                                       '已租' : '删除'
                                 }
                                 bgColor={
-                                  item.status == 1 || item.status == 4 ?
-                                    'var(--mini-third)' : item.status == 2 ?
+                                  item.status == HouseConstant.HouseToStatusMap.notLeaseNotReleased || item.status == HouseConstant.HouseToStatusMap.notLeaseReleased ?
+                                    'var(--mini-third)' : item.status == HouseConstant.HouseToStatusMap.release ?
                                       'var(--mini-first)' : 'var(--mini-fifth)'
                                 }
                               />
                               <TagComp
                                 content={
-                                  item.status == 4 ? '已发布' : '未发布'
+                                  item.status == HouseConstant.HouseToStatusMap.release || item.status == HouseConstant.HouseToStatusMap.notLeaseReleased ? '已发布' : '未发布'
                                 }
-                                bgColor={ item.status == 4 ? 'var(--mini-first)' : 'var(--mini-third)' }/>
+                                bgColor={ item.status == HouseConstant.HouseToStatusMap.release || item.status == HouseConstant.HouseToStatusMap.notLeaseReleased ? 'var(--mini-first)' : 'var(--mini-third)' }/>
                             </View>
                             <View className='info-item'>
                               <Text className='label'>租金：</Text>
@@ -174,7 +179,7 @@ function Home() {
               <View className='no-login-wrap'>
                 <Image src={ Forbid } className='forbid-icon'/>
                 <Text className='text'>
-                  { isLogin ? '暂无住房，点击右下角新增一个吧' : '请登陆后查看' }
+                  { isLogin ? '暂无房屋，点击右下角新增一个吧' : '请登陆后查看' }
                 </Text>
               </View>)
         }
@@ -193,8 +198,7 @@ function Home() {
         content='你确定要删除该房屋吗？'
       />
     </Navbar>
-  )
-    ;
+  );
 }
 
 export default observer(Home);

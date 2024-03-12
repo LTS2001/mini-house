@@ -1,0 +1,63 @@
+import request from '@/request';
+import { HouseEntity } from '@/entities/HouseEntity';
+import BusinessConstant from '@/constant/BusinessConstant';
+
+const PREFIX = BusinessConstant.ROOT_SERVER + '/house';
+
+export default class HouseApi {
+  /**
+   * 添加房屋信息
+   * @param houseReq 房屋信息
+   */
+  static addHouse(houseReq: HouseEntity.IAddHouseReq) {
+    return request({
+      method: 'POST',
+      url: PREFIX,
+      data: houseReq,
+    });
+  }
+
+  /**
+   * 更新房屋信息
+   * @param houseReq 房屋信息
+   */
+  static updateHouse(houseReq: HouseEntity.IUpdateHouseReq) {
+    return request({
+      method: 'PUT',
+      url: PREFIX,
+      data: houseReq,
+    });
+  }
+
+  /**
+   * 获取房屋信息
+   */
+  static getHouse() {
+    return request({
+      method: 'GET',
+      url: PREFIX,
+    });
+  }
+
+  /**
+   * 删除房屋图片
+   * @param data data
+   */
+  static delHouseImg(data: { houseId: number, imgName: string }) {
+    return request({
+      method: 'DELETE',
+      url: PREFIX + '/img',
+      data,
+    });
+  }
+
+  /**
+   * 分页获取房屋
+   */
+  static getHousesByPage() {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/page`,
+    });
+  }
+}

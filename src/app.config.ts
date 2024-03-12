@@ -7,6 +7,8 @@ export default defineAppConfig({
     'pages/selfInfo/index',
     'pages/landlordLookHouse/index',
     'pages/tenantLookHouse/index',
+    'pages/tenantLookLeaseHouse/index',
+    'pages/report/index',
   ],
   window: {
     navigationStyle: 'custom',

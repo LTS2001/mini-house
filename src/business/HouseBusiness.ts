@@ -1,0 +1,43 @@
+import { HouseEntity } from '@/entities/HouseEntity';
+import HouseApi from '@/api/HouseApi';
+
+export default class HouseBusiness {
+  /**
+   * 添加房屋信息
+   * @param houseReq 房屋信息
+   */
+  static addHouse(houseReq: HouseEntity.IAddHouseReq) {
+    return HouseApi.addHouse(houseReq);
+  }
+
+  /**
+   * 更新房屋信息
+   * @param houseReq 房屋信息
+   */
+  static updateHouse(houseReq: HouseEntity.IUpdateHouseReq) {
+    return HouseApi.updateHouse(houseReq);
+  }
+
+  /**
+   * 获取房屋信息
+   */
+  static getHouse() {
+    return HouseApi.getHouse();
+  }
+
+  /**
+   * 删除房屋图片
+   * @param houseId 房屋id
+   * @param imgName 房屋图片名称
+   */
+  static delHouse(houseId: number, imgName: string) {
+    return HouseApi.delHouseImg({houseId, imgName});
+  }
+
+  /**
+   * 分页获取房屋
+   */
+  static getHousesByPage() {
+    return HouseApi.getHousesByPage();
+  }
+}

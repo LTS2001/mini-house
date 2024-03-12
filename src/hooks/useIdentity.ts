@@ -1,8 +1,8 @@
-import authenticateStore from '@/stores/AuthenticateStore';
-import Authentication from '@/auxiliary/constant/Authentication';
-import UserLandlordBusiness from '@/auxiliary/business/UserLandlordBusiness';
-import UserTenantBusiness from '@/auxiliary/business/UserTenantBussiness';
-import ImgUrl from '@/auxiliary/constant/ImgUrl';
+import authenticateStore from '@/stores/AuthStore';
+import AuthConstant from '@/constant/AuthConstant';
+import LandlordBusiness from '@/business/LandlordBusiness';
+import TenantBusiness from '@/business/TenantBussiness';
+import ImageConstant from '@/constant/ImageConstant';
 
 export default function useIdentity() {
   const identity = authenticateStore.identity;
@@ -11,21 +11,21 @@ export default function useIdentity() {
    * 获取用户信息
    */
   const getUserInfo = async () => {
-    if (identity === Authentication.LANDLORD) { // 房东端
-      return await UserLandlordBusiness.getUserLandlord();
-    } else if (identity === Authentication.TENANT) { // 租客端
-      return await UserTenantBusiness.getUserTenant();
+    if (identity === AuthConstant.LANDLORD) { // 房东端
+      return await LandlordBusiness.getLandlord();
+    } else if (identity === AuthConstant.TENANT) { // 租客端
+      return await TenantBusiness.getTenant();
     }
   };
 
   /**
-   * 获取用户头像url
+   * 上传用户头像url
    */
-  const getUserHeadImgUrl = () => {
-    if (identity === Authentication.LANDLORD) {
-      return ImgUrl.LANDLORD_HEAD_IMG_URL;
-    } else if (identity === Authentication.TENANT) {
-      return ImgUrl.TENANT_HEAD_IMG_URL;
+  const uploadUserHeadImgUrl = () => {
+    if (identity === AuthConstant.LANDLORD) {
+      return ImageConstant.UPLOAD_LANDLORD_HEAD_IMG;
+    } else if (identity === AuthConstant.TENANT) {
+      return ImageConstant.UPLOAD_TENANT_HEAD_IMG;
     }
   };
 
@@ -33,17 +33,16 @@ export default function useIdentity() {
    * 更新用户
    */
   const updateUser = async (data: { name?: string, remark?: string }) => {
-    if (identity === Authentication.LANDLORD) { // 房东端
-      return await UserLandlordBusiness.updateUserLandlord(data);
-    } else if (identity === Authentication.TENANT) { // 租客端
-      return await UserTenantBusiness.updateUserTenant(data);
+    if (identity === AuthConstant.LANDLORD) { // 房东端
+      return await LandlordBusiness.updateUserLandlord(data);
+    } else if (identity === AuthConstant.TENANT) { // 租客端
+      return await TenantBusiness.updateTenant(data);
     }
   };
 
   return {
     getUserInfo,
-    userImgUrl: getUserHeadImgUrl(),
+    uploadUserHeadImgUrl: uploadUserHeadImgUrl(),
     updateUser,
-  }
-    ;
+  };
 }

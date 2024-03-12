@@ -13,16 +13,18 @@ import { Checklist, Location } from '@nutui/icons-react-taro';
 import TagComp from '@/components/Tag';
 import M from './index.module.less';
 import './index.less';
-import Navbar from '@/auxiliary/components/navbar';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
-import HouseInfoBusiness from '@/auxiliary/business/HouseInfoBusiness';
-import ImgUrl from '@/auxiliary/constant/ImgUrl';
-import Authentication from '@/auxiliary/constant/Authentication';
-import ResponseCode from '@/auxiliary/constant/ResponseCode';
+import Navbar from '@/components/Navbar';
+import { HouseEntity } from '@/entities/HouseEntity';
+import HouseBusiness from '@/business/HouseBusiness';
+import ImageConstant from '@/constant/ImageConstant';
+import CodeConstant from '@/constant/CodeConstant';
 import houseStore from '@/stores/HouseStore';
+import authStore from '@/stores/AuthStore';
+import systemStore from '@/stores/SystemStore';
+import { HouseConstant } from '@/constant/HouseConstant';
 
 function EnterHouse() {
-  let status = 1;
+  let status = HouseConstant.HouseToStatusMap.notLeaseNotReleased;
   // 是否是编辑
   const [isEditor, setIsEditor] = useState(false);
   // 房屋id
@@ -60,7 +62,7 @@ function EnterHouse() {
   /**
    * 校验成功触发的函数
    */
-  const handleFinish = async (values: Partial<HouseInfoEntity.IBaseHouseInfo> = {}) => {
+  const handleFinish = async (values: Partial<HouseEntity.IBaseHouse> = {}) => {
     const {
       name = defaultHouseName,
       price = defaultPrice,
@@ -109,7 +111,7 @@ function EnterHouse() {
         icon: 'error'
       });
 
-    const houseReq: HouseInfoEntity.IAddHouseReq = {
+    const houseReq: HouseEntity.IAddHouseReq = {
       name,
       area,
       price,
@@ -128,19 +130,19 @@ function EnterHouse() {
       addressDetail,
       latitude,
       longitude,
-      headImg: JSON.stringify(houseImgList),
+      houseImg: JSON.stringify(houseImgList),
       note,
+      status,
     };
 
     if (!isEditor) { // 添加房屋
-      await HouseInfoBusiness.addHouseInfo(houseReq);
+      await HouseBusiness.addHouse(houseReq);
       Taro.navigateTo({url: '/pages/tabbar/index'});
     } else { // 更新房屋
-      await HouseInfoBusiness.updateHouseInfo({
+      await HouseBusiness.updateHouse({
         ...houseReq,
         houseId: houseId!,
         addressId: addressId!,
-        status,
       });
       Taro.navigateTo({url: '/pages/tabbar/index'});
     }
@@ -149,34 +151,34 @@ function EnterHouse() {
   /**
    * 点击编辑时的房屋数据
    */
-  const updateData = (houseInfo: HouseInfoEntity.IResultHouseInfos) => {
+  const updateData = (house: HouseEntity.IResultHouse) => {
     setIsEditor(true);
-    setHouseId(houseInfo.houseId);
-    setAddressId(houseInfo.addressId);
-    setDefaultHouseName(houseInfo.name);
-    setDefaultPrice(houseInfo.price);
-    setDefaultWaterFee(houseInfo.waterFee);
-    setDefaultElectricityFee(houseInfo.electricityFee);
-    setDefaultInternetFee(houseInfo.internetFee);
-    setDefaultFuelFee(houseInfo.fuelFee);
-    setDefaultDepositNumber(houseInfo.depositNumber);
-    setDefaultPriceNumber(houseInfo.priceNumber);
-    setDefaultArea(houseInfo.area);
-    setDefaultFloor(houseInfo.floor);
-    setDefaultToward(houseInfo.toward);
-    setDefaultToilet(houseInfo.toilet);
-    setDefaultKitchen(houseInfo.kitchen);
-    setDefaultBalcony(houseInfo.balcony);
-    setAddress(houseInfo.addressName);
-    setAddressDetail(houseInfo.provinceName + houseInfo.cityName + houseInfo.areaName + houseInfo.addressInfo);
-    setLatitude(houseInfo.latitude);
-    setLongitude(houseInfo.longitude);
-    setDefaultNote(houseInfo.note || '');
-    setHouseImgList(JSON.parse(houseInfo.headImg || '[]'));
-    setDefaultHouseImg(JSON.parse(houseInfo.headImg || '[]').map(u => {
+    setHouseId(house.houseId);
+    setAddressId(house.addressId);
+    setDefaultHouseName(house.name);
+    setDefaultPrice(house.price);
+    setDefaultWaterFee(house.waterFee);
+    setDefaultElectricityFee(house.electricityFee);
+    setDefaultInternetFee(house.internetFee);
+    setDefaultFuelFee(house.fuelFee);
+    setDefaultDepositNumber(house.depositNumber);
+    setDefaultPriceNumber(house.priceNumber);
+    setDefaultArea(house.area);
+    setDefaultFloor(house.floor);
+    setDefaultToward(house.toward);
+    setDefaultToilet(house.toilet);
+    setDefaultKitchen(house.kitchen);
+    setDefaultBalcony(house.balcony);
+    setAddress(house.addressName);
+    setAddressDetail(house.provinceName + house.cityName + house.areaName + house.addressInfo);
+    setLatitude(house.latitude);
+    setLongitude(house.longitude);
+    setDefaultNote(house.note || '');
+    setHouseImgList(JSON.parse(house.houseImg || '[]'));
+    setDefaultHouseImg(JSON.parse(house.houseImg || '[]').map((url: string) => {
       return {
         status: 'success',
-        url: `${ ImgUrl.serverRoot }/${ u }`,
+        url: `${ ImageConstant.SERVER_ROOT }/${ url }`,
         type: 'image',
       };
     }));
@@ -217,7 +219,7 @@ function EnterHouse() {
    */
   const houseImgUploadSuccess = ({responseText}) => {
     const res: any = JSON.parse(responseText.data);
-    if (res.code !== ResponseCode.SUCCESS) {
+    if (res.code !== CodeConstant.SUCCESS) {
       showToast({title: '图片上传失败！', icon: 'error'});
       return;
     }
@@ -239,14 +241,14 @@ function EnterHouse() {
     const strArr = url.split('/');
     const imgName = strArr[strArr.length - 1];
     setHouseImgList(houseImgList => houseImgList.filter(i => i !== imgName));
-    setDefaultHouseImg(defaultHouseImg => defaultHouseImg.filter(i => i.url !== `${ ImgUrl.serverRoot }/${ imgName }`));
+    setDefaultHouseImg(defaultHouseImg => defaultHouseImg.filter(i => i.url !== `${ ImageConstant.SERVER_ROOT }/${ imgName }`));
   };
 
   /**
    * 发布房屋
    */
   const releaseHouse = () => {
-    status = 4;
+    status = HouseConstant.HouseToStatusMap.notLeaseReleased;
   };
 
   /**
@@ -256,11 +258,11 @@ function EnterHouse() {
   const CustomUploader = () => {
     return (
       <Uploader
-        url={ ImgUrl.houseImgUrl }
+        url={ ImageConstant.UPLOAD_IMG_VIDEO }
         maxCount={ 6 }
         multiple={ true }
         defaultValue={ defaultHouseImg }
-        headers={ {authorization: Taro.getStorageSync(Authentication.Token)} }
+        headers={ {authorization: authStore.token} }
         onSuccess={ houseImgUploadSuccess }
         onFailure={ houseImgUploadFail }
         onDelete={ houseImgDelete }
@@ -270,314 +272,317 @@ function EnterHouse() {
 
   return (
     <Navbar
-      className='add-house-container'
       title={ isEditor ? '编辑房屋' : '添加房屋' }
       mode='back'
       bgColor='var(--mini-first)'
       color='var(--font-second)'
     >
-      <Form
-        labelPosition='right'
-        onFinish={ handleFinish }
-        footer={
-          <View className='add-house-btn-group'>
-            <Button
-              formType='submit'
-              type='info'
-              className='release-btn'
-              onTap={ releaseHouse }
-            >
-              发布
-            </Button>
-            <Button
-              formType='submit'
-              type='primary'
-              className='submit-btn'
-            >
-              提交
-            </Button>
-          </View>
-        }
-        className={ M['form-wrap'] }
+      <View
+        style={ {height: systemStore.notTabbarContainerHeight} }
+        className='enter-house-container'
       >
-        <View className='form-item'>
-          <Text className='input-text'>名称：</Text>
-          <View className='input-wrap'>
-            <Form.Item name='name'
-                       initialValue={ defaultHouseName }>
-              <Input placeholder='请输入'/>
-            </Form.Item>
-          </View>
-        </View>
-
-        <View className='form-item'>
-          <Text className='input-text'>租金：</Text>
-          <View className='input-wrap'>
-            <TagComp content='￥'
-                     bgColor='var(--mini-first)'/>
-            <Form.Item name='price'
-                       initialValue={ defaultPrice }>
-              <Input placeholder='请输入' type='number'/>
-            </Form.Item>
-          </View>
-        </View>
-        <View className='form-item'>
-          <Text className='input-text'>图片：</Text>
-          <Form.Item name='houseImg'>
-            <CustomUploader/>
-          </Form.Item>
-        </View>
-
-
-        {/* 其他费用 */ }
-        <View className='little-title'>其他费用：</View>
-        <View
-          className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+        <Form
+          labelPosition='right'
+          onFinish={ handleFinish }
+          footer={
+            <View className='add-house-btn-group'>
+              <Button
+                formType='submit'
+                type='info'
+                className='release-btn'
+                onTap={ releaseHouse }
+              >
+                发布
+              </Button>
+              <Button
+                formType='submit'
+                type='primary'
+                className='submit-btn'
+              >
+                提交
+              </Button>
+            </View>
+          }
+          className={ M['form-wrap'] }
+        >
           <View className='form-item'>
+            <Text className='input-text'>名称：</Text>
             <View className='input-wrap'>
-              <TagComp content='水'
+              <Form.Item name='name'
+                         initialValue={ defaultHouseName }>
+                <Input placeholder='请输入'/>
+              </Form.Item>
+            </View>
+          </View>
+
+          <View className='form-item'>
+            <Text className='input-text'>租金：</Text>
+            <View className='input-wrap'>
+              <TagComp content='￥'
                        bgColor='var(--mini-first)'/>
-              <Form.Item name='waterFee' className='flex-1'
-                         initialValue={ defaultWaterFee }>
-                <Input type='number' placeholder=' '
-                       align='right'/>
+              <Form.Item name='price'
+                         initialValue={ defaultPrice }>
+                <Input placeholder='请输入' type='number'/>
               </Form.Item>
-              <Text className='input-unit-text'>元/吨</Text>
             </View>
+          </View>
+          <View className='form-item'>
+            <Text className='input-text'>图片：</Text>
+            <Form.Item name='houseImg'>
+              <CustomUploader/>
+            </Form.Item>
           </View>
 
-          <View className='form-item'>
-            <View className='input-wrap'>
-              <TagComp content='电'
-                       bgColor='var(--mini-third)'/>
-              <Form.Item name='electricityFee'
-                         className='flex-1'
-                         initialValue={ defaultElectricityFee }>
-                <Input type='number' placeholder=' '
-                       align='right'/>
-              </Form.Item>
-              <Text className='input-unit-text'>元/度</Text>
+          {/* 其他费用 */ }
+          <View className='little-title'>其他费用：</View>
+          <View
+            className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+            <View className='form-item'>
+              <View className='input-wrap'>
+                <TagComp content='水'
+                         bgColor='var(--mini-first)'/>
+                <Form.Item name='waterFee' className='flex-1'
+                           initialValue={ defaultWaterFee }>
+                  <Input type='number' placeholder=' '
+                         align='right'/>
+                </Form.Item>
+                <Text className='input-unit-text'>元/吨</Text>
+              </View>
             </View>
-          </View>
-        </View>
-        <View
-          className={ `flex ${ M['enterHouse-little-wrap'] }` }>
-          <View className='form-item'>
-            <View className='input-wrap'>
-              <TagComp content='网'
-                       bgColor='var(--mini-fourth)'/>
-              <Form.Item name='internetFee'
-                         className='flex-1'
-                         initialValue={ defaultInternetFee }>
-                <Input type='number' placeholder=' '
-                       align='right'/>
-              </Form.Item>
-              <Text className='input-unit-text'>元/年</Text>
-            </View>
-          </View>
 
-          <View className='form-item'>
-            <View className='input-wrap'>
-              <TagComp content='气'
-                       bgColor='var(--mini-fifth)'/>
-              <Form.Item name='fuelFee' className='flex-1'
-                         initialValue={ defaultFuelFee }>
-                <Input type='number' placeholder=' '
-                       align='right'/>
-              </Form.Item>
-              <Text className='input-unit-text'>元/月</Text>
+            <View className='form-item'>
+              <View className='input-wrap'>
+                <TagComp content='电'
+                         bgColor='var(--mini-third)'/>
+                <Form.Item name='electricityFee'
+                           className='flex-1'
+                           initialValue={ defaultElectricityFee }>
+                  <Input type='number' placeholder=' '
+                         align='right'/>
+                </Form.Item>
+                <Text className='input-unit-text'>元/度</Text>
+              </View>
             </View>
           </View>
-        </View>
-        {/* 付款方式 */ }
-        <View className='little-title'>付款方式：</View>
-        <View
-          className={ `flex ${ M['enterHouse-little-wrap'] }` }>
-          <View className='form-item'>
-            <View className='input-wrap'>
-              <Text className='text-light-grey'>押：</Text>
-              <Form.Item name='depositNumber'
-                         className='flex-1'
-                         initialValue={ defaultDepositNumber }>
-                <Input
-                  type='number'
-                  placeholder=' '
-                  align='right'
+          <View
+            className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+            <View className='form-item'>
+              <View className='input-wrap'>
+                <TagComp content='网'
+                         bgColor='var(--mini-fourth)'/>
+                <Form.Item name='internetFee'
+                           className='flex-1'
+                           initialValue={ defaultInternetFee }>
+                  <Input type='number' placeholder=' '
+                         align='right'/>
+                </Form.Item>
+                <Text className='input-unit-text'>元/年</Text>
+              </View>
+            </View>
+
+            <View className='form-item'>
+              <View className='input-wrap'>
+                <TagComp content='气'
+                         bgColor='var(--mini-fifth)'/>
+                <Form.Item name='fuelFee' className='flex-1'
+                           initialValue={ defaultFuelFee }>
+                  <Input type='number' placeholder=' '
+                         align='right'/>
+                </Form.Item>
+                <Text className='input-unit-text'>元/月</Text>
+              </View>
+            </View>
+          </View>
+          {/* 付款方式 */ }
+          <View className='little-title'>付款方式：</View>
+          <View
+            className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+            <View className='form-item'>
+              <View className='input-wrap'>
+                <Text className='text-light-grey'>押：</Text>
+                <Form.Item name='depositNumber'
+                           className='flex-1'
+                           initialValue={ defaultDepositNumber }>
+                  <Input
+                    type='number'
+                    placeholder=' '
+                    align='right'
+                  />
+                </Form.Item>
+                <TagComp
+                  content='月'
+                  bgColor='var(--mini-first)'
+                  style={ {margin: '0 0 0 4px'} }
                 />
-              </Form.Item>
-              <TagComp
-                content='月'
-                bgColor='var(--mini-first)'
-                style={ {margin: '0 0 0 4px'} }
-              />
+              </View>
             </View>
-          </View>
-          <View className='form-item'>
-            <View className='input-wrap'>
-              <Text className='text-light-grey'>付：</Text>
-              <Form.Item name='priceNumber'
-                         className='flex-1'
-                         initialValue={ defaultPriceNumber }>
-                <Input
-                  type='number'
-                  placeholder=' '
-                  align='right'
+            <View className='form-item'>
+              <View className='input-wrap'>
+                <Text className='text-light-grey'>付：</Text>
+                <Form.Item name='priceNumber'
+                           className='flex-1'
+                           initialValue={ defaultPriceNumber }>
+                  <Input
+                    type='number'
+                    placeholder=' '
+                    align='right'
+                  />
+                </Form.Item>
+                <TagComp
+                  content='月'
+                  bgColor='var(--mini-third)'
+                  style={ {margin: '0 0 0 4px'} }
                 />
-              </Form.Item>
-              <TagComp
-                content='月'
-                bgColor='var(--mini-third)'
-                style={ {margin: '0 0 0 4px'} }
-              />
+              </View>
             </View>
           </View>
-        </View>
-        {/* 实体信息 */ }
-        <View className='little-title'>实体信息：</View>
-        <View
-          className={ `flex ${ M['enterHouse-little-wrap'] }` }>
-          <View className=' form-item'>
-            <View className='input-wrap'>
-              <Text className='text-light-grey'>面积：</Text>
-              <Form.Item name='area' className='flex-1'
-                         initialValue={ defaultArea }>
-                <Input type='number' placeholder=' '
-                       align='right'/>
-              </Form.Item>
-              <TagComp
-                content='方'
-                bgColor='var(--mini-first)'
-                style={ {margin: '0 0 0 4px'} }
-              />
+          {/* 实体信息 */ }
+          <View className='little-title'>实体信息：</View>
+          <View
+            className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+            <View className=' form-item'>
+              <View className='input-wrap'>
+                <Text className='text-light-grey'>面积：</Text>
+                <Form.Item name='area' className='flex-1'
+                           initialValue={ defaultArea }>
+                  <Input type='number' placeholder=' '
+                         align='right'/>
+                </Form.Item>
+                <TagComp
+                  content='方'
+                  bgColor='var(--mini-first)'
+                  style={ {margin: '0 0 0 4px'} }
+                />
+              </View>
+            </View>
+            <View className='form-item'>
+              <View className='input-wrap'>
+                <Text className='text-light-grey'>楼层：</Text>
+                <Form.Item name='floor' className='flex-1'
+                           initialValue={ defaultFloor }>
+                  <Input type='number' placeholder=' '
+                         align='right'/>
+                </Form.Item>
+                <TagComp
+                  content='层'
+                  bgColor='var(--mini-third)'
+                  style={ {margin: '0 0 0 4px'} }
+                />
+              </View>
             </View>
           </View>
           <View className='form-item'>
-            <View className='input-wrap'>
-              <Text className='text-light-grey'>楼层：</Text>
-              <Form.Item name='floor' className='flex-1'
-                         initialValue={ defaultFloor }>
-                <Input type='number' placeholder=' '
-                       align='right'/>
-              </Form.Item>
-              <TagComp
-                content='层'
-                bgColor='var(--mini-third)'
-                style={ {margin: '0 0 0 4px'} }
-              />
-            </View>
+            <Text className='input-text'>朝向：</Text>
+            <Form.Item name='toward'
+                       initialValue={ defaultToward }>
+              <Radio.Group direction='horizontal'>
+                <Radio value={ 1 }
+                       activeIcon={ <Checklist/> }>
+                  东
+                </Radio>
+                <Radio value={ 2 }
+                       activeIcon={ <Checklist/> }>
+                  西
+                </Radio>
+                <Radio value={ 3 }
+                       activeIcon={ <Checklist/> }>
+                  南
+                </Radio>
+                <Radio value={ 4 }
+                       activeIcon={ <Checklist/> }>
+                  北
+                </Radio>
+              </Radio.Group>
+            </Form.Item>
           </View>
-        </View>
-        <View className='form-item'>
-          <Text className='input-text'>朝向：</Text>
-          <Form.Item name='toward'
-                     initialValue={ defaultToward }>
-            <Radio.Group direction='horizontal'>
-              <Radio value={ 1 }
-                     activeIcon={ <Checklist/> }>
-                东
-              </Radio>
-              <Radio value={ 2 }
-                     activeIcon={ <Checklist/> }>
-                西
-              </Radio>
-              <Radio value={ 3 }
-                     activeIcon={ <Checklist/> }>
-                南
-              </Radio>
-              <Radio value={ 4 }
-                     activeIcon={ <Checklist/> }>
-                北
-              </Radio>
-            </Radio.Group>
-          </Form.Item>
-        </View>
-        <View className='form-item'>
-          <Text className='input-text'>卫生间：</Text>
-          <Form.Item name='toilet'
-                     initialValue={ defaultToilet }>
-            <Radio.Group direction='horizontal'>
-              <Radio value={ 1 }
-                     activeIcon={ <Checklist/> }>
-                没有
-              </Radio>
-              <Radio value={ 2 }
-                     activeIcon={ <Checklist/> }>
-                独立
-              </Radio>
-              <Radio value={ 3 }
-                     activeIcon={ <Checklist/> }>
-                公用
-              </Radio>
-            </Radio.Group>
-          </Form.Item>
-        </View>
-        <View className='form-item'>
-          <Text className='input-text'>厨房：</Text>
-          <Form.Item name='kitchen'
-                     initialValue={ defaultKitchen }>
-            <Radio.Group direction='horizontal'>
-              <Radio value={ 1 }
-                     activeIcon={ <Checklist/> }>
-                没有
-              </Radio>
-              <Radio value={ 2 }
-                     activeIcon={ <Checklist/> }>
-                独立
-              </Radio>
-              <Radio value={ 3 }
-                     activeIcon={ <Checklist/> }>
-                公用
-              </Radio>
-            </Radio.Group>
-          </Form.Item>
-        </View>
-        <View className='form-item'>
-          <Text className='input-text'>阳台：</Text>
-          <Form.Item name='balcony'
-                     initialValue={ defaultBalcony }>
-            <Radio.Group direction='horizontal'>
-              <Radio value={ 1 }
-                     activeIcon={ <Checklist/> }>
-                有
-              </Radio>
-              <Radio value={ 2 }
-                     activeIcon={ <Checklist/> }>
-                无
-              </Radio>
-            </Radio.Group>
-          </Form.Item>
-        </View>
-        <View className='form-item address-wrap'>
-          <Text className='input-text'>地址：</Text>
-          <Input
-            placeholder=' '
-            value={ address }
-            onFocus={ handleSelectAddress }
-          />
-          <Location
-            color='var(--font-fourth)'
-            onClick={ handleSelectAddress }
-            style={ {padding: '0 16px'} }
-          />
-        </View>
-        <View className='form-item address-wrap'>
-          <Text className='input-text'>详细地址：</Text>
-          <Input
-            name='addressDetail'
-            placeholder=' '
-            value={ addressDetail }
-            onChange={ (val) => setAddressDetail(val) }
-          />
-        </View>
-        <View className='form-item'>
-          <Text className='input-text'>备注：</Text>
-          <Form.Item name='note'
-                     initialValue={ defaultNote }>
-            <TextArea showCount maxLength={ 200 }
-                      className='text-area'/>
-          </Form.Item>
-        </View>
-      </Form>
+          <View className='form-item'>
+            <Text className='input-text'>卫生间：</Text>
+            <Form.Item name='toilet'
+                       initialValue={ defaultToilet }>
+              <Radio.Group direction='horizontal'>
+                <Radio value={ 1 }
+                       activeIcon={ <Checklist/> }>
+                  没有
+                </Radio>
+                <Radio value={ 2 }
+                       activeIcon={ <Checklist/> }>
+                  独立
+                </Radio>
+                <Radio value={ 3 }
+                       activeIcon={ <Checklist/> }>
+                  公用
+                </Radio>
+              </Radio.Group>
+            </Form.Item>
+          </View>
+          <View className='form-item'>
+            <Text className='input-text'>厨房：</Text>
+            <Form.Item name='kitchen'
+                       initialValue={ defaultKitchen }>
+              <Radio.Group direction='horizontal'>
+                <Radio value={ 1 }
+                       activeIcon={ <Checklist/> }>
+                  没有
+                </Radio>
+                <Radio value={ 2 }
+                       activeIcon={ <Checklist/> }>
+                  独立
+                </Radio>
+                <Radio value={ 3 }
+                       activeIcon={ <Checklist/> }>
+                  公用
+                </Radio>
+              </Radio.Group>
+            </Form.Item>
+          </View>
+          <View className='form-item'>
+            <Text className='input-text'>阳台：</Text>
+            <Form.Item name='balcony'
+                       initialValue={ defaultBalcony }>
+              <Radio.Group direction='horizontal'>
+                <Radio value={ 1 }
+                       activeIcon={ <Checklist/> }>
+                  有
+                </Radio>
+                <Radio value={ 2 }
+                       activeIcon={ <Checklist/> }>
+                  无
+                </Radio>
+              </Radio.Group>
+            </Form.Item>
+          </View>
+          <View className='form-item address-wrap'>
+            <Text className='input-text'>地址：</Text>
+            <Input
+              placeholder=' '
+              value={ address }
+              onFocus={ handleSelectAddress }
+            />
+            <Location
+              color='var(--font-fourth)'
+              onClick={ handleSelectAddress }
+              style={ {padding: '0 16px'} }
+            />
+          </View>
+          <View className='form-item address-wrap'>
+            <Text className='input-text'>详细地址：</Text>
+            <Input
+              name='addressDetail'
+              placeholder=' '
+              value={ addressDetail }
+              onChange={ (val) => setAddressDetail(val) }
+            />
+          </View>
+          <View className='form-item'>
+            <Text className='input-text'>备注：</Text>
+            <Form.Item name='note'
+                       initialValue={ defaultNote }>
+              <TextArea showCount maxLength={ 200 }
+                        className='text-area'/>
+            </Form.Item>
+          </View>
+        </Form>
+      </View>
     </Navbar>
   );
 }

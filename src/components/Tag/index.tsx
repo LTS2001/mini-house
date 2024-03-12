@@ -1,8 +1,8 @@
-import { View } from "@tarojs/components";
-import "./index.less";
+import { View } from '@tarojs/components';
+import './index.less';
 
 interface IProps {
-  content: string;
+  content: string | number;
   bgColor: string;
   style?: Object;
 }
@@ -11,9 +11,9 @@ const TagComp = (props: IProps) => {
   return (
     <View
       className='tag-container'
-      style={{ backgroundColor: props.bgColor, ...props.style }}
+      style={ {backgroundColor: props.bgColor, ...props.style} }
     >
-      {props.content}
+      { props.content }
     </View>
   );
 };

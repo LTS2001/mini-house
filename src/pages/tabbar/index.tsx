@@ -13,10 +13,8 @@ import LandlordUserComp from './landlord/user';
 import TenantHomeComp from './tenant/home';
 import TenantUserComp from './tenant/user';
 import TenantMarketComp from './tenant/market';
-import Navbar from '@/auxiliary/components/navbar';
-import authenticateStore from '@/stores/AuthenticateStore';
-import Authentication from '@/auxiliary/constant/Authentication';
-import './index.less';
+import authenticateStore from '@/stores/AuthStore';
+import AuthConstant from '@/constant/AuthConstant';
 
 interface ITabbar {
   text: string;
@@ -67,9 +65,9 @@ export default function TabbarComp() {
    * 获取身份
    */
   const getIdentity = () => {
-    if (authenticateStore.identity === Authentication.TENANT) { // 租客
+    if (authenticateStore.identity === AuthConstant.TENANT) { // 租客
       setTabbarList(tenantList);
-    } else if (authenticateStore.identity === Authentication.LANDLORD) { // 房东
+    } else if (authenticateStore.identity === AuthConstant.LANDLORD) { // 房东
       setTabbarList(landlordList);
     }
   };
@@ -78,19 +76,18 @@ export default function TabbarComp() {
     getIdentity();
   }, []);
 
-  const [activeIdx, setActiveIdx] = useState(1);
+  const [activeIdx, setActiveIdx] = useState(0);
 
   const handleSwitch = (idx: number) => {
     setActiveIdx(idx);
   };
 
   return (
-    <Navbar>
+    <View className='light'>
       {
         tabbarList.map((item, idx) => {
           return (
             <View
-              className='tabbar-page'
               style={ {display: idx === activeIdx ? 'block' : 'none'} }
             >
               { item.comp }
@@ -109,6 +106,6 @@ export default function TabbarComp() {
           );
         }) }
       </Tabbar>
-    </Navbar>
+    </View>
   );
 }

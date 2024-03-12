@@ -1,13 +1,15 @@
-.add-house-container {
+.enter-house-container {
+  overflow: scroll;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
   .form-item {
     padding: 12px 16px;
     display: flex;
     align-items: center;
     border-bottom: 1px solid var(--split-line);
-
-    .tips {
-      display: none;
-    }
   }
 
   .input-wrap {

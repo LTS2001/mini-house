@@ -1,6 +1,6 @@
 import { configure, makeAutoObservable } from 'mobx';
-import { UserTenantEntity } from '@/auxiliary/entities/UserTenantEntity';
-import { UserLandlordEntity } from '@/auxiliary/entities/UserLandlordEntity';
+import { UserTenantEntity } from '@/entities/TenantEntity';
+import { UserLandlordEntity } from '@/entities/LandlordEntity';
 
 configure({
   enforceActions: 'always'

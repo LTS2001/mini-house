@@ -1,0 +1,33 @@
+import TenantApi from '@/api/TenantApi';
+
+export default class TenantBusiness {
+  /**
+   * 登录
+   * @param phone 手机号
+   */
+  static tenantLogin(phone: string) {
+    return TenantApi.login(phone);
+  }
+
+  /**
+   * 获取当前租客信息
+   */
+  static getTenant() {
+    return TenantApi.getTenant();
+  }
+
+  /**
+   * 更新租客信息
+   * @param data 需要更新的数据
+   */
+  static updateTenant(data: { name?: string, remark?: string }) {
+    return TenantApi.updateTenant(data);
+  }
+
+  /**
+   * 获取租客的租赁房屋
+   */
+  static getTenantLeaseHouse() {
+    return TenantApi.getTenantLeaseHouse();
+  }
+}

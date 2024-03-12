@@ -1,0 +1,52 @@
+import request from '../request';
+import BusinessConstant from '@/constant/BusinessConstant';
+// 路径前缀
+const PREFIX = BusinessConstant.ROOT_SERVER + '/tenant';
+
+export default class TenantApi {
+  /**
+   * 登录
+   * @param phone 手机号
+   */
+  static login(phone: string) {
+    return request({
+      method: 'POST',
+      url: `${ PREFIX }/login`,
+      data: {
+        phone,
+      },
+    });
+  }
+
+  /**
+   * 获取租客信息
+   */
+  static getTenant() {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }`,
+    });
+  }
+
+  /**
+   * 更新租客信息
+   * @param data 需要更新的数据
+   */
+  static updateTenant(data: { name?: string, remark?: string }) {
+    return request({
+      method: 'PUT',
+      url: `${ PREFIX }`,
+      data,
+    });
+  }
+
+  /**
+   * 获取租客的租赁房屋
+   */
+  static getTenantLeaseHouse() {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/lease`,
+    });
+  }
+}

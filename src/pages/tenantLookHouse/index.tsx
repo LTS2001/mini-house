@@ -1,30 +1,34 @@
 import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
-import { makePhoneCall, navigateTo, useDidShow, showToast } from '@tarojs/taro';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
+import { makePhoneCall, navigateTo, showToast } from '@tarojs/taro';
+import { HouseEntity } from '@/entities/HouseEntity';
 import houseStore from '@/stores/HouseStore';
-import Navbar from '@/auxiliary/components/navbar';
+import Navbar from '@/components/Navbar';
 import HouseImageList from '@/components/HouseImageList';
 import ShowCollectFees from '@/components/ShowCollectFees';
 import ShowHouseMessage from '@/components/ShowHouseMessage';
 import './index.less';
 import { Image, Text, View } from '@tarojs/components';
-import ImgUrl from '@/auxiliary/constant/ImgUrl';
-import { UserLandlordEntity } from '@/auxiliary/entities/UserLandlordEntity';
+import ImageConstant from '@/constant/ImageConstant';
+import { UserLandlordEntity } from '@/entities/LandlordEntity';
 import userStore from '@/stores/UserStore';
 import collectImg from '@/static/images/icon/collect.png';
 import collectedImg from '@/static/images/icon/collected.png';
 import PhoneImg from '@/static/images/icon/phone.png';
 import ButtonComp from '@/components/Button';
-import authenticateStore from '@/stores/AuthenticateStore';
-import MainBusinessConstant from '@/auxiliary/constant/MainBusinessConstant';
-import LinkCollectBusiness from '@/auxiliary/business/LinkCollectBusiness';
-import LinkLeaseBusiness from '@/auxiliary/business/LinkLeaseBusiness';
+import authStore from '@/stores/AuthStore';
+import BusinessConstant from '@/constant/BusinessConstant';
+import HouseLeaseBusiness from '@/business/HouseLeaseBusiness';
 import AlterComp from '@/components/Alter';
+import { HouseConstant } from '@/constant/HouseConstant';
+import systemStore from '@/stores/SystemStore';
+import useCollect from '@/hooks/useCollect';
 
 const TenantLookHouse = () => {
+  const {updateHouseCollectList} = houseStore;
+  const {changeCollectStatus, getHouseCollectStatus} = useCollect();
   // 房屋信息
-  const [houses, setHouses] = useState<HouseInfoEntity.IResultHouseInfos>();
+  const [houses, setHouses] = useState<HouseEntity.IResultHouse>();
   // 房东信息
   const [landlord, setLandlord] = useState<UserLandlordEntity.IUserLandlord>();
   // 已收藏
@@ -35,7 +39,7 @@ const TenantLookHouse = () => {
   const [leaseState, setLeaseState] = useState(0);
 
   useEffect(() => {
-    const houses: HouseInfoEntity.IResultHouseInfos = houseStore.currentHouses;
+    const houses: HouseEntity.IResultHouse = houseStore.currentHouses;
     houses && setHouses(houses);
 
     const landlord: UserLandlordEntity.IUserLandlord = userStore.currentLandlord;
@@ -56,30 +60,21 @@ const TenantLookHouse = () => {
   };
 
   /**
-   * 收藏/取消收藏房屋
+   * 去改变房屋的收藏状态
    */
-  const collectHouse = async () => {
-    // 判断是否登录，未登录则跳到登录页面
-    !authenticateStore.isLogin && navigateTo({
-      url: `/pages/login/index?execute=${ MainBusinessConstant.EXECUTE_BACK }`
-    });
-    await LinkCollectBusiness.addCollect({
-      houseId: houses?.houseId!,
-      tenantId: userStore.user.id,
-      status: Number(!collected)
-    });
+  const toChangeHouseCollectStatus = async () => {
+    const res: any = await changeCollectStatus(houses?.houseId!, landlord?.id!, Number(!collected));
     setCollected(!collected);
+    updateHouseCollectList(res.houseId, res.status);
   };
 
   /**
    * 获取当前房屋的收藏状态
    */
   const getCurrentHouseCollectStatus = async () => {
-    // 未登录
-    if (!authenticateStore.isLogin) return;
-    if (houses?.houseId && userStore.user.id) {
-      const res: any = await LinkCollectBusiness.getCollectStatus(houses?.houseId, userStore.user.id);
-      res?.status && setCollected(Boolean(res.status));
+    if (houses?.houseId) {
+      const status: number | null = await getHouseCollectStatus(houses.houseId);
+      status && setCollected(Boolean(status));
     }
   };
 
@@ -88,21 +83,18 @@ const TenantLookHouse = () => {
    */
   const getCurrentHouseLeaseStatue = async () => {
     // 未登录
-    if (!authenticateStore.isLogin) return;
-    if (houses?.houseId && userStore.user.id) {
-      const res: any = await LinkLeaseBusiness.getLeaseStatus(houses?.houseId, userStore.user.id);
+    if (!authStore.isLogin) return;
+    if (houses?.houseId && userStore.user?.id) {
+      const res: any = await HouseLeaseBusiness.getLeaseStatus(houses?.houseId, userStore.user?.id);
       res?.status && setLeaseState(res.status);
     }
   };
 
-  useDidShow(() => {
-    getCurrentHouseCollectStatus();
-  });
-
+  // 租客未登录进来，点击收藏或者租赁
   useEffect(() => {
     getCurrentHouseCollectStatus();
     getCurrentHouseLeaseStatue();
-  }, [houses?.houseId, userStore.user.id]);
+  }, [houses?.houseId, userStore.user?.id]);
 
   /**
    * 去租赁
@@ -117,10 +109,11 @@ const TenantLookHouse = () => {
     //     console.log('socket链接成功');
     //   }
     // });
-    if (houses?.houseId && userStore.user.id) {
-      const res: any = await LinkLeaseBusiness.addLease({
+    if (houses?.houseId && userStore.user?.id) {
+      const res: any = await HouseLeaseBusiness.addLease({
         houseId: houses?.houseId,
-        tenantId: userStore.user.id
+        landlordId: landlord?.id!,
+        tenantId: userStore.user?.id
       });
       if (!res.status) return;
       setLeaseState(res.status);
@@ -130,56 +123,70 @@ const TenantLookHouse = () => {
       setLeasePopupVisible(false);
     }
   };
+
+  /**
+   * 处理点击租赁按钮事件
+   */
+  const handleClickLeaseBtn = () => {
+    if (!authStore.isLogin) {
+      navigateTo({
+        url: `/pages/login/index?execute=${ BusinessConstant.EXECUTE_BACK }`
+      });
+      return;
+    }
+    setLeasePopupVisible(true);
+  };
   return (
     <Navbar
       mode='back'
       bgColor='var(--mini-third)'
       color='var(--font-second)'
       title={ houses?.name }
-      className='tenant-look-container'
     >
-      <HouseImageList houses={ houses }/>
-      <View className='contact-landlord-wrap'>
-        <View className='landlord-info'>
-          <View className='flex items-center'>
-            <Image
-              src={ `${ ImgUrl.SERVER_ROOT }/${ landlord?.headImg || 'male.png' }` }
-              className='landlord-head-img'/>
-            <Text className='landlord-text'>{ landlord?.name }</Text>
-          </View>
-          <View>
-            <Image
-              src={ collected ? collectedImg : collectImg }
-              className='icon'
-              style={ {marginRight: '20px'} }
-              onClick={ collectHouse }
-            />
-            <Image src={ PhoneImg } className='icon' onClick={ phoneLandlord }/>
-          </View>
-        </View>
-        {
-          leaseState === 0 ?
-            <ButtonComp
-              title='租赁'
-              className='lease-btn'
-              bgColor='var(--mini-third)'
-              onClick={ () => setLeasePopupVisible(true) }
-            /> :
-            <View className='already-leased'>
-              <View className='line'></View>
-              <Text className='text'>已向房东发送租赁请求</Text>
-              <View className='line'></View>
+      <View className='tenant-look-container' style={ {height: systemStore.notTabbarContainerHeight} }>
+        <HouseImageList imgList={ JSON.parse(houses?.houseImg || '[]') }/>
+        <View className='contact-landlord-wrap'>
+          <View className='landlord-info'>
+            <View className='flex items-center'>
+              <Image
+                src={ `${ ImageConstant.SERVER_ROOT }/${ landlord?.headImg || '/common/male.png' }` }
+                className='landlord-head-img'/>
+              <Text className='landlord-text'>{ landlord?.name }</Text>
             </View>
-        }
+            <View>
+              <Image
+                src={ collected ? collectedImg : collectImg }
+                className='icon'
+                style={ {marginRight: '20px'} }
+                onClick={ toChangeHouseCollectStatus }
+              />
+              <Image src={ PhoneImg } className='icon' onClick={ phoneLandlord }/>
+            </View>
+          </View>
+          {
+            leaseState === HouseConstant.HouseToLeaseMap.rejected || leaseState === HouseConstant.HouseToLeaseMap.rented ?
+              <ButtonComp
+                title='租赁'
+                className='lease-btn'
+                bgColor='var(--mini-third)'
+                onClick={ handleClickLeaseBtn }
+              /> :
+              <View className='already-leased'>
+                <View className='line'></View>
+                <Text className='text'>已向房东发送租赁请求</Text>
+                <View className='line'></View>
+              </View>
+          }
+        </View>
+        <ShowCollectFees houses={ houses }/>
+        <ShowHouseMessage houses={ houses }/>
+        <AlterComp
+          visible={ leasePopupVisible }
+          onClose={ () => setLeasePopupVisible(false) }
+          onConfirm={ toLease }
+          content='您的信息将会提供给房东，是否继续？'
+        />
       </View>
-      <ShowCollectFees houses={ houses }/>
-      <ShowHouseMessage houses={ houses }/>
-      <AlterComp
-        visible={ leasePopupVisible }
-        onClose={ () => setLeasePopupVisible(false) }
-        onConfirm={ toLease }
-        content='您的信息将会提供给房东，是否继续？'
-      />
     </Navbar>
   );
 };

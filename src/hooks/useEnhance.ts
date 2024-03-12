@@ -1,20 +1,22 @@
 import { removeStorageSync } from '@tarojs/taro';
-import Authentication from '@/auxiliary/constant/Authentication';
-import authenticateStore from '@/stores/AuthenticateStore';
+import AuthConstant from '@/constant/AuthConstant';
+import authStore from '@/stores/AuthStore';
 import userStore from '@/stores/UserStore';
 import houseStore from '@/stores/HouseStore';
+import leaseStore from '@/stores/LeaseStore';
 
 export default function useEnhance() {
-  const {setLoginState, setToken} = authenticateStore;
+  const {setLoginState, setToken} = authStore;
   const {clearUser} = userStore;
   const {clearAllHouseInfo} = houseStore;
+  const {clearLeaseHouse} = leaseStore;
   /**
    * 房东退出登录
    */
   const landlordLogout = () => {
     setLoginState(false);
     setToken('');
-    removeStorageSync(Authentication.Token);
+    removeStorageSync(AuthConstant.TOKEN);
     clearUser();
     clearAllHouseInfo();
   };
@@ -25,8 +27,9 @@ export default function useEnhance() {
   const tenantLogout = () => {
     setLoginState(false);
     setToken('');
-    removeStorageSync(Authentication.Token);
+    removeStorageSync(AuthConstant.TOKEN);
     clearUser();
+    clearLeaseHouse();
   };
 
   return {

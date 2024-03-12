@@ -1,10 +1,11 @@
 import { Text, View } from '@tarojs/components';
-import { HouseInfoConstant } from '@/auxiliary/constant/HouseInfoConstant';
+import { HouseConstant } from '@/constant/HouseConstant';
 import './index.less';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
+import { HouseEntity } from '@/entities/HouseEntity';
+import { LeaseEntity } from '@/entities/LeaseEntity';
 
 interface IProps {
-  houses?: HouseInfoEntity.IResultHouseInfos;
+  houses?: HouseEntity.IResultHouse | LeaseEntity.IHouseLease;
 }
 
 const ShowHouseMessage = (props: IProps) => {
@@ -19,13 +20,13 @@ const ShowHouseMessage = (props: IProps) => {
    */
   const infoConvert = (field: string, info: string | number) => {
     if (field === 'toward') {
-      return HouseInfoConstant.TowardToNameMap[info];
+      return HouseConstant.TowardToNameMap[info];
     } else if (field === 'toilet') {
-      return HouseInfoConstant.ToiletToNameMap[info];
+      return HouseConstant.ToiletToNameMap[info];
     } else if (field === 'kitchen') {
-      return HouseInfoConstant.KitchenToNameMap[info];
+      return HouseConstant.KitchenToNameMap[info];
     } else if (field === 'balcony') {
-      return HouseInfoConstant.BalconyToNameMap[info];
+      return HouseConstant.BalconyToNameMap[info];
     } else if (field === 'addressInfo') {
       return `${ houses?.provinceName }${ houses?.cityName }${ houses?.areaName }${ info }`;
     }
@@ -40,12 +41,12 @@ const ShowHouseMessage = (props: IProps) => {
           houseMessage.map((item: string, idx: number) => {
             return (
               <View key={ idx } className='info-item'>
-                <Text className='text'>{ HouseInfoConstant.FieldToNameMap[item] }</Text>
+                <Text className='text'>{ HouseConstant.FieldToNameMap[item] }</Text>
                 <View>
                   <Text className='house-message-content'>
                     { infoConvert(item, houses?.[item]) }
                   </Text>
-                  <Text className='unit'>{ HouseInfoConstant.FieldToUnit[item] }</Text>
+                  <Text className='unit'>{ HouseConstant.FieldToUnit[item] }</Text>
                 </View>
               </View>
             );

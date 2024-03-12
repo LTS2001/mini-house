@@ -1,0 +1,48 @@
+import { configure, makeAutoObservable } from 'mobx';
+import { LeaseEntity } from '@/entities/LeaseEntity';
+
+configure({
+  enforceActions: 'always'
+});
+
+class LeaseStore {
+  constructor() {
+    makeAutoObservable(this, {}, {autoBind: true});
+  }
+
+  /**
+   * 租客租赁的房屋列表
+   */
+  leaseHouseList: any = [];
+
+  /**
+   * 当前租赁房屋
+   */
+  currentLeaseHouse: any = {};
+
+  /**
+   * 设置租客租赁房屋
+   * @param leaseHouseList 租赁房屋列表
+   */
+  setLeaseHouse(leaseHouseList: LeaseEntity.IHouseLease[]) {
+    this.leaseHouseList = leaseHouseList;
+  }
+
+  /**
+   * 清除租客租赁的房屋
+   */
+  clearLeaseHouse() {
+    this.leaseHouseList = [];
+  }
+
+  /**
+   * 设置当前租赁房屋
+   * @param leaseHouse 租赁房屋
+   */
+  setCurrentLeaseHouse(leaseHouse: LeaseEntity.IHouseLease) {
+    this.currentLeaseHouse = leaseHouse;
+  }
+}
+
+const leaseStore = new LeaseStore();
+export default leaseStore;

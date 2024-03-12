@@ -1,4 +1,12 @@
 .home-container {
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: scroll;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
   .header {
     display: flex;
     justify-content: center;
@@ -11,7 +19,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    height: 100%;
 
     .forbid-icon {
       width: 88px;
@@ -45,9 +53,9 @@
   }
 
   .house-list-container {
-    padding: 20px 20px 60px;
-    height: 100%;
-    background-color: var(--bg-second);
+    //box-sizing: border-box;
+    //height: 100%;
+    //background-color: var(--bg-second);
   }
 
   .house-card {

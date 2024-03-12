@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { navigateTo, getCurrentInstance, navigateBack } from '@tarojs/taro';
 import { Button, Image, View } from '@tarojs/components';
 import LogoImg from '@/static/images/common/logo.png';
-import UserLandlordBusiness from '@/auxiliary/business/UserLandlordBusiness';
-import Navbar from '@/auxiliary/components/navbar';
+import LandlordBusiness from '@/business/LandlordBusiness';
+import Navbar from '@/components/Navbar';
 import GetPhoneNumberPopup from '@/components/GetPhoneNumberPopup';
 import './index.less';
-import authenticateStore from '@/stores/AuthenticateStore';
-import Authentication from '@/auxiliary/constant/Authentication';
-import UserTenantBusiness from '@/auxiliary/business/UserTenantBussiness';
-import MainBusinessConstant from '@/auxiliary/constant/MainBusinessConstant';
+import authenticateStore from '@/stores/AuthStore';
+import AuthConstant from '@/constant/AuthConstant';
+import TenantBusiness from '@/business/TenantBussiness';
+import BusinessConstant from '@/constant/BusinessConstant';
+import userStore from '@/stores/UserStore';
+import useIdentity from '@/hooks/useIdentity';
 
 const Login = () => {
   const $instance = getCurrentInstance();
@@ -19,16 +21,19 @@ const Login = () => {
    */
   const handleLogin = async () => {
     // 发送登录请求
-    if (authenticateStore.identity === Authentication.LANDLORD) {
-      await UserLandlordBusiness.postUserLandlordLogin('18125275362');
-    } else if (authenticateStore.identity === Authentication.TENANT) {
-      await UserTenantBusiness.postUserTenantLogin('15024259512');
+    if (authenticateStore.identity === AuthConstant.LANDLORD) {
+      await LandlordBusiness.landlordLogin('18125275362');
+    } else if (authenticateStore.identity === AuthConstant.TENANT) {
+      await TenantBusiness.tenantLogin('15024259512');
     }
+    // 获取用户信息
+    const user: any = await useIdentity().getUserInfo();
+    userStore.setUser(user);
     // 隐藏获取手机号登录popup
     setGetPhoneNumberPopupVisible(false);
 
     // 若参数中传递了execute参数且值为EXECUTE_BACK
-    if ($instance.router?.params.execute === MainBusinessConstant.EXECUTE_BACK) {
+    if ($instance.router?.params.execute === BusinessConstant.EXECUTE_BACK) {
       navigateBack();
       return;
     }
@@ -49,7 +54,7 @@ const Login = () => {
         visible={ getPhoneNumberPopupVisible }
         onClose={ () => setGetPhoneNumberPopupVisible(false) }
         onConfirm={ handleLogin }
-        phone={ authenticateStore.identity === Authentication.LANDLORD ? '18125275362' : '15024259512' }
+        phone={ authenticateStore.identity === AuthConstant.LANDLORD ? '18125275362' : '15024259512' }
       />
     </Navbar>
   );

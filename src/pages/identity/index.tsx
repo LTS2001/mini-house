@@ -5,20 +5,30 @@ import { Image, Text, View } from '@tarojs/components';
 import LandlordImg from '@/static/images/identity/landlord.png';
 import TenantImg from '@/static/images/identity/tenant.png';
 import './index.less';
-import Navbar from '@/auxiliary/components/navbar';
-import Authentication from '@/auxiliary/constant/Authentication';
-import authenticateStore from '@/stores/AuthenticateStore';
+import Navbar from '@/components/Navbar';
+import AuthConstant from '@/constant/AuthConstant';
+import authStore from '@/stores/AuthStore';
+import useEnhance from '@/hooks/useEnhance';
 
 export default function IdentityComp() {
   const [isShow, setIsShow] = useState(false);
 
-  const toHome = (identity: typeof Authentication.LANDLORD | typeof Authentication.TENANT) => {
-    authenticateStore.setIdentityState(identity);
+  const toHome = (identity: typeof AuthConstant.LANDLORD | typeof AuthConstant.TENANT) => {
+    // 跳转之前先进行判断，若选择的当前身份与上一次身份相同，则不清除登录态；反之则清除
+    if (authStore.preIdentity !== identity) { // 说明与上次选择的身份不一样
+      const {landlordLogout, tenantLogout} = useEnhance();
+      if (authStore.preIdentity === AuthConstant.LANDLORD) { // 清除房东登录态
+        landlordLogout();
+      } else if (authStore.preIdentity === AuthConstant.TENANT) { // 清除租客登录态
+        tenantLogout();
+      }
+    }
+    authStore.setIdentityState(identity);
     redirectTo({url: '/pages/tabbar/index'});
   };
 
   useEffect(() => {
-    if (authenticateStore.identity) {
+    if (authStore.identity) {
       redirectTo({url: '/pages/tabbar/index'});
       return;
     }
@@ -41,7 +51,7 @@ export default function IdentityComp() {
                   type='primary'
                   size='large'
                   className='btn'
-                  onTap={ () => toHome(Authentication.TENANT) }
+                  onTap={ () => toHome(AuthConstant.TENANT) }
                 >
                   我要找房子
                 </Button>
@@ -63,7 +73,7 @@ export default function IdentityComp() {
                   type='primary'
                   size='large'
                   className='btn'
-                  onTap={ () => toHome(Authentication.LANDLORD) }
+                  onTap={ () => toHome(AuthConstant.LANDLORD) }
                 >
                   我要出租房子
                 </Button>

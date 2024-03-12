@@ -1,10 +1,11 @@
 import { Text, View } from '@tarojs/components';
-import { HouseInfoConstant } from '@/auxiliary/constant/HouseInfoConstant';
-import { HouseInfoEntity } from '@/auxiliary/entities/HouseInfoEntity';
+import { HouseConstant } from '@/constant/HouseConstant';
+import { HouseEntity } from '@/entities/HouseEntity';
 import './index.less';
+import { LeaseEntity } from '@/entities/LeaseEntity';
 
 interface IProps {
-  houses?: HouseInfoEntity.IResultHouseInfos;
+  houses?: HouseEntity.IResultHouse | LeaseEntity.IHouseLease;
 }
 
 const ShowCollectFees = (props: IProps) => {
@@ -20,13 +21,13 @@ const ShowCollectFees = (props: IProps) => {
           collectFees.map((item: string, idx: number) => {
             return (
               <View key={ idx } className='info-item'>
-                <Text className='text'>{ HouseInfoConstant.FieldToNameMap[item] }</Text>
+                <Text className='text'>{ HouseConstant.FieldToNameMap[item] }</Text>
                 <View>
                   <Text className='collect-fees-content'>
                     { item !== 'priceNumber' && item !== 'depositNumber' ? '￥' : null }
                     { houses?.[item] }
                   </Text>
-                  <Text className='unit'>{ HouseInfoConstant.FieldToUnit[item] }</Text>
+                  <Text className='unit'>{ HouseConstant.FieldToUnit[item] }</Text>
                 </View>
               </View>
             );

@@ -70,12 +70,16 @@ const config = {
       },
     },
     alias: {
-      '@/static': path.resolve(__dirname, '..', 'src/static'),
+      '@/api': path.resolve(__dirname, '..', 'src/api'),
+      '@/business': path.resolve(__dirname, '..', 'src/business'),
       '@/components': path.resolve(__dirname, '..', 'src/components'),
-      '@/auxiliary': path.resolve(__dirname, '..', 'src/auxiliary'),
+      '@/constant': path.resolve(__dirname, '..', 'src/constant'),
+      '@/entities': path.resolve(__dirname, '..', 'src/entities'),
+      '@/hooks': path.resolve(__dirname, '..', 'src/hooks'),
+      '@/request': path.resolve(__dirname, '..', 'src/request'),
+      '@/static': path.resolve(__dirname, '..', 'src/static'),
       '@/stores': path.resolve(__dirname, '..', 'src/stores'),
-      '@/hooks': path.resolve(__dirname, '..', 'src/hooks'
-      ),
+      '@/utils': path.resolve(__dirname, '..', 'src/utils'),
     },
   }
 ;
