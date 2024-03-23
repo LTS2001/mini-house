@@ -9,6 +9,10 @@ export default defineAppConfig({
     'pages/tenantLookHouse/index',
     'pages/tenantLookLeaseHouse/index',
     'pages/report/index',
+    'pages/leaseNotice/index',
+    'pages/tenantReport/index',
+    'pages/landlordReport/index',
+    'pages/tenantRefundHistory/index',
   ],
   window: {
     navigationStyle: 'custom',

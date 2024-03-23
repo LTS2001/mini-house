@@ -80,6 +80,7 @@ const config = {
       '@/static': path.resolve(__dirname, '..', 'src/static'),
       '@/stores': path.resolve(__dirname, '..', 'src/stores'),
       '@/utils': path.resolve(__dirname, '..', 'src/utils'),
+      '@/pages': path.resolve(__dirname, '..', 'src/pages'),
     },
   }
 ;

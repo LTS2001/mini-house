@@ -13,6 +13,7 @@ import authStore from '@/stores/AuthStore';
 import userStore from '@/stores/UserStore';
 import { observer } from 'mobx-react-lite';
 import ButtonComp from '@/components/Button';
+import ImageComp from '@/components/Image';
 
 function selfInfo() {
   const {user, setUser} = userStore;
@@ -24,15 +25,6 @@ function selfInfo() {
   const [form] = Form.useForm();
 
   const {getUserInfo, uploadUserHeadImgUrl, updateUser} = useIdentity();
-
-  /**
-   * 获取用户信息
-   */
-  const getUser = async () => {
-    // 获取用户信息
-    const res: any = await getUserInfo();
-    setUser(res);
-  };
 
   /**
    * 获取状态标签的背景色
@@ -58,7 +50,7 @@ function selfInfo() {
       return;
     }
     // 发送请求获取用户信息
-    getUser();
+    getUserInfo();
     showToast({title: '头像上传成功！', icon: 'success'});
   };
 
@@ -110,9 +102,9 @@ function selfInfo() {
             className='uploader-wrap'
           >
             <Text className='text'>头像</Text>
-            <Image
-              src={ user?.headImg ? `${ ImageConstant.SERVER_ROOT }/${ user?.headImg }` : '' }
-              onTap={ () => setImagePreview(true) }
+            <ImageComp
+              src={ user?.headImg }
+              onClick={ () => setImagePreview(true) }
               className='header-img'
             />
             <Image src={ arrowImg } className='arrow-icon'/>

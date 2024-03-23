@@ -1,25 +1,14 @@
+import TenantBusiness from '@/business/TenantBussiness';
+import leaseStore from '@/stores/LeaseStore';
 import { removeStorageSync } from '@tarojs/taro';
 import AuthConstant from '@/constant/AuthConstant';
 import authStore from '@/stores/AuthStore';
 import userStore from '@/stores/UserStore';
-import houseStore from '@/stores/HouseStore';
-import leaseStore from '@/stores/LeaseStore';
 
-export default function useEnhance() {
+export default function useTenant() {
   const {setLoginState, setToken} = authStore;
+  const {clearLeaseHouse, setLeaseHouse} = leaseStore;
   const {clearUser} = userStore;
-  const {clearAllHouseInfo} = houseStore;
-  const {clearLeaseHouse} = leaseStore;
-  /**
-   * 房东退出登录
-   */
-  const landlordLogout = () => {
-    setLoginState(false);
-    setToken('');
-    removeStorageSync(AuthConstant.TOKEN);
-    clearUser();
-    clearAllHouseInfo();
-  };
 
   /**
    * 租客退出登录
@@ -32,8 +21,16 @@ export default function useEnhance() {
     clearLeaseHouse();
   };
 
+  /**
+   * 获取租客租赁的房屋
+   */
+  const getTenantLeaseHouse = async () => {
+    const res: any = await TenantBusiness.getTenantLeaseHouse();
+    setLeaseHouse(res);
+  };
+
   return {
-    landlordLogout,
     tenantLogout,
+    getTenantLeaseHouse,
   };
 }

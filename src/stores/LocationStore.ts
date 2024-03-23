@@ -32,7 +32,7 @@ class LocationStore {
    * 经度
    */
   longitude: number;
-
+  
   /**
    * 设置title
    * @param title 位置标题

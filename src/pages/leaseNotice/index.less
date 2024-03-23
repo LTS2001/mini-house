@@ -1,0 +1,83 @@
+.lease-notice-container {
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: scroll;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lease-card {
+    margin-bottom: 24px;
+    padding: 16px 12px;
+    border-radius: 4px;
+    box-shadow: 5px 5px 10px var(--box-shadow);
+
+    .house-name {
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--mini-first);
+      font-size: 18px;
+      color: var(--mini-first);
+    }
+
+
+    .tenant-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .tenant-head-img {
+      margin-right: 8px;
+      border-radius: 100%;
+      width: 32px;
+      height: 32px;
+    }
+
+    .phone-icon {
+      margin-right: 8px;
+      width: 24px;
+      height: 24px;
+    }
+
+    .house-address {
+      margin-top: 4px;
+      color: var(--font-third);
+    }
+
+    .tenant-phone {
+      font-size: 13px;
+      color: var(--font-third);
+    }
+
+    .lease-date {
+      margin-top: 8px;
+      color: var(--font-third);
+    }
+
+    .btn-group {
+      display: flex;
+      margin-top: 16px;
+
+      .button-comp-container {
+        width: 100%;
+      }
+    }
+  }
+
+  .no-lease-application {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+
+    .forbid-icon {
+      width: 88px;
+      height: 88px;
+    }
+  }
+
+}

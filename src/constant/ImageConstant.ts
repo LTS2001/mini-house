@@ -17,5 +17,12 @@ export default class ImageConstant {
    * 图片/视频上传地址
    */
   static UPLOAD_IMG_VIDEO = 'http://192.168.1.5:7001/medium';
-
+  /**
+   * 默认图片
+   */
+  static DEFAULT_IMG = '/common/male.png';
+  /**
+   * 默认视频封面
+   */
+  static DEFAULT_VIDEO_COVER_IMG = '/common/video.png';
 }

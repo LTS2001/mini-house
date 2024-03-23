@@ -1,5 +1,5 @@
-export declare namespace UserLandlordEntity {
-  interface IUserLandlord {
+export declare namespace LandlordEntity {
+  interface ILandlord {
     id: number;
     /**
      * 用户名称

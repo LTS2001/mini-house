@@ -28,4 +28,51 @@ export default class HouseLeaseApi {
       url: `${ PREFIX }?houseId=${ houseId }&tenantId=${ tenantId }`,
     });
   }
+
+  /**
+   * 获取租客的租赁申请（待处理）
+   */
+  static getTenantLeasePendingTodoByLandlordId() {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/pending`
+    });
+  }
+
+  /**
+   * 更新租赁记录状态
+   * @param data
+   */
+  static updateLeaseStatus(data: { landlordId: number, tenantId: number, houseId: number, status: number }) {
+    return request({
+      method: 'PUT',
+      url: PREFIX,
+      data
+    });
+  }
+
+  /**
+   * 租客退租
+   * @param leaseId
+   */
+  static tenantRefund(leaseId: number) {
+    return request({
+      method: 'PUT',
+      url: `${ PREFIX }/refund`,
+      data: {
+        leaseId
+      }
+    });
+  }
+
+  /**
+   * 获取租客退租历史
+   * @param tenantId
+   */
+  static getTenantRefundHistory(tenantId: number) {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/refund?tenantId=${ tenantId }`
+    });
+  }
 }

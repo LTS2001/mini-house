@@ -8,13 +8,15 @@ export default class LandlordApi {
   /**
    * 登录
    * @param phone 手机号
+   * @param password 密码
    */
-  static login(phone: string) {
+  static login(phone: string, password: string) {
     return request({
       method: 'POST',
       url: `${ PREFIX }/login`,
       data: {
         phone,
+        password,
       },
     });
   }
@@ -49,6 +51,16 @@ export default class LandlordApi {
     return request({
       method: 'GET',
       url: `${ PREFIX }/list?ids=${ ids }`,
+    });
+  }
+
+  /**
+   * 通过房东id获取租客信息
+   */
+  static getTenantsByLandlordId() {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/tenant`
     });
   }
 }

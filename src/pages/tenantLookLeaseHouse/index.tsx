@@ -2,28 +2,34 @@ import { observer } from 'mobx-react-lite';
 import Navbar from '@/components/Navbar';
 import HouseImageList from '@/components/HouseImageList';
 import { Image, Text, View } from '@tarojs/components';
-import ImageConstant from '@/constant/ImageConstant';
 import PhoneImg from '@/static/images/icon/phone.png';
 import ChartImg from '@/static/images/icon/chat.png';
 import ButtonComp from '@/components/Button';
 import ShowCollectFees from '@/components/ShowCollectFees';
 import ShowHouseMessage from '@/components/ShowHouseMessage';
 import leaseStore from '@/stores/LeaseStore';
-import { makePhoneCall, navigateTo } from '@tarojs/taro';
+import { getCurrentInstance, makePhoneCall, navigateTo } from '@tarojs/taro';
 import { CommonUtil } from '@/utils/CommonUtil';
 import './index.less';
 import TagComp from '@/components/Tag';
 import systemStore from '@/stores/SystemStore';
 import collectedImg from '@/static/images/icon/collected.png';
 import collectImg from '@/static/images/icon/collect.png';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import useCollect from '@/hooks/useCollect';
+import ImageComp from '@/components/Image';
 
 const TenantLookLeaseHouse = () => {
-  const {currentLeaseHouse} = leaseStore;
   const {changeCollectStatus, getHouseCollectStatus} = useCollect();
+  const {currentLeaseHouse} = leaseStore;
+  const routerParams = getCurrentInstance().router?.params;
   // 已收藏
   const [collected, setCollected] = useState(false);
+  // 房屋的维修状态（待维修为false）
+  const reportStatus = useMemo(() => {
+    return routerParams?.reportStatus === 'false' ? false : true;
+  }, [routerParams?.reportStatus]);
+
   /**
    * 打电话
    */
@@ -37,6 +43,8 @@ const TenantLookLeaseHouse = () => {
    * 房屋报修
    */
   const toReportHouse = () => {
+    // 房屋已处于维修状态
+    if (!reportStatus) return;
     navigateTo({
       url: `/pages/report/index?houseId=${ currentLeaseHouse.houseId }&landlordId=${ currentLeaseHouse.landlordId }`
     });
@@ -72,14 +80,15 @@ const TenantLookLeaseHouse = () => {
       color='var(--font-second)'
       title={ currentLeaseHouse.houseName }
     >
-      <View className='tenant-look-lease-house-container' style={ {height: systemStore.notTabbarContainerHeight} }>
+      <View className='tenant-look-lease-house-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
         <HouseImageList imgList={ JSON.parse(currentLeaseHouse.houseImg || '[]') }/>
         <View className='contact-landlord-wrap'>
           <View className='landlord-info'>
             <View className='flex items-center'>
-              <Image
-                src={ `${ ImageConstant.SERVER_ROOT }/${ currentLeaseHouse.landlordImg || '/common/male.png' }` }
-                className='landlord-head-img'/>
+              <ImageComp
+                src={ currentLeaseHouse.landlordImg }
+                className='landlord-head-img'
+              />
               <Text className='landlord-text'>{ currentLeaseHouse.landlordName }</Text>
             </View>
             <View>
@@ -117,9 +126,9 @@ const TenantLookLeaseHouse = () => {
             </View>
           </View>
           <ButtonComp
-            title='房间报修'
+            title={ reportStatus ? '房间报修' : '已报修' }
             className='maintenance-btn'
-            bgColor='var(--mini-third)'
+            bgColor={ reportStatus ? 'var(--mini-third)' : 'var(--bg-fourth)' }
             onClick={ toReportHouse }
           />
         </View>

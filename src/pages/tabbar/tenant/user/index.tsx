@@ -11,41 +11,46 @@ import './index.less';
 import { useEffect, useState } from 'react';
 import authStore from '@/stores/AuthStore';
 import useIdentity from '@/hooks/useIdentity';
+import useLease from '@/hooks/useLease';
 import ImageConstant from '@/constant/ImageConstant';
 import userStore from '@/stores/UserStore';
 import { observer } from 'mobx-react-lite';
-import useEnhance from '@/hooks/useEnhance';
 import systemStore from '@/stores/SystemStore';
+import useTenant from '@/hooks/useTenant';
+import useReport from '@/hooks/useReport';
 
 const TenantUserComp = () => {
   const {getUserInfo} = useIdentity();
-  const {tenantLogout} = useEnhance();
-
+  const {tenantLogout} = useTenant();
+  const {leaseSocketLogic} = useLease();
+  const {reportSocketLogic} = useReport();
   // 确认退出登录弹出框
   const [logoutPopupVisible, setLogoutPopupVisible] = useState(false);
 
   // 功能区列表
-  const [domainList] = useState([{
-    icon: <Image src={ settingImg } className='icon'/>,
-    text: '个人设置',
-    name: 'personalSettings',
-    to: '/pages/selfInfo/index',
-  }, {
-    icon: <Image src={ repairRecordImg } className='icon'/>,
-    text: '报修记录',
-    name: 'repairRecord',
-    to: '/pages/selfInfo/index',
-  }, {
-    icon: <Image src={ myCollectImg } className='icon'/>,
-    text: '我的收藏',
-    name: 'myCollect',
-    to: '/pages/selfInfo/index',
-  }, {
-    icon: <Image src={ rentalHistoryImg } className='icon'/>,
-    text: '租房历史',
-    name: 'rentalHistory',
-    to: '/pages/selfInfo/index',
-  }]);
+  const [domainList] = useState([
+    {
+      icon: <Image src={ settingImg } className='icon'/>,
+      text: '个人设置',
+      name: 'personalSettings',
+      to: '/pages/selfInfo/index',
+    }, {
+      icon: <Image src={ repairRecordImg } className='icon'/>,
+      text: '报修记录',
+      name: 'repairRecord',
+      to: '/pages/tenantReport/index',
+    }, {
+      icon: <Image src={ myCollectImg } className='icon'/>,
+      text: '我的收藏',
+      name: 'myCollect',
+      to: '/pages/selfInfo/index',
+    }, {
+      icon: <Image src={ rentalHistoryImg } className='icon'/>,
+      text: '租房历史',
+      name: 'rentalHistory',
+      to: '/pages/tenantRefundHistory/index',
+    }
+  ]);
 
   /**
    * 去登录
@@ -60,17 +65,15 @@ const TenantUserComp = () => {
       });
   };
 
-  /**
-   * 获取用户信息
-   */
-  const getUser = async () => {
-    const user: any = await getUserInfo();
-    userStore.setUser(user);
-  };
-
   useEffect(() => {
-    getUser();
+    // 获取租客信息
+    getUserInfo();
   }, []);
+
+  // 租赁申请socket的逻辑
+  leaseSocketLogic();
+  // 报修socket的逻辑
+  reportSocketLogic();
 
   /**
    * 确认退出登录
@@ -101,7 +104,7 @@ const TenantUserComp = () => {
   };
 
   return (
-    <Navbar className='tenant-user-container' style={ {height: systemStore.notNavbarContainerHeight} }>
+    <Navbar className='tenant-user-container' style={ {height: systemStore.notNavbarHaveTabbarHeight} }>
       <View className='bg-header'>
       </View>
       <View className='user-main'>

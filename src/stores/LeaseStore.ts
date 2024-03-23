@@ -21,7 +21,12 @@ class LeaseStore {
   currentLeaseHouse: any = {};
 
   /**
-   * 设置租客租赁房屋
+   * 待处理租赁申请
+   */
+  pendingLeaseList: any | Array<LeaseEntity.IPendingLease> = [];
+
+  /**
+   * 设置租客租赁的房屋
    * @param leaseHouseList 租赁房屋列表
    */
   setLeaseHouse(leaseHouseList: LeaseEntity.IHouseLease[]) {
@@ -41,6 +46,13 @@ class LeaseStore {
    */
   setCurrentLeaseHouse(leaseHouse: LeaseEntity.IHouseLease) {
     this.currentLeaseHouse = leaseHouse;
+  }
+
+  /**
+   * 设置待处理租赁申请
+   */
+  setPendingLeaseList(pendingLeaseList: LeaseEntity.IPendingLease) {
+    this.pendingLeaseList = pendingLeaseList;
   }
 }
 

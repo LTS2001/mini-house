@@ -8,7 +8,8 @@ import './index.less';
 import Navbar from '@/components/Navbar';
 import AuthConstant from '@/constant/AuthConstant';
 import authStore from '@/stores/AuthStore';
-import useEnhance from '@/hooks/useEnhance';
+import useLandlord from '@/hooks/useLandlord';
+import useTenant from '@/hooks/useTenant';
 
 export default function IdentityComp() {
   const [isShow, setIsShow] = useState(false);
@@ -16,11 +17,10 @@ export default function IdentityComp() {
   const toHome = (identity: typeof AuthConstant.LANDLORD | typeof AuthConstant.TENANT) => {
     // 跳转之前先进行判断，若选择的当前身份与上一次身份相同，则不清除登录态；反之则清除
     if (authStore.preIdentity !== identity) { // 说明与上次选择的身份不一样
-      const {landlordLogout, tenantLogout} = useEnhance();
       if (authStore.preIdentity === AuthConstant.LANDLORD) { // 清除房东登录态
-        landlordLogout();
+        useLandlord().landlordLogout();
       } else if (authStore.preIdentity === AuthConstant.TENANT) { // 清除租客登录态
-        tenantLogout();
+        useTenant().tenantLogout();
       }
     }
     authStore.setIdentityState(identity);

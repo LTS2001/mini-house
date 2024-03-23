@@ -4,9 +4,10 @@ export default class TenantBusiness {
   /**
    * 登录
    * @param phone 手机号
+   * @param password 密码
    */
-  static tenantLogin(phone: string) {
-    return TenantApi.login(phone);
+  static tenantLogin(phone: string, password: string) {
+    return TenantApi.login(phone, password);
   }
 
   /**

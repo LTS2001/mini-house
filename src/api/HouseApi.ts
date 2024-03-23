@@ -60,4 +60,14 @@ export default class HouseApi {
       url: `${ PREFIX }/page`,
     });
   }
+
+  /**
+   * 通过房屋id获取房屋列表
+   */
+  static getHouseListByHouseId(houseIdList: string) {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/list?houseIdList=${ houseIdList }`
+    });
+  }
 }

@@ -10,7 +10,7 @@ import ShowHouseMessage from '@/components/ShowHouseMessage';
 import './index.less';
 import { Image, Text, View } from '@tarojs/components';
 import ImageConstant from '@/constant/ImageConstant';
-import { UserLandlordEntity } from '@/entities/LandlordEntity';
+import { LandlordEntity } from '@/entities/LandlordEntity';
 import userStore from '@/stores/UserStore';
 import collectImg from '@/static/images/icon/collect.png';
 import collectedImg from '@/static/images/icon/collected.png';
@@ -23,14 +23,18 @@ import AlterComp from '@/components/Alter';
 import { HouseConstant } from '@/constant/HouseConstant';
 import systemStore from '@/stores/SystemStore';
 import useCollect from '@/hooks/useCollect';
+import socketStore from '@/stores/SocketStore';
+import AuthConstant from '@/constant/AuthConstant';
 
 const TenantLookHouse = () => {
   const {updateHouseCollectList} = houseStore;
+  const {leaseSocket} = socketStore;
   const {changeCollectStatus, getHouseCollectStatus} = useCollect();
+
   // 房屋信息
   const [houses, setHouses] = useState<HouseEntity.IResultHouse>();
   // 房东信息
-  const [landlord, setLandlord] = useState<UserLandlordEntity.IUserLandlord>();
+  const [landlord, setLandlord] = useState<LandlordEntity.ILandlord>();
   // 已收藏
   const [collected, setCollected] = useState(false);
   // 租赁申请提示框
@@ -42,7 +46,7 @@ const TenantLookHouse = () => {
     const houses: HouseEntity.IResultHouse = houseStore.currentHouses;
     houses && setHouses(houses);
 
-    const landlord: UserLandlordEntity.IUserLandlord = userStore.currentLandlord;
+    const landlord: LandlordEntity.ILandlord = userStore.currentLandlord;
     landlord && setLandlord(landlord);
 
     return () => {
@@ -100,15 +104,6 @@ const TenantLookHouse = () => {
    * 去租赁
    */
   const toLease = async () => {
-    // connectSocket({
-    //   url: `ws://echo.websocket.org/echo`,
-    //   header: {
-    //     'content-type': 'application/json'
-    //   },
-    //   success() {
-    //     console.log('socket链接成功');
-    //   }
-    // });
     if (houses?.houseId && userStore.user?.id) {
       const res: any = await HouseLeaseBusiness.addLease({
         houseId: houses?.houseId,
@@ -121,6 +116,12 @@ const TenantLookHouse = () => {
         title: '申请发送成功，等待处理！'
       });
       setLeasePopupVisible(false);
+      leaseSocket.send({
+        data: JSON.stringify({
+          toIdentity: AuthConstant.LANDLORD,
+          toId: landlord?.id!,
+        }),
+      });
     }
   };
 
@@ -136,6 +137,7 @@ const TenantLookHouse = () => {
     }
     setLeasePopupVisible(true);
   };
+
   return (
     <Navbar
       mode='back'
@@ -143,7 +145,7 @@ const TenantLookHouse = () => {
       color='var(--font-second)'
       title={ houses?.name }
     >
-      <View className='tenant-look-container' style={ {height: systemStore.notTabbarContainerHeight} }>
+      <View className='tenant-look-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
         <HouseImageList imgList={ JSON.parse(houses?.houseImg || '[]') }/>
         <View className='contact-landlord-wrap'>
           <View className='landlord-info'>

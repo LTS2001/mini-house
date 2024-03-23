@@ -4,9 +4,10 @@ export default class LandlordBusiness {
   /**
    * 登录
    * @param phone 手机号
+   * @param password 密码
    */
-  static landlordLogin(phone: string) {
-    return LandlordApi.login(phone);
+  static landlordLogin(phone: string, password: string) {
+    return LandlordApi.login(phone, password);
   }
 
   /**
@@ -30,5 +31,12 @@ export default class LandlordBusiness {
    */
   static getLandlordByIds(ids: string) {
     return LandlordApi.getLandlordByIds(ids);
+  }
+
+  /**
+   * 通过房东id租客信息
+   */
+  static getTenantsByLandlordId() {
+    return LandlordApi.getTenantsByLandlordId();
   }
 }

@@ -9,7 +9,8 @@ import {
 import CodeConstant from '@/constant/CodeConstant';
 import authStore from '@/stores/AuthStore';
 import AuthConstant from '@/constant/AuthConstant';
-import useEnhance from '@/hooks/useEnhance';
+import useLandlord from '@/hooks/useLandlord';
+import useTenant from '@/hooks/useTenant';
 
 /**
  * 请求拦截器与响应拦截器
@@ -40,9 +41,9 @@ addInterceptor((chain: Chain) => {
         } else if (res.data && res.data.code === CodeConstant.NOT_LOGIN_ERROR) {//未登录
           if (authStore.isLogin) {
             if (authStore.identity === AuthConstant.TENANT) { // 租客身份
-              useEnhance().tenantLogout();
+              useTenant().tenantLogout();
             } else if (authStore.identity === AuthConstant.LANDLORD) { // 房东身份
-              useEnhance().landlordLogout();
+              useLandlord().landlordLogout();
             }
             navigateTo({url: '/pages/tabbar/index'});
           }

@@ -31,4 +31,26 @@ export declare namespace LeaseEntity {
      */
     tenantId: number;
   }
+
+  interface IPendingLease {
+    houseId: number;
+    houseName: string;
+    address: string;
+    tenantId: number;
+    tenantHeadImg: string;
+    tenantName: string;
+    tenantPhone: string;
+    landlordId: number;
+    leaseDate: Date;
+  }
+
+  interface ILeasePure {
+    id: number;
+    houseId: number;
+    landlordId: number;
+    tenantId: number;
+    status: number;
+    createdAt: Date;
+    updatedAt: Date;
+  }
 }

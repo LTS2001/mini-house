@@ -9,12 +9,19 @@ import { getCurrentInstance, navigateBack, showToast } from '@tarojs/taro';
 import authenticateStore from '@/stores/AuthStore';
 import CodeConstant from '@/constant/CodeConstant';
 import HouseReportBusiness from '@/business/HouseReportBusiness';
+import useReport from '@/hooks/useReport';
+import userStore from '@/stores/UserStore';
+import socketStore from '@/stores/SocketStore';
+import AuthConstant from '@/constant/AuthConstant';
 
 const Maintenance = () => {
+  const {getReportByTenantId} = useReport();
+  const {user} = userStore;
+  const {reportSocket} = socketStore;
   const routerParams = getCurrentInstance().router?.params;
   const [reason, setReason] = useState('');
   const [imgList, setImgList] = useState<Array<string>>([]);
-  const [videoList, setVideoList] = useState<Array<string>>([]);
+  const [videoList, setVideoList] = useState('');
 
   /**
    * 维修图片上传成功回调
@@ -39,7 +46,7 @@ const Maintenance = () => {
       return;
     }
     showToast({title: '视频上传成功！', icon: 'success'});
-    setVideoList(imgList => [...imgList, res.data]);
+    setVideoList(res.data);
   };
 
   /**
@@ -62,9 +69,18 @@ const Maintenance = () => {
     await HouseReportBusiness.addReport({
       reason,
       image: JSON.stringify(imgList),
-      video: JSON.stringify(videoList),
+      video: videoList,
       houseId: Number(routerParams.houseId),
       landlordId: Number(routerParams.landlordId)
+    });
+    // 重新获取租客的房屋维修信息
+    await getReportByTenantId(user.id!);
+    // 向房东发送维修socket消息
+    reportSocket && reportSocket.send({
+      data: JSON.stringify({
+        toIdentity: AuthConstant.LANDLORD,
+        toId: Number(routerParams.landlordId),
+      })
     });
     navigateBack();
     showToast({
@@ -92,9 +108,9 @@ const Maintenance = () => {
           />
         </View>
         <View className='reason-img-wrap'>
-          <Text>问题图片：</Text>
+          <Text style={ {whiteSpace: 'nowrap'} }>问题图片：</Text>
           <Uploader
-            maxCount={ 4 }
+            maxCount={ 3 }
             multiple={ true }
             url={ ImageConstant.UPLOAD_IMG_VIDEO }
             headers={ {authorization: authenticateStore.token} }
@@ -107,7 +123,7 @@ const Maintenance = () => {
             sourceType={ ['camera'] }
             maxDuration={ 5 }
             url={ ImageConstant.UPLOAD_IMG_VIDEO }
-            previewUrl={ `${ ImageConstant.SERVER_ROOT }/video.png` }
+            previewUrl={ `${ ImageConstant.SERVER_ROOT }${ ImageConstant.DEFAULT_VIDEO_COVER_IMG }` }
             headers={ {authorization: authenticateStore.token} }
             onSuccess={ maintenanceVideoUploadSuccess }
           />

@@ -278,7 +278,7 @@ function EnterHouse() {
       color='var(--font-second)'
     >
       <View
-        style={ {height: systemStore.notTabbarContainerHeight} }
+        style={ {height: systemStore.haveNavbarNotTabbarHeight} }
         className='enter-house-container'
       >
         <Form

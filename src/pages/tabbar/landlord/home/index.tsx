@@ -109,7 +109,7 @@ function Home() {
       color='var(--font-second)'
       className={ houseList?.length ? 'login-home' : '' }
     >
-      <View className='home-container' style={ {height: systemStore.haveNavbarContainerHeight} }>
+      <View className='home-container' style={ {height: systemStore.haveNavbarHaveTabbarHeight} }>
         {
           houseList?.length && isLogin
             ? (

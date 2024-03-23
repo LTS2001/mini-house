@@ -15,7 +15,9 @@ export class CommonUtil {
     hours = hours < 10 ? '0' + hours : hours;
     let minutes: number | string = d.getMinutes();
     minutes = minutes < 10 ? '0' + minutes : minutes;
-    return `${ year }-${ month }-${ day } ${ hours }:${ minutes }`;
+    let seconds: number | string = d.getSeconds();
+    seconds = seconds < 10 ? '0' + seconds : seconds;
+    return `${ year }-${ month }-${ day } ${ hours }:${ minutes }:${ seconds }`;
   }
 
   /**

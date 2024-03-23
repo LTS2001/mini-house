@@ -6,43 +6,50 @@ import leaseImg from '@/static/images/icon/lease.png';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import './index.less';
 import Taro, { navigateTo } from '@tarojs/taro';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import ImageConstant from '@/constant/ImageConstant';
 import AlterComp from '@/components/Alter';
 import houseStore from '@/stores/HouseStore';
 import userStore from '@/stores/UserStore';
-import authenticateStore from '@/stores/AuthStore';
+import authStore from '@/stores/AuthStore';
 import useIdentity from '@/hooks/useIdentity';
-import useEnhance from '@/hooks/useEnhance';
 import Navbar from '@/components/Navbar';
 import systemStore from '@/stores/SystemStore';
+import useLandlord from '@/hooks/useLandlord';
+import useLease from '@/hooks/useLease';
+import useReport from '@/hooks/useReport';
 
 function User() {
-  const {landlordLogout} = useEnhance();
-  const {user, setUser} = userStore;
-  const {isLogin} = authenticateStore;
   const {getUserInfo} = useIdentity();
+  const {getPendingLease, getTenantsByLandlordId, landlordLogout} = useLandlord();
+  const {leaseSocketLogic, leasePendingNoticeNum} = useLease();
+  const {getReportByLandlordId, landlordReportPendingNoticeNum, reportSocketLogic} = useReport();
+  const {user, releaseTenant} = userStore;
+  const {isLogin} = authStore;
   // 确认退出登录弹出框
   const [logoutPopupVisible, setLogoutPopupVisible] = useState(false);
-
   // 功能区列表
-  const [domainList] = useState([{
-    icon: <Image src={ settingImg } className='icon'/>,
-    text: '个人设置',
-    name: 'personalSettings',
-    to: '/pages/selfInfo/index',
-  }, {
-    icon: <Image src={ maintenanceImg } className='icon'/>,
-    text: '房屋报修',
-    name: 'houseRepair',
-    to: '',
-  }, {
-    icon: <Image src={ leaseImg } className='icon'/>,
-    text: '租赁申请',
-    name: 'leaseApplication',
-    to: '',
-  }]);
-
+  const domainList = useMemo(() => [
+    {
+      icon: <Image src={ settingImg } className='icon'/>,
+      text: '个人设置',
+      name: 'personalSettings',
+      to: '/pages/selfInfo/index',
+      notice: 0,
+    }, {
+      icon: <Image src={ maintenanceImg } className='icon'/>,
+      text: '房屋维修',
+      name: 'houseRepair',
+      to: '/pages/landlordReport/index',
+      notice: landlordReportPendingNoticeNum
+    }, {
+      icon: <Image src={ leaseImg } className='icon'/>,
+      text: '租赁申请',
+      name: 'leaseApplication',
+      to: '/pages/leaseNotice/index',
+      notice: leasePendingNoticeNum
+    }
+  ], [leasePendingNoticeNum, landlordReportPendingNoticeNum]);
 
   /**
    * 跳转登录页面
@@ -55,17 +62,24 @@ function User() {
     });
   };
 
-  /**
-   * 获取用户信息
-   */
-  const getUser = async () => {
-    const res: any = await getUserInfo();
-    setUser(res);
-  };
-
-  useEffect(() => {
-    getUser();
-  }, []);
+  // 租赁申请socket的逻辑，并监听租客的租赁申请
+  leaseSocketLogic((data: any) => {
+    try {
+      JSON.parse(data as string);
+      // 获取待处理的租赁申请
+      getPendingLease();
+    } catch (_) {
+    }
+  });
+  // 维修申请socket的逻辑，并监听租客的报修申请
+  reportSocketLogic((data: any) => {
+    try {
+      JSON.parse(data as string);
+      // 重新获取房东的房屋维修（租客的报修申请）
+      user?.id && getReportByLandlordId(user.id);
+    } catch (_) {
+    }
+  });
 
 
   /**
@@ -79,11 +93,24 @@ function User() {
     });
   };
 
+  useEffect(() => {
+    // 获取房东信息
+    getUserInfo();
+    // 获取该房东已经租赁房屋的租客信息列表
+    getTenantsByLandlordId();
+    // 获取待处理的租赁申请
+    getPendingLease();
+  }, []);
+
+  useEffect(() => {
+    // 获取房东的房屋报修（租客的报修记录）
+    user?.id && getReportByLandlordId(user.id);
+  }, [user?.id]);
 
   return (
     <Navbar
       className='user-container'
-      style={ {height: systemStore.notNavbarContainerHeight} }
+      style={ {height: systemStore.notNavbarHaveTabbarHeight} }
     >
       <View
         onClick={ toLogin }
@@ -107,7 +134,7 @@ function User() {
           <View className='title'>已有房屋</View>
         </View>
         <View className='have-tenant'>
-          <View className='count font-bold'>0</View>
+          <View className='count font-bold'>{ releaseTenant?.length }</View>
           <View className='title'>已有租客</View>
         </View>
       </View>
@@ -122,6 +149,9 @@ function User() {
               >
                 { domain.icon }
                 <View className='text'>{ domain.text }</View>
+                {
+                  domain.notice ? <View className='badge'>{ domain.notice }</View> : null
+                }
                 <Image src={ arrowImg } className='arrow-icon'/>
               </View>
             );

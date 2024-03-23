@@ -16,19 +16,19 @@ class SystemStore {
   navbarHeight: number = (Taro.getSystemInfoSync().statusBarHeight || 0) + 44;
 
   /**
-   * 没有navbar的可视区域高度
+   * 没有navbar、有tabbar高度
    */
-  notNavbarContainerHeight: string = `calc(100vh - 50px)`;
+  notNavbarHaveTabbarHeight: string = `calc(100vh - 50px)`;
 
   /**
-   * 有navbar的可视区域高度
+   * 有navbar、有tabbar高度
    */
-  haveNavbarContainerHeight: string = `calc(100vh - ${ this.navbarHeight }px - 50px)`;
+  haveNavbarHaveTabbarHeight: string = `calc(100vh - ${ this.navbarHeight }px - 50px)`;
 
   /**
-   * 没有tabbar的可视区域高度
+   * 有navbar、没有tabbar高度
    */
-  notTabbarContainerHeight: string = `calc(100vh - ${ this.navbarHeight }px)`;
+  haveNavbarNotTabbarHeight: string = `calc(100vh - ${ this.navbarHeight }px)`;
 }
 
 const systemStore = new SystemStore();

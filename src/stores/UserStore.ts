@@ -1,6 +1,6 @@
 import { configure, makeAutoObservable } from 'mobx';
-import { UserTenantEntity } from '@/entities/TenantEntity';
-import { UserLandlordEntity } from '@/entities/LandlordEntity';
+import { TenantEntity } from '@/entities/TenantEntity';
+import { LandlordEntity } from '@/entities/LandlordEntity';
 
 configure({
   enforceActions: 'always'
@@ -15,18 +15,23 @@ class UserStore {
   /**
    * 用户信息
    */
-  user: any;
+  user: any | TenantEntity.ITenant | LandlordEntity.ILandlord;
 
   /**
    * 当前房东信息
    */
-  currentLandlord: any;
+  currentLandlord: any | LandlordEntity.ILandlord;
+
+  /**
+   * 已经租赁该房东房屋的租客信息
+   */
+  releaseTenant: any | TenantEntity.ITenant[] = [];
 
   /**
    * 设置用户信息
    * @param user 用户信息
    */
-  setUser(user: UserTenantEntity.IUserTenant | UserLandlordEntity.IUserLandlord) {
+  setUser(user: TenantEntity.ITenant | LandlordEntity.ILandlord) {
     this.user = user;
   }
 
@@ -40,8 +45,15 @@ class UserStore {
   /**
    * 设置当前房东信息
    */
-  setCurrentLandlord(landlord?: UserLandlordEntity.IUserLandlord) {
+  setCurrentLandlord(landlord?: LandlordEntity.ILandlord) {
     this.currentLandlord = landlord;
+  }
+
+  /**
+   * 设置已经租赁该房东房屋的租客信息
+   */
+  setReleaseTenant(tenant: TenantEntity.ITenant[]) {
+    this.releaseTenant = tenant;
   }
 }
 

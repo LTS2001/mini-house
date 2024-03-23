@@ -12,15 +12,31 @@ import locationStore from '@/stores/LocationStore';
 import HouseBusiness from '@/business/HouseBusiness';
 import { HouseEntity } from '@/entities/HouseEntity';
 import LandlordBusiness from '@/business/LandlordBusiness';
-import { UserLandlordEntity } from '@/entities/LandlordEntity';
+import { LandlordEntity } from '@/entities/LandlordEntity';
 import houseStore from '@/stores/HouseStore';
 import userStore from '@/stores/UserStore';
 import HouseCollectBusiness from '@/business/HouseCollectBusiness';
 import systemStore from '@/stores/SystemStore';
 
 const SlotComp = () => {
-  const handleSelectAddress = () => {
+  const {setTitle, setAddress, setLongitude, setLatitude} = locationStore;
 
+  const handleSelectAddress = () => {
+    Taro.chooseLocation({
+      success(res) {
+        const {address, name, latitude, longitude} = res;
+        setTitle(name);
+        setAddress(address);
+        setLongitude(longitude);
+        setLatitude(latitude);
+      },
+      fail() {
+        Taro.showToast({
+          title: '位置获取失败！',
+          icon: 'error',
+        });
+      },
+    });
   };
   return (
     <View
@@ -45,7 +61,7 @@ const TenantMarketComp = () => {
   // 房屋列表
   const [houses, setHouses] = useState<Array<HouseEntity.IResultHouse>>([]);
   // 房东列表
-  const [landlordList, setLandlordList] = useState<Array<UserLandlordEntity.IUserLandlord>>([]);
+  const [landlordList, setLandlordList] = useState<Array<LandlordEntity.ILandlord>>([]);
 
   useEffect(() => {
     Taro.getFuzzyLocation({
@@ -92,37 +108,6 @@ const TenantMarketComp = () => {
     getHouseCollectNum();
   }, [houses]);
 
-  useEffect(() => {
-    Taro.connectSocket({
-      url: 'ws://192.168.1.5:7002',
-      header: {'content-type': 'application/json'},
-      protocols: ['protocol1'],
-      success: function () {
-        console.log('connect success');
-      }
-    }).then(task => {
-      task.onOpen(function () {
-        console.log('onOpen');
-        task.send({data: 'xxx'});
-      });
-      task.onMessage(function (msg) {
-        console.log('onMessage: ', msg);
-        // task.close()
-      });
-      task.onError(function (e) {
-        console.log('onError', e);
-      });
-      task.onClose(function (e) {
-        console.log('onClose: ', e);
-      });
-    });
-
-    // const socket = io('ws://192.168.1.5:7002/tenant');
-    // socket.on('connect', () => {
-    //   console.log('connect');
-    // });
-
-  }, []);
   /**
    * 获取房东信息
    * @param landlordId 房东id
@@ -169,7 +154,7 @@ const TenantMarketComp = () => {
           <Input placeholder='房屋名称/房东名称/地址'/>
         </View>
       </View>
-      <View className='market-main' style={ {height: `calc(${ systemStore.haveNavbarContainerHeight } - 40px)`} }>
+      <View className='market-main' style={ {height: `calc(${ systemStore.haveNavbarHaveTabbarHeight } - 40px)`} }>
         {
           houses?.map((house, idx: number) => {
             return (

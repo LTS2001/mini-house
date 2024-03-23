@@ -40,4 +40,11 @@ export default class HouseBusiness {
   static getHousesByPage() {
     return HouseApi.getHousesByPage();
   }
+
+  /**
+   * 通过房屋id获取房屋列表
+   */
+  static getHouseListByHouseId(houseIdList: string) {
+    return HouseApi.getHouseListByHouseId(houseIdList);
+  }
 }

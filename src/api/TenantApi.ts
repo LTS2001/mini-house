@@ -7,13 +7,15 @@ export default class TenantApi {
   /**
    * 登录
    * @param phone 手机号
+   * @param password 密码
    */
-  static login(phone: string) {
+  static login(phone: string, password: string) {
     return request({
       method: 'POST',
       url: `${ PREFIX }/login`,
       data: {
         phone,
+        password,
       },
     });
   }
