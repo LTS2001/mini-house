@@ -13,7 +13,7 @@ class HouseStore {
   /**
    * 当前房屋的信息
    */
-  currentHouses: any = null;
+  currentHouse: any | HouseEntity.IResultHouse = null;
 
   /**
    * 房屋总数
@@ -23,7 +23,7 @@ class HouseStore {
   /**
    * 当前房东的全部房屋
    */
-  allHouseInfo: any = null;
+  landlordHouseList: any = null;
 
   /**
    * 房屋的收藏列表
@@ -34,15 +34,15 @@ class HouseStore {
    * 设置当前编辑的房屋信息
    * @param houses 房屋信息
    */
-  setEditorCurHouses = (houses: HouseEntity.IResultHouse) => {
-    this.currentHouses = houses;
+  setEditorCurrentHouse = (house: HouseEntity.IResultHouse) => {
+    this.currentHouse = house;
   };
 
   /**
    * 清除当前编辑的房屋信息
    */
-  clearEditorCurHouses = () => {
-    this.currentHouses = null;
+  clearEditorCurrentHouse = () => {
+    this.currentHouse = null;
   };
 
   /**
@@ -57,16 +57,16 @@ class HouseStore {
    * 设置该房东全部房屋
    * @param housesList
    */
-  setAllHouseInfo(housesList: Array<HouseEntity.IResultHouse>) {
-    this.allHouseInfo = housesList;
+  setLandlordHouseList(housesList: Array<HouseEntity.IResultHouse>) {
+    this.landlordHouseList = housesList;
     this.houseNumberTotal = housesList?.length;
   }
 
   /**
    * 清除该房东的全部房屋信息
    */
-  clearAllHouseInfo() {
-    this.allHouseInfo = null;
+  clearLandlordHouseList() {
+    this.landlordHouseList = null;
     this.houseNumberTotal = 0;
   }
 

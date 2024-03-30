@@ -13,6 +13,11 @@ export default defineAppConfig({
     'pages/tenantReport/index',
     'pages/landlordReport/index',
     'pages/tenantRefundHistory/index',
+    'pages/tenantCollect/index',
+    'pages/commentHouse/index',
+    'pages/houseAllComment/index',
+    'pages/chatMessage/index',
+    'pages/chatSession/index'
   ],
   window: {
     navigationStyle: 'custom',

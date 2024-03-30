@@ -1,0 +1,74 @@
+.landlord-home-container,
+.tenant-home-container {
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: scroll;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: space-around;
+    margin: 24px 0 0;
+  }
+}
+
+.landlord-user-container,
+.tenant-user-container {
+  .body {
+    .domain-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 10px;
+      border-top: 1px solid var(--split-line);
+
+      &:last-of-type {
+        border-bottom: 1px solid var(--split-line);
+      }
+    }
+
+    .badge {
+      margin-right: 8px;
+      padding: 0 8px;
+      height: 24px;
+      border-radius: 100%;
+      background-color: var(--mini-first);
+      color: var(--font-second);
+      text-align: center;
+      line-height: 24px;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .message-icon {
+      margin-left: -6px;
+      margin-right: -6px;
+      width: 33px;
+      height: 18px;
+    }
+
+    .arrow-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .text {
+      flex: 1;
+      margin-left: 8px;
+    }
+  }
+
+  .logout-btn {
+    margin-top: 24px;
+    border: none;
+    width: 250px;
+    background-color: var(--mini-fifth);
+    color: var(--font-second);
+  }
+}

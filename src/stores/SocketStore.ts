@@ -22,6 +22,11 @@ class SocketStore {
   reportSocket: Taro.SocketTask | any;
 
   /**
+   * chat的websocket实例
+   */
+  chatSocket: Taro.SocketTask | any;
+
+  /**
    * 设置租赁websocket实例
    * @param instance
    */
@@ -49,6 +54,21 @@ class SocketStore {
    */
   clearReportSocket() {
     this.reportSocket = null;
+  }
+
+  /**
+   * 设置chat websocket实例
+   * @param instance
+   */
+  setChatSocket(instance: Taro.SocketTask) {
+    this.chatSocket = instance;
+  }
+
+  /**
+   * 清除 chat websocket实例
+   */
+  clearChatSocket() {
+    this.chatSocket = null;
   }
 }
 

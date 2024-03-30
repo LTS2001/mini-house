@@ -4,10 +4,10 @@ import settingImg from '@/static/images/icon/setting.png';
 import maintenanceImg from '@/static/images/icon/maintenance.png';
 import leaseImg from '@/static/images/icon/lease.png';
 import arrowImg from '@/static/images/icon/arrow-right.png';
+import ChatImg from '@/static/images/icon/chat.png';
 import './index.less';
 import Taro, { navigateTo } from '@tarojs/taro';
 import { useEffect, useMemo, useState } from 'react';
-import ImageConstant from '@/constant/ImageConstant';
 import AlterComp from '@/components/Alter';
 import houseStore from '@/stores/HouseStore';
 import userStore from '@/stores/UserStore';
@@ -18,12 +18,15 @@ import systemStore from '@/stores/SystemStore';
 import useLandlord from '@/hooks/useLandlord';
 import useLease from '@/hooks/useLease';
 import useReport from '@/hooks/useReport';
+import useChat from '@/hooks/useChat';
+import ImageComp from '@/components/Image';
 
 function User() {
   const {getUserInfo} = useIdentity();
   const {getPendingLease, getTenantsByLandlordId, landlordLogout} = useLandlord();
   const {leaseSocketLogic, leasePendingNoticeNum} = useLease();
   const {getReportByLandlordId, landlordReportPendingNoticeNum, reportSocketLogic} = useReport();
+  const {chatSocketLogic, initChatSessionList, chatMessageUnreadNum} = useChat();
   const {user, releaseTenant} = userStore;
   const {isLogin} = authStore;
   // 确认退出登录弹出框
@@ -48,19 +51,14 @@ function User() {
       name: 'leaseApplication',
       to: '/pages/leaseNotice/index',
       notice: leasePendingNoticeNum
+    }, {
+      icon: <Image src={ ChatImg } className='message-icon'/>,
+      text: '消息中心',
+      name: 'messageCenter',
+      to: '/pages/chatSession/index',
+      notice: chatMessageUnreadNum
     }
-  ], [leasePendingNoticeNum, landlordReportPendingNoticeNum]);
-
-  /**
-   * 跳转登录页面
-   */
-  const toLogin = () => {
-    isLogin ? Taro.navigateTo({
-      url: '/pages/selfInfo/index'
-    }) : Taro.navigateTo({
-      url: '/pages/login/index',
-    });
-  };
+  ], [leasePendingNoticeNum, landlordReportPendingNoticeNum, chatMessageUnreadNum]);
 
   // 租赁申请socket的逻辑，并监听租客的租赁申请
   leaseSocketLogic((data: any) => {
@@ -80,7 +78,24 @@ function User() {
     } catch (_) {
     }
   });
+  // chat socket的逻辑，并监听租客的chat信息
+  chatSocketLogic((res) => {
+    console.log('landlord user', res);
+  });
 
+  // 获取房东的会话列表
+  initChatSessionList();
+
+  /**
+   * 跳转登录页面
+   */
+  const toLogin = () => {
+    isLogin ? Taro.navigateTo({
+      url: '/pages/selfInfo/index'
+    }) : Taro.navigateTo({
+      url: '/pages/login/index',
+    });
+  };
 
   /**
    * 退出登录
@@ -109,19 +124,15 @@ function User() {
 
   return (
     <Navbar
-      className='user-container'
+      className='landlord-user-container'
       style={ {height: systemStore.notNavbarHaveTabbarHeight} }
     >
       <View
         onClick={ toLogin }
         className='header'
       >
-        <Image
-          src={
-            user?.headImg && isLogin ?
-              `${ ImageConstant.SERVER_ROOT }/${ user?.headImg }` :
-              `${ ImageConstant.SERVER_ROOT }/common/male.png`
-          }
+        <ImageComp
+          src={ user?.headImg }
           className='header-img'
         />
         <View className='header-name font-bold'>

@@ -1,6 +1,4 @@
 import {
-  hideLoading,
-  showLoading,
   addInterceptor,
   Chain,
   showToast,
@@ -16,8 +14,6 @@ import useTenant from '@/hooks/useTenant';
  * 请求拦截器与响应拦截器
  */
 addInterceptor((chain: Chain) => {
-  hideLoading();
-  showLoading();
   // 请求拦截器
   Object.assign(chain.requestParams, {
     timeout: 5000,
@@ -29,7 +25,6 @@ addInterceptor((chain: Chain) => {
   return chain
     .proceed(chain.requestParams)
     .then((res: any) => {
-      hideLoading();
       // 客户端与服务联系成功
       if (res.statusCode === 200) {
         if (res.header.Token) {

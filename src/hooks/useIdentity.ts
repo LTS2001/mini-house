@@ -4,6 +4,9 @@ import LandlordBusiness from '@/business/LandlordBusiness';
 import TenantBusiness from '@/business/TenantBussiness';
 import ImageConstant from '@/constant/ImageConstant';
 import userStore from '@/stores/UserStore';
+import { TenantEntity } from '@/entities/TenantEntity';
+import BusinessConstant from '@/constant/BusinessConstant';
+import { LandlordEntity } from '@/entities/LandlordEntity';
 
 export default function useIdentity() {
   const identity = authenticateStore.identity;
@@ -56,10 +59,59 @@ export default function useIdentity() {
     }
   };
 
+  /**
+   * 获取用户信息通过id列表
+   */
+  const getUserByIdList = async (userIdList: { id: number, otherId: string, identity: string }[]) => {
+    const landlordId: number[] = [];
+    const tenantId: number[] = [];
+    // 分类出哪些是房东id和租客id
+    userIdList.forEach(item => {
+      if (item.identity === AuthConstant.TENANT) {
+        tenantId.push(item.id);
+      } else if (item.identity === AuthConstant.LANDLORD) {
+        landlordId.push(item.id);
+      }
+    });
+    // 发送请求获取用户信息
+    const tenantPromise = new Promise(async (resolve) => {
+      if (tenantId.length) {
+        const res: any = await TenantBusiness.getTenantByIdList(tenantId.join(','));
+        resolve(res);
+      } else {
+        resolve([]);
+      }
+    });
+    const landlordPromise = new Promise(async (resolve) => {
+      if (landlordId.length) {
+        const res: any = await LandlordBusiness.getLandlordByIds(landlordId.join(','));
+        resolve(res);
+      } else {
+        resolve([]);
+      }
+    });
+    return new Promise(async (resolve) => {
+      const [tenantList, landlordList] = await Promise.all([tenantPromise, landlordPromise]);
+      const userInfoList: any = [];
+      if (tenantList instanceof Array && tenantList.length) {
+        tenantList.forEach((tenant: TenantEntity.ITenant) => {
+          userInfoList.push({...tenant, otherId: `${ BusinessConstant.SIGN_TENANT },${ tenant.id }`});
+        });
+      }
+      if (landlordList instanceof Array && landlordList.length) {
+        landlordList.forEach((landlord: LandlordEntity.ILandlord) => {
+          userInfoList.push({...landlord, otherId: `${ BusinessConstant.SIGN_LANDLORD },${ landlord.id }`});
+        });
+      }
+      resolve(userInfoList);
+    });
+  };
+
   return {
     getUserInfo,
     uploadUserHeadImgUrl: uploadUserHeadImgUrl(),
     updateUser,
     userLogin,
+    getUserByIdList,
   };
 }

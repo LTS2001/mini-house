@@ -51,4 +51,15 @@ export default class TenantApi {
       url: `${ PREFIX }/lease`,
     });
   }
+
+  /**
+   * 获取租客信息通过租客id列表
+   * @param tenantIdList
+   */
+  static getTenantByIdList(tenantIdList: string) {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/list?tenantIdList=${ tenantIdList }`
+    });
+  }
 }

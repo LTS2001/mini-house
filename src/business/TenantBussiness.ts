@@ -31,4 +31,12 @@ export default class TenantBusiness {
   static getTenantLeaseHouse() {
     return TenantApi.getTenantLeaseHouse();
   }
+
+  /**
+   * 获取租客信息通过租客id列表
+   * @param tenantIdList
+   */
+  static getTenantByIdList(tenantIdList: string) {
+    return TenantApi.getTenantByIdList(tenantIdList);
+  }
 }

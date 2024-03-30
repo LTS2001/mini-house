@@ -50,7 +50,7 @@ export default function useReport() {
      */
     const connectReportSocket = async (identity: string, userId: number) => {
       const socket = await Taro.connectSocket({
-        url: `ws://192.168.1.5:7002/report?${ identity }=${ userId }`,
+        url: `${ BusinessConstant.WEBSOCKET_SERVER }/report?${ identity }=${ userId }`,
       });
       setReportSocket(socket);
     };

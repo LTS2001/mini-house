@@ -25,4 +25,12 @@ export default class HouseCollectBusiness {
   static getCollectHouseNum(houseIds: string) {
     return HouseCollectApi.getCollectHouseNum(houseIds);
   }
+
+  /**
+   * 获取租客的收藏房屋信息
+   * @param tenantId
+   */
+  static getCollectHouseByTenantId(tenantId: number) {
+    return HouseCollectApi.getCollectHouseByTenantId(tenantId);
+  }
 }

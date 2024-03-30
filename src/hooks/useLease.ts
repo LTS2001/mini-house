@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import authStore from '@/stores/AuthStore';
 import userStore from '@/stores/UserStore';
 import leaseStore from '@/stores/LeaseStore';
+import BusinessConstant from '@/constant/BusinessConstant';
 
 export default function useLease() {
   const {leaseSocket, setLeaseSocket, clearLeaseSocket} = socketStore;
@@ -23,7 +24,7 @@ export default function useLease() {
      */
     const connectLeaseSocket = async (identity: string, userId: number) => {
       const socket = await Taro.connectSocket({
-        url: `ws://192.168.1.5:7002/lease?${ identity }=${ userId }`,
+        url: `${ BusinessConstant.WEBSOCKET_SERVER }/lease?${ identity }=${ userId }`,
       });
       setLeaseSocket(socket);
     };

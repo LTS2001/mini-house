@@ -4,7 +4,7 @@ export default class ImageConstant {
   /**
    * 图片服务器根路径
    */
-  static SERVER_ROOT = 'http://192.168.1.5:3000';
+  static SERVER_ROOT = 'http://192.168.1.2:3000';
   /**
    * 上传房东头像路径
    */
@@ -16,7 +16,7 @@ export default class ImageConstant {
   /**
    * 图片/视频上传地址
    */
-  static UPLOAD_IMG_VIDEO = 'http://192.168.1.5:7001/medium';
+  static UPLOAD_IMG_VIDEO = `${ BusinessConstant.ROOT_SERVER }/medium`;
   /**
    * 默认图片
    */

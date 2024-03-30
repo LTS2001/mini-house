@@ -1,22 +1,18 @@
+import { observer } from 'mobx-react-lite';
 import Navbar from '@/components/Navbar';
 import './index.less';
 import houseStore from '@/stores/HouseStore';
 import HouseImageList from '@/components/HouseImageList';
 import ShowCollectFees from '@/components/ShowCollectFees';
 import ShowHouseMessage from '@/components/ShowHouseMessage';
-import { useEffect, useState } from 'react';
-import { HouseEntity } from '@/entities/HouseEntity';
+import { useEffect } from 'react';
 
-export default function HouseInfo() {
-  // 房屋信息
-  const [houses, setHouses] = useState<HouseEntity.IResultHouse>();
+function LandlordLookHouse() {
+  const {currentHouse} = houseStore;
 
   useEffect(() => {
-    const houses: HouseEntity.IResultHouse = houseStore.currentHouses;
-    houses && setHouses(houses);
-
     return () => {
-      houseStore.clearEditorCurHouses();
+      houseStore.clearEditorCurrentHouse();
     };
   }, []);
 
@@ -25,12 +21,14 @@ export default function HouseInfo() {
       mode='back'
       bgColor='var(--mini-third)'
       color='var(--font-second)'
-      title={ houses?.name }
+      title={ currentHouse?.name }
       className='landlord-look-container'
     >
-      <HouseImageList imgList={ JSON.parse(houses?.houseImg || '[]') }/>
-      <ShowCollectFees houses={ houses }/>
-      <ShowHouseMessage houses={ houses }/>
+      <HouseImageList imgList={ JSON.parse(currentHouse?.houseImg || '[]') }/>
+      <ShowCollectFees houses={ currentHouse }/>
+      <ShowHouseMessage houses={ currentHouse }/>
     </Navbar>
   );
 }
+
+export default observer(LandlordLookHouse);

@@ -33,4 +33,56 @@ export class CommonUtil {
     // 将毫秒数转换为天数并返回
     return Math.floor(timeDiff / oneDay);
   }
+
+  /**
+   * 是否是某分钟前
+   * @param date1 需要判断的时间
+   * @param date2 需要判断的时间
+   * @param interval 时间间隔
+   */
+  static isCertainMinuteAge(date1: Date, date2: Date, interval: number) {
+    const compareDate1 = new Date(date1).getTime();
+    const compareDate2 = new Date(date2).getTime();
+    return Math.abs(compareDate1 - compareDate2) > interval;
+  }
+
+  /**
+   * 格式化聊天时间
+   * @param formatDate 时间（格式化的时间）
+   */
+  static formatChatDate(formatDate: Date) {
+    // 今天的日期
+    const today = new Date();
+    // 昨天的日期
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    // 需要作比较的日期
+    const date = new Date(formatDate);
+    const year = date.getFullYear();
+    let month: number | string = date.getMonth() + 1;
+    month = month < 10 ? '0' + month : month;
+    let day: number | string = date.getUTCDate();
+    day = day < 10 ? '0' + day : day;
+    let hours: number | string = date.getHours();
+    hours = hours < 10 ? '0' + hours : hours;
+    let minutes: number | string = date.getMinutes();
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    if (
+      year === today.getFullYear() &&
+      date.getMonth() === today.getMonth() &&
+      date.getDate() === today.getDate()
+    ) { // 今天
+      return `${ hours }:${ minutes }`;
+    } else if (
+      year === yesterday.getFullYear() &&
+      date.getMonth() === yesterday.getMonth() &&
+      date.getDate() === yesterday.getDate()
+    ) { // 昨天
+      return `昨天 ${ hours }:${ minutes }`;
+    } else if (year === today.getFullYear()) { // 今年
+      return `${ month }月${ day }日 ${ hours }:${ minutes }`;
+    } else {
+      return `${ year }年${ month }月${ day }日 ${ hours }:${ minutes }`;
+    }
+  }
 }

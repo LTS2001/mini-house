@@ -9,24 +9,28 @@ import '@/pages/tabbar/landlord/home/index.less';
 interface IProps {
   key?: number;
   houseName: string;
-  landlordImg: string;
-  landlordName: string;
+  isShowLandlord?: boolean;
+  landlordImg?: string;
+  landlordName?: string;
   toLookHouse?: Function;
   houseImg: string;
   housePrice: number;
   date: Date;
   dateText: string;
   address: string;
-  isSlot?: boolean;
+  isFooterSlot?: boolean;
   FooterSlotComponent?: JSX.Element;
-  statusText: string;
-  statusBg: string;
+  isStatusSlot?: boolean;
+  StatusSlotComponent?: JSX.Element;
+  statusText?: string;
+  statusBg?: string;
 }
 
 function TenantHouseCard(props: IProps) {
   const {
     key,
     houseName,
+    isShowLandlord = true,
     landlordImg,
     landlordName,
     toLookHouse,
@@ -35,10 +39,12 @@ function TenantHouseCard(props: IProps) {
     date,
     dateText,
     address,
-    isSlot,
+    isFooterSlot,
     FooterSlotComponent,
-    statusText,
-    statusBg
+    statusText = '',
+    statusBg = 'var(--mini-first)',
+    isStatusSlot,
+    StatusSlotComponent,
   } = props;
 
   /**
@@ -49,17 +55,19 @@ function TenantHouseCard(props: IProps) {
   };
 
   return (
-    <View className='house-card' key={ key }>
+    <View className='house-card-container' key={ key }>
       <View className='house-name'>{ houseName }</View>
-      <View className='tenant-home-landlord-info'>
-        <View className='flex items-center'>
-          <ImageComp
-            src={ landlordImg }
-            className='landlord-head-img'
-          />
-          <Text className='landlord-text'>{ landlordName }</Text>
-        </View>
-      </View>
+      {
+        isShowLandlord ? <View className='home-landlord-info'>
+          <View className='flex items-center'>
+            <ImageComp
+              src={ landlordImg }
+              className='landlord-head-img'
+            />
+            <Text className='landlord-text'>{ landlordName }</Text>
+          </View>
+        </View> : null
+      }
       <View className='house-content' onClick={ clickHouseContent }>
         <View className='img-wrap'>
           <ImageComp src={ houseImg }/>
@@ -67,10 +75,9 @@ function TenantHouseCard(props: IProps) {
         <View className='info-wrap'>
           <View className='info-item'>
             <Text className='label'>状态：</Text>
-            <TagComp
-              content={ statusText }
-              bgColor={ statusBg }
-            />
+            {
+              isStatusSlot ? StatusSlotComponent : <TagComp content={ statusText } bgColor={ statusBg }/>
+            }
           </View>
           <View className='info-item'>
             <Text className='label'>租金：</Text>
@@ -86,7 +93,7 @@ function TenantHouseCard(props: IProps) {
           </View>
         </View>
       </View>
-      { isSlot ? FooterSlotComponent : null }
+      { isFooterSlot ? FooterSlotComponent : null }
     </View>
   );
 }

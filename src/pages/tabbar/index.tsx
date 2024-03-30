@@ -18,6 +18,8 @@ import authenticateStore from '@/stores/AuthStore';
 import AuthConstant from '@/constant/AuthConstant';
 import useLease from '@/hooks/useLease';
 import useReport from '@/hooks/useReport';
+import useChat from '@/hooks/useChat';
+import './index.less';
 
 interface ITabbar {
   text: string;
@@ -30,7 +32,7 @@ interface ITabbar {
 function TabbarComp() {
   const {leasePendingNoticeNum} = useLease();
   const {landlordReportPendingNoticeNum} = useReport();
-
+  const {chatMessageUnreadNum} = useChat();
   const landlordList: ITabbar[] = [
     {
       text: '首页',
@@ -44,7 +46,7 @@ function TabbarComp() {
       icon: <TabbarIconComp src={ MyImg }/>,
       iconSelected: <TabbarIconComp src={ MyImgSelected }/>,
       comp: <LandlordUserComp/>,
-      notice: leasePendingNoticeNum + landlordReportPendingNoticeNum
+      notice: leasePendingNoticeNum + landlordReportPendingNoticeNum + chatMessageUnreadNum
     },
   ];
 
@@ -85,7 +87,7 @@ function TabbarComp() {
 
   let tabbarList = useMemo(() => {
     return getIdentity();
-  }, [leasePendingNoticeNum, landlordReportPendingNoticeNum]);
+  }, [leasePendingNoticeNum, landlordReportPendingNoticeNum, chatMessageUnreadNum]);
 
   const [activeIdx, setActiveIdx] = useState(0);
 
@@ -106,7 +108,6 @@ function TabbarComp() {
           );
         })
       }
-      { landlordReportPendingNoticeNum }
       <Tabbar fixed onSwitch={ handleSwitch } defaultValue={ activeIdx }>
         { tabbarList?.map((item, idx) => {
           return (

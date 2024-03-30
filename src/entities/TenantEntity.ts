@@ -47,4 +47,10 @@ export declare namespace TenantEntity {
     updatedAt?: Date;
   }
 
+  interface IChatSessionTenant extends ITenant {
+    /**
+     * chat session中的对方id
+     */
+    otherId: string;
+  }
 }

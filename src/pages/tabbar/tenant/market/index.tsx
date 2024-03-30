@@ -56,7 +56,7 @@ const SlotComp = () => {
 };
 
 const TenantMarketComp = () => {
-  const {setEditorCurHouses, setHouseCollectList, houseCollectList} = houseStore;
+  const {setEditorCurrentHouse, setHouseCollectList, houseCollectList} = houseStore;
   const {setCurrentLandlord} = userStore;
   // 房屋列表
   const [houses, setHouses] = useState<Array<HouseEntity.IResultHouse>>([]);
@@ -130,7 +130,7 @@ const TenantMarketComp = () => {
    */
   const toHouseInfo = (houses: HouseEntity.IResultHouse) => {
     // 将当前点击查看的房屋信息存入store里面
-    setEditorCurHouses(houses);
+    setEditorCurrentHouse(houses);
     // 将当前房屋的房东存储store里面
     setCurrentLandlord(getLandlordInfo(houses.landlordId));
     Taro.navigateTo({

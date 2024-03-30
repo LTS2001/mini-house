@@ -21,7 +21,7 @@ import AuthConstant from '@/constant/AuthConstant';
 function LandlordReport() {
   const {getReportByLandlordId} = useReport();
   const {landlordReportList} = reportStore;
-  const {allHouseInfo} = houseStore;
+  const {landlordHouseList} = houseStore;
   const {user} = userStore;
   const {reportSocket} = socketStore;
   const [reportCompletePopupVisible, setReportCompletePopupVisible] = useState(false);
@@ -29,12 +29,6 @@ function LandlordReport() {
   const [reportStatus, setReportStatus] = useState(BusinessConstant.REPORT_PENDING);
   // 报修的租客id
   const [reportTenantId, setReportTenantId] = useState(0);
-  /**
-   * 获取房屋名称
-   */
-  const getHouseName = (houseId: number) => {
-    return allHouseInfo.find(h => h.houseId === houseId)?.name;
-  };
 
   /**
    * 显示提示框
@@ -77,9 +71,12 @@ function LandlordReport() {
         {
           landlordReportList?.length ?
             landlordReportList?.map((report: ReportEntity.IReport, idx: number) => {
+              // 获取当前条目的房屋名称
+              const houseName = landlordHouseList.find(h => h.houseId === report.houseId)?.name;
+              
               return <ReportCard
                 key={ idx }
-                houseName={ getHouseName(report.houseId) }
+                houseName={ houseName }
                 status={ report.status }
                 reason={ report.reason }
                 createdAt={ report.createdAt }

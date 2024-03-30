@@ -14,6 +14,7 @@ interface IProps {
   color?: string;
   isSlot?: boolean;
   SlotComp?: Function;
+  onClickBack?: Function;
 
   [pro: string]: any;
 }
@@ -37,7 +38,27 @@ function Navbar(props: IProps) {
       color = 'var(--font-first)',
       isSlot = false,
       SlotComp,
+      onClickBack
     } = props;
+
+    const [canBack, setCanBack] = useState(false);
+
+    const handleBack = async () => {
+      if (!onClickBack) {
+        setCanBack(true);
+        return;
+      }
+      await onClickBack();
+      console.log('back了');
+      setCanBack(true);
+    };
+
+    useEffect(() => {
+      if (canBack) {
+        Taro.navigateBack();
+        setCanBack(false);
+      }
+    }, [canBack]);
     return (
       <View className={ `light ${ className } page-container` } style={ style }>
         <View
@@ -54,14 +75,14 @@ function Navbar(props: IProps) {
           {
             isSlot ?
               SlotComp && SlotComp() :
-              (<>
+              (<View className='navbar-header'>
                 {
                   mode === 'back' ?
-                    <ArrowLeft className='navbar-left-arrow' onClick={ () => Taro.navigateBack() }/> :
+                    <ArrowLeft className='navbar-left-arrow' onClick={ handleBack }/> :
                     null
                 }
                 <Text>{ title }</Text>
-              </>)
+              </View>)
           }
         </View>
         { props.children }

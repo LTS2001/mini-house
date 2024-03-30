@@ -38,4 +38,15 @@ export default class HouseCollectApi {
       url: `${ PREFIX }/num?houseIdList=${ houseIds }`,
     });
   }
+
+  /**
+   * 获取租客的收藏房屋信息
+   * @param tenantId
+   */
+  static getCollectHouseByTenantId(tenantId: number) {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/tenant?tenantId=${ tenantId }`
+    });
+  }
 }

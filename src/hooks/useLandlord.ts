@@ -10,7 +10,7 @@ import houseStore from '@/stores/HouseStore';
 export default function useLandlord() {
   const {setLoginState, setToken} = authStore;
   const {clearUser} = userStore;
-  const {clearAllHouseInfo} = houseStore;
+  const {clearLandlordHouseList} = houseStore;
   const {setPendingLeaseList} = leaseStore;
   const {setReleaseTenant} = userStore;
 
@@ -22,7 +22,7 @@ export default function useLandlord() {
     setToken('');
     removeStorageSync(AuthConstant.TOKEN);
     clearUser();
-    clearAllHouseInfo();
+    clearLandlordHouseList();
   };
 
   /**

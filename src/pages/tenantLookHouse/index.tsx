@@ -9,9 +9,7 @@ import ShowCollectFees from '@/components/ShowCollectFees';
 import ShowHouseMessage from '@/components/ShowHouseMessage';
 import './index.less';
 import { Image, Text, View } from '@tarojs/components';
-import ImageConstant from '@/constant/ImageConstant';
 import { LandlordEntity } from '@/entities/LandlordEntity';
-import userStore from '@/stores/UserStore';
 import collectImg from '@/static/images/icon/collect.png';
 import collectedImg from '@/static/images/icon/collected.png';
 import PhoneImg from '@/static/images/icon/phone.png';
@@ -25,10 +23,17 @@ import systemStore from '@/stores/SystemStore';
 import useCollect from '@/hooks/useCollect';
 import socketStore from '@/stores/SocketStore';
 import AuthConstant from '@/constant/AuthConstant';
+import arrowImg from '@/static/images/icon/arrow-right.png';
+import ImageComp from '@/components/Image';
+import ChatImg from '@/static/images/icon/chat.png';
+import userStore from '@/stores/UserStore';
+import chatStore from '@/stores/ChatStore';
 
 const TenantLookHouse = () => {
-  const {updateHouseCollectList} = houseStore;
+  const {updateHouseCollectList, currentHouse} = houseStore;
   const {leaseSocket} = socketStore;
+  const {user, currentLandlord} = userStore;
+  const {setChatReceiver} = chatStore;
   const {changeCollectStatus, getHouseCollectStatus} = useCollect();
 
   // 房屋信息
@@ -43,14 +48,14 @@ const TenantLookHouse = () => {
   const [leaseState, setLeaseState] = useState(0);
 
   useEffect(() => {
-    const houses: HouseEntity.IResultHouse = houseStore.currentHouses;
+    const houses: HouseEntity.IResultHouse = currentHouse;
     houses && setHouses(houses);
 
-    const landlord: LandlordEntity.ILandlord = userStore.currentLandlord;
+    const landlord: LandlordEntity.ILandlord = currentLandlord;
     landlord && setLandlord(landlord);
 
     return () => {
-      houseStore.clearEditorCurHouses();
+      houseStore.clearEditorCurrentHouse();
     };
   }, []);
 
@@ -88,8 +93,8 @@ const TenantLookHouse = () => {
   const getCurrentHouseLeaseStatue = async () => {
     // 未登录
     if (!authStore.isLogin) return;
-    if (houses?.houseId && userStore.user?.id) {
-      const res: any = await HouseLeaseBusiness.getLeaseStatus(houses?.houseId, userStore.user?.id);
+    if (houses?.houseId && user?.id) {
+      const res: any = await HouseLeaseBusiness.getLeaseStatus(houses?.houseId, user?.id);
       res?.status && setLeaseState(res.status);
     }
   };
@@ -98,17 +103,17 @@ const TenantLookHouse = () => {
   useEffect(() => {
     getCurrentHouseCollectStatus();
     getCurrentHouseLeaseStatue();
-  }, [houses?.houseId, userStore.user?.id]);
+  }, [houses?.houseId, user?.id]);
 
   /**
    * 去租赁
    */
   const toLease = async () => {
-    if (houses?.houseId && userStore.user?.id) {
+    if (houses?.houseId && user?.id) {
       const res: any = await HouseLeaseBusiness.addLease({
         houseId: houses?.houseId,
         landlordId: landlord?.id!,
-        tenantId: userStore.user?.id
+        tenantId: user?.id
       });
       if (!res.status) return;
       setLeaseState(res.status);
@@ -138,6 +143,19 @@ const TenantLookHouse = () => {
     setLeasePopupVisible(true);
   };
 
+  const lookHouseComment = () => {
+    navigateTo({
+      url: `/pages/houseAllComment/index?houseName=${ houses?.name }&houseId=${ houses?.houseId }`
+    });
+  };
+
+  const toChat = () => {
+    setChatReceiver(currentLandlord);
+    navigateTo({
+      url: `/pages/chatMessage/index`
+    });
+  };
+
   return (
     <Navbar
       mode='back'
@@ -150,20 +168,27 @@ const TenantLookHouse = () => {
         <View className='contact-landlord-wrap'>
           <View className='landlord-info'>
             <View className='flex items-center'>
-              <Image
-                src={ `${ ImageConstant.SERVER_ROOT }/${ landlord?.headImg || '/common/male.png' }` }
-                className='landlord-head-img'/>
+              <ImageComp
+                src={ landlord?.headImg }
+                className='landlord-head-img'
+              />
               <Text className='landlord-text'>{ landlord?.name }</Text>
             </View>
             <View>
               <Image
                 src={ collected ? collectedImg : collectImg }
                 className='icon'
-                style={ {marginRight: '20px'} }
+                style={ {marginRight: '24px'} }
                 onClick={ toChangeHouseCollectStatus }
               />
-              <Image src={ PhoneImg } className='icon' onClick={ phoneLandlord }/>
+              <Image src={ PhoneImg } className='icon' onClick={ phoneLandlord } style={ {marginRight: '20px'} }/>
+              <Image src={ ChatImg } className='icon' mode='heightFix' style={ {width: '37px'} }
+                     onClick={ () => toChat() }/>
             </View>
+          </View>
+          <View className='comment-enter' onClick={ lookHouseComment }>
+            <Text>查看房屋评论</Text>
+            <Image src={ arrowImg } className='arrow-icon'/>
           </View>
           {
             leaseState === HouseConstant.HouseToLeaseMap.rejected || leaseState === HouseConstant.HouseToLeaseMap.rented ?

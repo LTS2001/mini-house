@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import leaseStore from '@/stores/LeaseStore';
 import Navbar from '@/components/Navbar';
-import { Image, Text, View } from '@tarojs/components';
+import { View } from '@tarojs/components';
 import ButtonComp from '@/components/Button';
-import Forbid from '@/static/images/icon/forbid.png';
 import authenticateStore from '@/stores/AuthStore';
 import { LeaseEntity } from '@/entities/LeaseEntity';
-import './index.less';
 import { makePhoneCall, navigateTo, showToast } from '@tarojs/taro';
 import systemStore from '@/stores/SystemStore';
 import useTenant from '@/hooks/useTenant';
@@ -18,7 +16,8 @@ import reportStore from '@/stores/ReportStore';
 import BusinessConstant from '@/constant/BusinessConstant';
 import HouseLeaseBusiness from '@/business/HouseLeaseBusiness';
 import AlterComp from '@/components/Alter';
-import TenantHouseCard from '@/components/TenantHouseCard';
+import HouseCard from '@/components/HouseCard';
+import EmptyComp from '@/components/Empty';
 
 const TenantHomeComp = () => {
   const {getTenantLeaseHouse} = useTenant();
@@ -128,65 +127,52 @@ const TenantHomeComp = () => {
       bgColor='var(--mini-first)'
       color='var(--font-second)'
     >
-      <View className='home-container' style={ {height: systemStore.haveNavbarHaveTabbarHeight} }>
+      <View className='tenant-home-container' style={ {height: systemStore.haveNavbarHaveTabbarHeight} }>
         {
-          leaseHouseList?.length && isLogin
-            ? (
-              <View className='house-list-container'>
-                {
-                  leaseHouseList.map((item: LeaseEntity.IHouseLease, idx: number) => {
-                    // 获取当前房屋的维修状态
-                    const houseReportStatus = getReportStatus(item.houseId);
-                    return (
-                      <>
-                        <TenantHouseCard
-                          key={ idx }
-                          houseName={ item.houseName }
-                          landlordImg={ item.landlordImg }
-                          landlordName={ item.landlordName }
-                          toLookHouse={ () => toLookLease(item, houseReportStatus) }
-                          houseImg={ JSON.parse(item.houseImg)[0] }
-                          statusText={ houseReportStatus ? '正常' : '维修中' }
-                          statusBg={ houseReportStatus ? 'var(--mini-first)' : 'var(--mini-fifth)' }
-                          housePrice={ item.price }
-                          date={ item.createdAt }
-                          dateText='租赁时间：'
-                          address={ `${ item.provinceName }${ item.cityName }${ item.areaName }${ item.addressName }` }
-                          isSlot={ true }
-                          FooterSlotComponent={
-                            <View className='btn-group'>
-                              <ButtonComp
-                                title='联系房东'
-                                bgColor='var(--mini-third)'
-                                onClick={ () => makePhoneCall({phoneNumber: item.landlordPhone}) }
-                              />
-                              <ButtonComp
-                                title={ houseReportStatus ? '房间报修' : '已报修' }
-                                bgColor={ houseReportStatus ? 'var(--mini-first)' : 'var(--bg-fourth)' }
-                                onClick={ () => toReport(item.houseId, item.landlordId) }
-                              />
-                              <ButtonComp
-                                title='退租'
-                                bgColor='var(--mini-fifth)'
-                                onClick={ () => showRefundAlter(item.leaseId) }
-                              />
-                            </View>
-                          }
-                        />
-                      </>
-                    )
-                      ;
-                  })
-                }
-              </View>
-            )
-            : (
-              <View className='no-login-wrap'>
-                <Image src={ Forbid } className='forbid-icon'/>
-                <Text className='text'>
-                  { isLogin ? '暂无租赁房屋，去房屋市场看看吧！' : '请登陆后查看' }
-                </Text>
-              </View>)
+          leaseHouseList?.length && isLogin ?
+            leaseHouseList.map((item: LeaseEntity.IHouseLease, idx: number) => {
+                // 获取当前房屋的维修状态
+                const houseReportStatus = getReportStatus(item.houseId);
+                return (
+                  <>
+                    <HouseCard
+                      key={ idx }
+                      houseName={ item.houseName }
+                      landlordImg={ item.landlordImg }
+                      landlordName={ item.landlordName }
+                      toLookHouse={ () => toLookLease(item, houseReportStatus) }
+                      houseImg={ JSON.parse(item.houseImg)[0] }
+                      statusText={ houseReportStatus ? '正常' : '维修中' }
+                      statusBg={ houseReportStatus ? 'var(--mini-first)' : 'var(--mini-fifth)' }
+                      housePrice={ item.price }
+                      date={ item.updatedAt }
+                      dateText='租赁时间：'
+                      address={ `${ item.provinceName }${ item.cityName }${ item.areaName }${ item.addressName }` }
+                      isFooterSlot={ true }
+                      FooterSlotComponent={
+                        <View className='btn-group'>
+                          <ButtonComp
+                            title='联系房东'
+                            bgColor='var(--mini-third)'
+                            onClick={ () => makePhoneCall({phoneNumber: item.landlordPhone}) }
+                          />
+                          <ButtonComp
+                            title={ houseReportStatus ? '房间报修' : '已报修' }
+                            bgColor={ houseReportStatus ? 'var(--mini-first)' : 'var(--bg-fourth)' }
+                            onClick={ () => toReport(item.houseId, item.landlordId) }
+                          />
+                          <ButtonComp
+                            title='退租'
+                            bgColor='var(--mini-fifth)'
+                            onClick={ () => showRefundAlter(item.leaseId) }
+                          />
+                        </View>
+                      }
+                    />
+                  </>
+                );
+              }
+            ) : <EmptyComp text={ isLogin ? '暂无租赁房屋，去房屋市场看看吧！' : '请登陆后查看' }/>
         }
       </View>
       <AlterComp

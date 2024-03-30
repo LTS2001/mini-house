@@ -12,18 +12,23 @@ import { useEffect, useState } from 'react';
 import authStore from '@/stores/AuthStore';
 import useIdentity from '@/hooks/useIdentity';
 import useLease from '@/hooks/useLease';
-import ImageConstant from '@/constant/ImageConstant';
 import userStore from '@/stores/UserStore';
 import { observer } from 'mobx-react-lite';
 import systemStore from '@/stores/SystemStore';
 import useTenant from '@/hooks/useTenant';
 import useReport from '@/hooks/useReport';
+import useChat from '@/hooks/useChat';
+import ChatImg from '@/static/images/icon/chat.png';
+import ImageComp from '@/components/Image';
 
 const TenantUserComp = () => {
+  const {user} = userStore;
+  const {isLogin} = authStore;
   const {getUserInfo} = useIdentity();
   const {tenantLogout} = useTenant();
   const {leaseSocketLogic} = useLease();
   const {reportSocketLogic} = useReport();
+  const {chatSocketLogic, initChatSessionList} = useChat();
   // 确认退出登录弹出框
   const [logoutPopupVisible, setLogoutPopupVisible] = useState(false);
 
@@ -43,20 +48,29 @@ const TenantUserComp = () => {
       icon: <Image src={ myCollectImg } className='icon'/>,
       text: '我的收藏',
       name: 'myCollect',
-      to: '/pages/selfInfo/index',
+      to: '/pages/tenantCollect/index',
     }, {
       icon: <Image src={ rentalHistoryImg } className='icon'/>,
       text: '租房历史',
       name: 'rentalHistory',
       to: '/pages/tenantRefundHistory/index',
+    }, {
+      icon: <Image src={ ChatImg } className='message-icon'/>,
+      text: '消息中心',
+      name: 'messageCenter',
+      to: '/pages/chatSession/index',
+      notice: 0
     }
   ]);
+
+  // 获取租客的会话列表
+  initChatSessionList();
 
   /**
    * 去登录
    */
   const toLogin = () => {
-    authStore.isLogin ?
+    isLogin ?
       navigateTo({
         url: '/pages/selfInfo/index',
       }) :
@@ -74,6 +88,10 @@ const TenantUserComp = () => {
   leaseSocketLogic();
   // 报修socket的逻辑
   reportSocketLogic();
+  // chat socket的逻辑
+  chatSocketLogic((res) => {
+    console.log('chat socket', res);
+  });
 
   /**
    * 确认退出登录
@@ -91,7 +109,7 @@ const TenantUserComp = () => {
    * @param url 页面路径
    */
   const toTenantDetail = (url: string) => {
-    if (!authStore.isLogin) {
+    if (!isLogin) {
       showToast({
         title: '请先登录！',
         icon: 'error'
@@ -113,15 +131,10 @@ const TenantUserComp = () => {
           className='user-info'
         >
           <View className='img-wrap'>
-            <Image
-              src={
-                userStore.user?.headImg ?
-                  `${ ImageConstant.SERVER_ROOT }/${ userStore.user?.headImg }` :
-                  `${ ImageConstant.SERVER_ROOT }/common/male.png` }
-            />
+            <ImageComp src={ user?.headImg }/>
           </View>
           <View
-            className='user-name font-bold'>{ authStore.isLogin ? userStore.user?.name : '请登录' }</View>
+            className='user-name font-bold'>{ isLogin ? user?.name : '请登录' }</View>
         </View>
         <View className='body'>
           {
@@ -141,7 +154,7 @@ const TenantUserComp = () => {
           }
         </View>
       </View>
-      { authStore.isLogin && (
+      { isLogin && (
         <Button className='logout-btn' onClick={ () => setLogoutPopupVisible(true) }>
           退出登录
         </Button>

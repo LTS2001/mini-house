@@ -18,6 +18,7 @@ import collectImg from '@/static/images/icon/collect.png';
 import { useEffect, useMemo, useState } from 'react';
 import useCollect from '@/hooks/useCollect';
 import ImageComp from '@/components/Image';
+import arrowImg from '@/static/images/icon/arrow-right.png';
 
 const TenantLookLeaseHouse = () => {
   const {changeCollectStatus, getHouseCollectStatus} = useCollect();
@@ -73,6 +74,12 @@ const TenantLookLeaseHouse = () => {
     getCurrentHouseCollectStatus();
   }, []);
 
+  const lookHouseComment = () => {
+    navigateTo({
+      url: `/pages/houseAllComment/index?houseName=${ currentLeaseHouse.houseName }&houseId=${ currentLeaseHouse.houseId }`
+    });
+  };
+
   return (
     <Navbar
       mode='back'
@@ -108,6 +115,10 @@ const TenantLookLeaseHouse = () => {
               />
               <Image src={ ChartImg } className='icon' mode='heightFix' style={ {width: '37px'} }/>
             </View>
+          </View>
+          <View className='comment-enter' onClick={ lookHouseComment }>
+            <Text>查看房屋评论</Text>
+            <Image src={ arrowImg } className='arrow-icon'/>
           </View>
           <View className='time-wrap'>
             <View className='move-into-time'>

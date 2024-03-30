@@ -1,5 +1,6 @@
+import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
-import Taro, { showToast } from '@tarojs/taro';
+import Taro, { navigateBack, showToast } from '@tarojs/taro';
 import { View, Text } from '@tarojs/components';
 import {
   Form,
@@ -11,7 +12,6 @@ import {
 } from '@nutui/nutui-react-taro';
 import { Checklist, Location } from '@nutui/icons-react-taro';
 import TagComp from '@/components/Tag';
-import M from './index.module.less';
 import './index.less';
 import Navbar from '@/components/Navbar';
 import { HouseEntity } from '@/entities/HouseEntity';
@@ -22,8 +22,11 @@ import houseStore from '@/stores/HouseStore';
 import authStore from '@/stores/AuthStore';
 import systemStore from '@/stores/SystemStore';
 import { HouseConstant } from '@/constant/HouseConstant';
+import useHouse from '@/hooks/useHouse';
 
 function EnterHouse() {
+  const {currentHouse} = houseStore;
+  const {againGetLandlordHouseList} = useHouse();
   let status = HouseConstant.HouseToStatusMap.notLeaseNotReleased;
   // 是否是编辑
   const [isEditor, setIsEditor] = useState(false);
@@ -135,19 +138,26 @@ function EnterHouse() {
       status,
     };
 
-    if (!isEditor) { // 添加房屋
-      await HouseBusiness.addHouse(houseReq);
-      Taro.navigateTo({url: '/pages/tabbar/index'});
-    } else { // 更新房屋
-      await HouseBusiness.updateHouse({
-        ...houseReq,
-        houseId: houseId!,
-        addressId: addressId!,
-      });
-      Taro.navigateTo({url: '/pages/tabbar/index'});
-    }
-  };
 
+    new Promise(async (resolve) => {
+      if (!isEditor) {
+        // 添加房屋
+        await HouseBusiness.addHouse(houseReq);
+        resolve('');
+      } else {
+        // 更新房屋
+        await HouseBusiness.updateHouse({
+          ...houseReq,
+          houseId: houseId!,
+          addressId: addressId!,
+        });
+        resolve('');
+      }
+    }).then(() => {
+      againGetLandlordHouseList();
+      navigateBack();
+    });
+  };
   /**
    * 点击编辑时的房屋数据
    */
@@ -185,11 +195,9 @@ function EnterHouse() {
   };
 
   useEffect(() => {
-    const houses = houseStore.currentHouses;
-    houses && updateData(houses);
-
+    currentHouse && updateData(currentHouse);
     return () => {
-      houseStore.clearEditorCurHouses();
+      houseStore.clearEditorCurrentHouse();
     };
   }, []);
 
@@ -303,7 +311,7 @@ function EnterHouse() {
               </Button>
             </View>
           }
-          className={ M['form-wrap'] }
+          className='form-wrap'
         >
           <View className='form-item'>
             <Text className='input-text'>名称：</Text>
@@ -336,7 +344,7 @@ function EnterHouse() {
           {/* 其他费用 */ }
           <View className='little-title'>其他费用：</View>
           <View
-            className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+            className='flex enterHouse-little-wrap'>
             <View className='form-item'>
               <View className='input-wrap'>
                 <TagComp content='水'
@@ -365,7 +373,7 @@ function EnterHouse() {
             </View>
           </View>
           <View
-            className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+            className='flex enterHouse-little-wrap'>
             <View className='form-item'>
               <View className='input-wrap'>
                 <TagComp content='网'
@@ -396,7 +404,7 @@ function EnterHouse() {
           {/* 付款方式 */ }
           <View className='little-title'>付款方式：</View>
           <View
-            className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+            className='flex enterHouse-little-wrap'>
             <View className='form-item'>
               <View className='input-wrap'>
                 <Text className='text-light-grey'>押：</Text>
@@ -439,7 +447,7 @@ function EnterHouse() {
           {/* 实体信息 */ }
           <View className='little-title'>实体信息：</View>
           <View
-            className={ `flex ${ M['enterHouse-little-wrap'] }` }>
+            className='flex enterHouse-little-wrap'>
             <View className=' form-item'>
               <View className='input-wrap'>
                 <Text className='text-light-grey'>面积：</Text>
@@ -585,6 +593,6 @@ function EnterHouse() {
       </View>
     </Navbar>
   );
-}
+};
 
-export default EnterHouse;
+export default observer(EnterHouse);
