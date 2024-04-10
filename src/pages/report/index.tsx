@@ -13,11 +13,12 @@ import useReport from '@/hooks/useReport';
 import userStore from '@/stores/UserStore';
 import socketStore from '@/stores/SocketStore';
 import AuthConstant from '@/constant/AuthConstant';
+import BusinessConstant from '@/constant/BusinessConstant';
 
 const Maintenance = () => {
   const {getReportByTenantId} = useReport();
   const {user} = userStore;
-  const {reportSocket} = socketStore;
+  const {websocketInstance} = socketStore;
   const routerParams = getCurrentInstance().router?.params;
   const [reason, setReason] = useState('');
   const [imgList, setImgList] = useState<Array<string>>([]);
@@ -75,11 +76,12 @@ const Maintenance = () => {
     });
     // 重新获取租客的房屋维修信息
     await getReportByTenantId(user.id!);
-    // 向房东发送维修socket消息
-    reportSocket && reportSocket.send({
+    // 向房东发送维修消息
+    websocketInstance && websocketInstance.send({
       data: JSON.stringify({
         toIdentity: AuthConstant.LANDLORD,
         toId: Number(routerParams.landlordId),
+        active: BusinessConstant.SOCKET_GET_LANDLORD_REPORT
       })
     });
     navigateBack();

@@ -6,72 +6,30 @@ configure({
 });
 
 class SocketStore {
-
   constructor() {
     makeAutoObservable(this, {}, {autoBind: true});
   }
 
   /**
-   * 租赁时的websocket实例
+   * websocket实例
    */
-  leaseSocket: Taro.SocketTask | any;
+  websocketInstance: Taro.SocketTask | any;
 
   /**
-   * 维修时的websocket实例
-   */
-  reportSocket: Taro.SocketTask | any;
-
-  /**
-   * chat的websocket实例
-   */
-  chatSocket: Taro.SocketTask | any;
-
-  /**
-   * 设置租赁websocket实例
+   * 设置 websocket 实例
    * @param instance
    */
-  setLeaseSocket(instance: Taro.SocketTask) {
-    this.leaseSocket = instance;
+  setWebsocketInstance(instance: Taro.SocketTask) {
+    this.websocketInstance = instance;
   }
 
   /**
-   * 清除租赁websocket实例
+   * 清除 websocket 实例
    */
-  clearLeaseSocket() {
-    this.leaseSocket = null;
-  }
-
-  /**
-   * 设置维修websocket实例
-   * @param instance
-   */
-  setReportSocket(instance: Taro.SocketTask) {
-    this.reportSocket = instance;
-  }
-
-  /**
-   * 清除维修websocket实例
-   */
-  clearReportSocket() {
-    this.reportSocket = null;
-  }
-
-  /**
-   * 设置chat websocket实例
-   * @param instance
-   */
-  setChatSocket(instance: Taro.SocketTask) {
-    this.chatSocket = instance;
-  }
-
-  /**
-   * 清除 chat websocket实例
-   */
-  clearChatSocket() {
-    this.chatSocket = null;
+  clearWebsocketInstance() {
+    this.websocketInstance = null;
   }
 }
-
 
 const socketStore = new SocketStore();
 

@@ -22,6 +22,22 @@ export default class ChatApi {
   }
 
   /**
+   * 删除会话
+   * @param senderId
+   * @param receiverId
+   */
+  static delChatSession(senderId: string, receiverId: string) {
+    return request({
+      method: 'DELETE',
+      url: `${ PREFIX }/session`,
+      data: {
+        senderId,
+        receiverId,
+      }
+    });
+  }
+
+  /**
    * 获取会话列表
    * @param senderId
    */
@@ -66,6 +82,18 @@ export default class ChatApi {
     return request({
       method: 'GET',
       url: `${ PREFIX }/message/lastOne?senderId=${ senderId }`
+    });
+  }
+
+  /**
+   * 获取当前 sender 和 receiver 会话的最新消息
+   * @param senderId
+   * @param receiverId
+   */
+  static getCurrentChatSessionLastOneMessage(senderId: string, receiverId: string) {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/message/session/lastOne?senderId=${ senderId }&receiverId=${ receiverId }`
     });
   }
 

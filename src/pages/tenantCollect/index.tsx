@@ -29,7 +29,7 @@ function TenantCollect() {
       color='var(--font-second)'
     >
       <View
-        className='my-collect-container home-container'
+        className='my-collect-container'
         style={ {height: systemStore.haveNavbarNotTabbarHeight} }
       >
         {

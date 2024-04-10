@@ -5,8 +5,9 @@ import maintenanceImg from '@/static/images/icon/maintenance.png';
 import leaseImg from '@/static/images/icon/lease.png';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import ChatImg from '@/static/images/icon/chat.png';
+import SwitchIdentity from '@/static/images/icon/switch-identity.png';
 import './index.less';
-import Taro, { navigateTo } from '@tarojs/taro';
+import Taro, { navigateTo, redirectTo, showToast } from '@tarojs/taro';
 import { useEffect, useMemo, useState } from 'react';
 import AlterComp from '@/components/Alter';
 import houseStore from '@/stores/HouseStore';
@@ -20,17 +21,22 @@ import useLease from '@/hooks/useLease';
 import useReport from '@/hooks/useReport';
 import useChat from '@/hooks/useChat';
 import ImageComp from '@/components/Image';
+import { eventCenter } from '@tarojs/runtime';
+import EventConstant from '@/constant/EventConstant';
+import useSocket from '@/hooks/useSocket';
 
 function User() {
-  const {getUserInfo} = useIdentity();
-  const {getPendingLease, getTenantsByLandlordId, landlordLogout} = useLandlord();
-  const {leaseSocketLogic, leasePendingNoticeNum} = useLease();
-  const {getReportByLandlordId, landlordReportPendingNoticeNum, reportSocketLogic} = useReport();
-  const {chatSocketLogic, initChatSessionList, chatMessageUnreadNum} = useChat();
   const {user, releaseTenant} = userStore;
   const {isLogin} = authStore;
+  const {getUserInfo} = useIdentity();
+  const {connectWebSocketLogic} = useSocket();
+  const {leasePendingNoticeNum} = useLease();
+  const {initChatSessionList, chatMessageUnreadNum, getChatSessionList} = useChat();
+  const {getReportByLandlordId, landlordReportPendingNoticeNum} = useReport();
+  const {getPendingLease, getTenantsByLandlordId, landlordLogout} = useLandlord();
   // 确认退出登录弹出框
   const [logoutPopupVisible, setLogoutPopupVisible] = useState(false);
+
   // 功能区列表
   const domainList = useMemo(() => [
     {
@@ -60,43 +66,10 @@ function User() {
     }
   ], [leasePendingNoticeNum, landlordReportPendingNoticeNum, chatMessageUnreadNum]);
 
-  // 租赁申请socket的逻辑，并监听租客的租赁申请
-  leaseSocketLogic((data: any) => {
-    try {
-      JSON.parse(data as string);
-      // 获取待处理的租赁申请
-      getPendingLease();
-    } catch (_) {
-    }
-  });
-  // 维修申请socket的逻辑，并监听租客的报修申请
-  reportSocketLogic((data: any) => {
-    try {
-      JSON.parse(data as string);
-      // 重新获取房东的房屋维修（租客的报修申请）
-      user?.id && getReportByLandlordId(user.id);
-    } catch (_) {
-    }
-  });
-  // chat socket的逻辑，并监听租客的chat信息
-  chatSocketLogic((res) => {
-    console.log('landlord user', res);
-  });
-
   // 获取房东的会话列表
   initChatSessionList();
-
-  /**
-   * 跳转登录页面
-   */
-  const toLogin = () => {
-    isLogin ? Taro.navigateTo({
-      url: '/pages/selfInfo/index'
-    }) : Taro.navigateTo({
-      url: '/pages/login/index',
-    });
-  };
-
+  // 链接 websocket
+  connectWebSocketLogic();
   /**
    * 退出登录
    */
@@ -109,18 +82,59 @@ function User() {
   };
 
   useEffect(() => {
+    // 获取待处理的租赁申请
+    eventCenter.on(EventConstant.GET_PENDING_LEASE, () => {
+      getPendingLease();
+    });
+    // 重新获取房东的房屋维修（租客的报修申请）
+    eventCenter.on(EventConstant.GET_LANDLORD_REPORT, () => {
+      user?.id && getReportByLandlordId(user.id);
+    });
+    // 有人发信息，则需要重新获取 对话列表、对话最新消息、对方信息
+    eventCenter.on(EventConstant.GET_SESSION_VARIOUS, async () => {
+      // 重新获取 session 对话列表
+      await getChatSessionList();
+    });
+  }, []);
+
+  useEffect(() => {
+    // 获取房东的房屋报修（租客的报修记录）
+    user?.id && getReportByLandlordId(user.id);
     // 获取房东信息
     getUserInfo();
     // 获取该房东已经租赁房屋的租客信息列表
     getTenantsByLandlordId();
     // 获取待处理的租赁申请
     getPendingLease();
-  }, []);
-
-  useEffect(() => {
-    // 获取房东的房屋报修（租客的报修记录）
-    user?.id && getReportByLandlordId(user.id);
   }, [user?.id]);
+
+  /**
+   * 切换身份
+   */
+  const switchIdentity = (e: any) => {
+    e.stopPropagation();
+    // 切换身份之前保存当前身份作为上一次身份
+    authStore.setPreIdentityState(authStore.identity);
+    authStore.clearIdentityState();
+    redirectTo({
+      url: '/pages/identity/index',
+    });
+  };
+
+  /**
+   * 去房东功能区详细页面
+   * @param url 页面路径
+   */
+  const toLandlordDetail = (url: string) => {
+    if (!isLogin) {
+      showToast({
+        title: '请先登录！',
+        icon: 'error'
+      });
+      return;
+    }
+    navigateTo({url});
+  };
 
   return (
     <Navbar
@@ -128,9 +142,15 @@ function User() {
       style={ {height: systemStore.notNavbarHaveTabbarHeight} }
     >
       <View
-        onClick={ toLogin }
+        onClick={ () => Taro.navigateTo({url: isLogin ? '/pages/selfInfo/index' : '/pages/login/index'}) }
         className='header'
       >
+        <Image
+          src={ SwitchIdentity }
+          className='switch-identity-icon'
+          style={ {top: systemStore.navbarHeight - 36 + 'px'} }
+          onClick={ switchIdentity }
+        />
         <ImageComp
           src={ user?.headImg }
           className='header-img'
@@ -155,7 +175,7 @@ function User() {
             return (
               <View
                 key={ domain.name }
-                onClick={ () => navigateTo({url: domain.to}) }
+                onClick={ () => toLandlordDetail(domain.to) }
                 className='domain-item'
               >
                 { domain.icon }

@@ -11,6 +11,16 @@ export default class ChatBusiness {
     return ChatApi.addChatSession(senderId, receiverId);
   }
 
+
+  /**
+   * 删除会话
+   * @param senderId
+   * @param receiverId
+   */
+  static delChatSession(senderId: string, receiverId: string) {
+    return ChatApi.delChatSession(senderId, receiverId);
+  }
+
   /**
    * 获取会话列表
    * @param senderId
@@ -44,6 +54,15 @@ export default class ChatBusiness {
    */
   static getChatSessionLastOneMessageList(senderId: string) {
     return ChatApi.getChatSessionLastOneMessageList(senderId);
+  }
+
+  /**
+   * 获取当前 sender 和 receiver 会话的最新消息
+   * @param senderId
+   * @param receiverId
+   */
+  static getCurrentChatSessionLastOneMessage(senderId: string, receiverId: string) {
+    return ChatApi.getCurrentChatSessionLastOneMessage(senderId, receiverId);
   }
 
   /**

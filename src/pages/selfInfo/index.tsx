@@ -1,5 +1,5 @@
 import Navbar from '@/components/Navbar';
-import { redirectTo, showToast } from '@tarojs/taro';
+import { showToast } from '@tarojs/taro';
 import { Image, Text, View } from '@tarojs/components';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import './index.less';
@@ -12,7 +12,6 @@ import useIdentity from '@/hooks/useIdentity';
 import authStore from '@/stores/AuthStore';
 import userStore from '@/stores/UserStore';
 import { observer } from 'mobx-react-lite';
-import ButtonComp from '@/components/Button';
 import ImageComp from '@/components/Image';
 
 function selfInfo() {
@@ -72,18 +71,6 @@ function selfInfo() {
     showToast({title: '保存成功', icon: 'success'});
   };
 
-  /**
-   * 切换身份
-   */
-  const switchIdentity = () => {
-    // 切换身份之前保存当前身份作为上一次身份
-    authStore.setPreIdentityState(authStore.identity);
-    authStore.clearIdentityState();
-    redirectTo({
-      url: '/pages/identity/index',
-    });
-  };
-
   return (
     <Navbar
       mode='back'
@@ -136,14 +123,6 @@ function selfInfo() {
           <Text className='text'>最近修改时间</Text>
           <Text className='item-content'>{ CommonUtil.formatUtcTime(user?.updatedAt) }</Text>
         </View>
-      </View>
-      <View className='flex justify-center'>
-        <ButtonComp
-          title='切换身份'
-          size='large'
-          className='switch-identity'
-          onClick={ switchIdentity }
-        />
       </View>
       <ImagePreview
         images={ [{src: `${ ImageConstant.SERVER_ROOT }/${ user?.headImg }`}] }

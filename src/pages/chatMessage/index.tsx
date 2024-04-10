@@ -3,9 +3,11 @@ import Navbar from '@/components/Navbar';
 import { View, Image, ScrollView, Input } from '@tarojs/components';
 import systemStore from '@/stores/SystemStore';
 import './index.less';
-import { useEffect, useState } from 'react';
-import { createSelectorQuery, nextTick } from '@tarojs/taro';
+import { useEffect, useMemo, useState } from 'react';
+import { createSelectorQuery, nextTick, hideKeyboard, showToast } from '@tarojs/taro';
 import AddIconImg from '@/static/images/icon/add.png';
+import PictureImg from '@/static/images/icon/picture.png';
+import VideoImg from '@/static/images/icon/video.png';
 import ButtonComp from '@/components/Button';
 import ImageComp from '@/components/Image';
 import ChatBusiness from '@/business/ChatBusiness';
@@ -15,7 +17,12 @@ import BusinessConstant from '@/constant/BusinessConstant';
 import chatStore from '@/stores/ChatStore';
 import { ChatEntity } from '@/entities/ChatEntity';
 import { CommonUtil } from '@/utils/CommonUtil';
-import useChat from '@/hooks/useChat';
+import { eventCenter } from '@tarojs/runtime';
+import EventConstant from '@/constant/EventConstant';
+import socketStore from '@/stores/SocketStore';
+import { ImagePreview, PullToRefresh, Uploader, Video } from '@nutui/nutui-react-taro';
+import ImageConstant from '@/constant/ImageConstant';
+import CodeConstant from '@/constant/CodeConstant';
 
 function ChatMessage() {
   const {identity} = authStore;
@@ -24,27 +31,76 @@ function ChatMessage() {
     chatReceiver,
     chatMessageList,
     setChatMessageList,
-    clearChatMessageList,
     setCurrentChatSession,
     currentChatSession,
     senderId
   } = chatStore;
-  const {getChatSessionList} = useChat();
+  const {websocketInstance} = socketStore;
   // 键盘高度
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   // 输入框的高度
   const [chatInputHeight, setChatInputHeight] = useState(0);
   // 输入框的内容
   const [chatInputVal, setChatInputVal] = useState('');
-  // 发送的消息的类型
-  const [chatType, setChatType] = useState(BusinessConstant.CHAT_TYPE_TEXT);
   const [receiverId, setReceiverId] = useState('');
   const [scrollView, setScrollView] = useState<any>();
   const [inputFocus, setInputFocus] = useState(false);
   // 消息记录的页数
   const [messagePage, setMessagePage] = useState(1);
-  // 是否继续获取聊天记录
-  const [continueGetChatMessage, setContinueGetChatMessage] = useState(true);
+  // 是否继续获取信息
+  const [continueGetMessage, setContinueGetMessage] = useState(true);
+  // 发送其他消息popup面板
+  const [otherMessageVisible, setOtherMessageVisible] = useState(false);
+  // 发送其他消息popup面板高度
+  const [otherMessageHeight] = useState(150);
+
+  const [currentImagePreview, setCurrentImagePreview] = useState<Array<{ src: string }>>();
+  const [videoPreview, setVideoPreview] = useState<{ src: string, type: string }>();
+  const [imagePreviewVisible, setImagePreviewVisible] = useState(false);
+  const [videoPreviewVisible, setVideoPreviewVisible] = useState(false);
+
+
+  /**
+   * 处理图片点击
+   */
+  const handlePicture = () => {
+
+  };
+
+  /**
+   * 处理视频点击
+   */
+  const handleVideo = () => {
+
+  };
+
+  /**
+   * 发送其他内容
+   */
+  const sendOtherDomainList = useMemo(() => [
+    {
+      className: 'picture-wrap',
+      icon: PictureImg,
+      handleClick: handlePicture,
+      sourceType: 'album'
+    },
+    {
+      className: 'video-wrap',
+      icon: VideoImg,
+      handleClick: handleVideo,
+      sourceType: 'camera'
+    }
+  ], []);
+  useEffect(() => {
+    receiverId && scrollView && eventCenter.on(EventConstant.GET_CURRENT_LAST_ONE_MESSAGE, async () => {
+      // 获取当前会话的最新一条消息
+      const lastOneMessage = await ChatBusiness.getCurrentChatSessionLastOneMessage(senderId, receiverId);
+      setChatMessageList([...chatStore.chatMessageList, lastOneMessage]);
+      nextTick(() => {
+        scrollView?.scrollIntoView('#signBottom');
+      });
+    });
+  }, [receiverId, scrollView]);
 
   useEffect(() => {
     if (identity === AuthConstant.LANDLORD) { // 说明发送者是房东，接收者是租客
@@ -59,16 +115,18 @@ function ChatMessage() {
     createSelectorQuery().select('.chat-input-wrap').boundingClientRect().exec((res) => {
       setChatInputHeight(res[0].height);
     });
+    return () => {
+      eventCenter.off(EventConstant.GET_CURRENT_LAST_ONE_MESSAGE);
+      eventCenter.trigger(EventConstant.CHAT_MESSAGE_BACK, chatStore.currentChatSession);
+      chatStore.clearChatMessageList();
+    };
   }, []);
 
-  // 继续下一次聊天记录的获取
-  let continueNextGet = true;
   /**
    * 获取当前会话中的聊天记录
    */
   const getChatMessage = async () => {
-    if (senderId && receiverId && continueNextGet) {
-      continueNextGet = false;
+    if (senderId && receiverId && continueGetMessage) {
       const chat: any = await ChatBusiness.getChatMessage(senderId, receiverId, messagePage, 10);
       if (chat?.length) { // 服务器有数据返回
         if (chatMessageList?.length) { // chatMessage有数据
@@ -78,23 +136,9 @@ function ChatMessage() {
         }
       } else {
         // 服务器没有数据返回，则说明记录已经全部加载完
-        setContinueGetChatMessage(false);
+        setContinueGetMessage(false);
       }
       setMessagePage(messagePage + 1);
-      nextTick(() => {
-        continueNextGet = true;
-      });
-    }
-  };
-
-  /**
-   * 处理上滚加载聊天记录
-   * @param detail
-   */
-  const handleScrollStart = ({detail}) => {
-    if (detail.scrollTop < 20) {
-      // 获取之前的历史记录
-      continueGetChatMessage && getChatMessage();
     }
   };
 
@@ -116,12 +160,15 @@ function ChatMessage() {
   /**
    * 处理发送消息
    */
-  const sendMessage = async () => {
+  const sendMessage = async (
+    chatType: number = BusinessConstant.CHAT_TYPE_TEXT,
+    content: string = chatInputVal
+  ) => {
     const chat: any = await ChatBusiness.addChatMessage({
       sessionId: currentChatSession?.id!,
       senderId: senderId,
       receiverId: receiverId,
-      content: chatInputVal,
+      content,
       type: chatType,
     });
     // 存入store
@@ -132,7 +179,15 @@ function ChatMessage() {
     nextTick(() => {
       scrollView?.scrollIntoView('#signBottom');
     });
-    // websocket通知接收者
+    const [identity, id] = receiverId.split(',');
+    // websocket 通知接收者
+    websocketInstance?.send({
+      data: JSON.stringify({
+        toIdentity: identity === BusinessConstant.SIGN_TENANT ? AuthConstant.TENANT : AuthConstant.LANDLORD,
+        toId: Number(id),
+        active: BusinessConstant.SOCKET_GET_CHAT_MESSAGE
+      })
+    });
   };
 
   /**
@@ -142,6 +197,7 @@ function ChatMessage() {
   const handleInputFocus = ({detail: {height}}) => {
     setInputFocus(true);
     setKeyboardHeight(height);
+    setOtherMessageVisible(false);
     nextTick(() => {
       scrollView?.scrollIntoView('#signBottom');
     });
@@ -153,6 +209,7 @@ function ChatMessage() {
   const handleInputBlur = () => {
     setInputFocus(false);
     setKeyboardHeight(0);
+    setOtherMessageVisible(false);
   };
 
   /**
@@ -160,9 +217,10 @@ function ChatMessage() {
    */
   const handleScrollClick = () => {
     setInputFocus(false);
+    setOtherMessageVisible(false);
   };
 
-  // 等chatInputHeight的高度变化确定之后，再进行滚动
+  // 等 chatInputHeight 的高度变化确定之后，再进行滚动
   useEffect(() => {
     nextTick(() => {
       scrollView?.scrollIntoView('#signBottom');
@@ -170,19 +228,72 @@ function ChatMessage() {
   }, [chatInputHeight]);
 
   /**
-   * 点击 navbar 返回箭头
+   * 发送其他消息
    */
-  const clickBack = async () => {
-    console.log('click');
-    const {id, senderId, receiverId} = currentChatSession;
-    await ChatBusiness.leaveChatSession({
-      sessionId: id!,
-      senderId: senderId!,
-      receiverId: receiverId!
+  const sendOtherMessgae = async () => {
+    // 隐藏键盘
+    await hideKeyboard();
+    nextTick(() => {
+      setOtherMessageVisible(true);
     });
-    clearChatMessageList();
-    // 重新获取 session 对话列表
-    await getChatSessionList();
+  };
+
+  /**
+   * 媒体上传成功（图片视频）
+   */
+  const mediumUploadSuccess = (responseText: any, sourceType: 'camera' | 'album') => {
+    let chatType = BusinessConstant.CHAT_TYPE_TEXT;
+    const res = JSON.parse(responseText.data);
+    if (res.code !== CodeConstant.SUCCESS) {
+      showToast({title: '发送失败！', icon: 'error'});
+      return;
+    }
+    if (sourceType === 'camera') { // 视频
+      chatType = BusinessConstant.CHAT_TYPE_VIDEO;
+    } else if (sourceType === 'album') { // 图片
+      chatType = BusinessConstant.CHAT_TYPE_IMAGE;
+    }
+    // 发送消息
+    sendMessage(chatType, res.data);
+  };
+
+  /**
+   * 查看图片
+   * @param images
+   * @param idx
+   */
+  const toLookImage = (images: string[]) => {
+    setCurrentImagePreview(images.map((src: string) => ({src: `${ ImageConstant.SERVER_ROOT }/${ src }`})));
+    setImagePreviewVisible(true);
+  };
+
+  /**
+   * 图片点击
+   */
+  const clickImage = () => {
+    setImagePreviewVisible(false);
+  };
+
+  /**
+   * 查看视频
+   * @param video
+   */
+  const toLookVideo = (video: string) => {
+    setVideoPreview({
+      src: `${ ImageConstant.SERVER_ROOT }/${ video }`,
+      type: 'video/mp4'
+    });
+    setVideoPreviewVisible(true);
+  };
+
+  /**
+   * 视频点击
+   */
+  const clickVideo = () => {
+    setVideoPreviewVisible(false);
+    nextTick(() => {
+      scrollView?.scrollIntoView('#signBottom');
+    });
   };
 
   return (
@@ -191,51 +302,95 @@ function ChatMessage() {
       mode='back'
       color='var(--font-second)'
       bgColor='var(--mini-first)'
-      onClickBack={ clickBack }
     >
-      <View className='user-chat-container'
-            style={ {height: `calc(${ systemStore.haveNavbarNotTabbarHeight } - ${ keyboardHeight }px)`} }>
+      <View
+        className='user-chat-container'
+        style={ {height: `calc(${ systemStore.haveNavbarNotTabbarHeight } - ${ keyboardHeight }px)`} }
+      >
         <ScrollView
           className='chat-message-wrap'
-          style={ {height: `calc(100% - ${ chatInputHeight }px)`} }
-          onScroll={ handleScrollStart }
+          style={ {height: `calc(100% - ${ chatInputHeight }px - ${ otherMessageVisible ? otherMessageHeight : 0 }px)`} }
           scrollY={ true }
           showScrollbar={ false }
           enhanced={ true }
           onClick={ handleScrollClick }
         >
-          {
-            chatMessageList?.map((chatMessage: ChatEntity.IChatMessage, idx: number) => {
-              const preDate = idx === 0 ? new Date() : chatMessageList[idx - 1]?.createdAt;
-              return (
-                <View key={ chatMessage.id } className='message-wrap'>
-                  <View className='chat-message-date'>
+          <PullToRefresh
+            completeText='加载完成'
+            pullingText='下拉加载历史记录'
+            canReleaseText=' '
+            completeDelay={ 200 }
+            refreshingText='加载中'
+            onRefresh={ () =>
+              new Promise(async (resolve) => {
+                await getChatMessage();
+                resolve('');
+              })
+            }
+          >
+            {
+              chatMessageList?.map((chatMessage: ChatEntity.IChatMessage, idx: number) => {
+                const preDate = idx === 0 ? new Date() : chatMessageList[idx - 1]?.createdAt;
+                return (
+                  <View key={ chatMessage.id } className='message-wrap'>
+                    <View className='chat-message-date'>
+                      {
+                        CommonUtil.isCertainMinuteAge(chatMessage.createdAt, preDate, 3 * 60 * 1000) || idx === 0 ?
+                          <View className='date-content'>
+                            { CommonUtil.formatChatDate(chatMessage.createdAt) }
+                          </View> : null
+                      }
+                    </View>
                     {
-                      CommonUtil.isCertainMinuteAge(chatMessage.createdAt, preDate, 3 * 60 * 1000) ?
-                        <View className='date-content'>
-                          { CommonUtil.formatChatDate(chatMessage.createdAt) }
-                        </View> : null
+                      senderId == chatMessage.senderId ?
+                        <View className='own-wrap'>
+                          {
+                            chatMessage.type === BusinessConstant.CHAT_TYPE_TEXT ?
+                              <View className='text-box'>
+                                { chatMessage.content }
+                              </View> :
+                              chatMessage.type === BusinessConstant.CHAT_TYPE_IMAGE ?
+                                <ImageComp
+                                  className='img-box'
+                                  src={ chatMessage.content }
+                                  mode='heightFix'
+                                /> :
+                                <ImageComp
+                                  className='video-box'
+                                  src={ ImageConstant.DEFAULT_VIDEO_COVER_IMG }
+                                  mode='heightFix'
+                                  onClick={ () => toLookVideo(chatMessage.content) }
+                                />
+                          }
+                          <ImageComp className='head-img' src={ chatSender?.headImg }/>
+                        </View> :
+                        <View className='other-wrap'>
+                          <ImageComp className='head-img' src={ chatReceiver?.headImg }/>
+                          {
+                            chatMessage.type === BusinessConstant.CHAT_TYPE_TEXT ?
+                              <View className='text-box'>
+                                { chatMessage.content }
+                              </View> :
+                              chatMessage.type === BusinessConstant.CHAT_TYPE_IMAGE ?
+                                <ImageComp
+                                  className='img-box'
+                                  src={ chatMessage.content }
+                                  mode='heightFix'
+                                  onClick={ () => toLookImage([chatMessage.content]) }
+                                /> :
+                                <ImageComp
+                                  className='video-box'
+                                  src={ ImageConstant.DEFAULT_VIDEO_COVER_IMG }
+                                  onClick={ () => toLookVideo(chatMessage.content) }
+                                />
+                          }
+                        </View>
                     }
                   </View>
-                  {
-                    senderId == chatMessage.senderId ?
-                      <View className='own-wrap'>
-                        <View className='text-box'>
-                          { chatMessage.content }
-                        </View>
-                        <ImageComp className='head-img' src={ chatSender?.headImg }/>
-                      </View> :
-                      <View className='other-wrap'>
-                        <ImageComp className='head-img' src={ chatReceiver?.headImg }/>
-                        <View className='text-box'>
-                          { chatMessage.content }
-                        </View>
-                      </View>
-                  }
-                </View>
-              );
-            })
-          }
+                );
+              })
+            }
+          </PullToRefresh>
           <View
             id='signBottom'
             style={ {height: '16px'} }
@@ -246,6 +401,7 @@ function ChatMessage() {
         >
           <Input
             className='text-input'
+            style={ {width: chatInputVal ? `calc(100% - 70px)` : `calc(100% - 60px)`} }
             placeholder=' '
             adjustPosition={ false }
             value={ chatInputVal }
@@ -254,15 +410,53 @@ function ChatMessage() {
             focus={ inputFocus }
             onFocus={ handleInputFocus }
             onBlur={ handleInputBlur }
-            onConfirm={ sendMessage }
+            onConfirm={ () => sendMessage() }
           />
           {
             chatInputVal ?
-              <ButtonComp title='发送' size='small' className='send-btn' onClick={ sendMessage }/> :
-              <Image src={ AddIconImg } className='add-icon'/>
+              <ButtonComp title='发送' size='normal' className='send-btn' onClick={ sendMessage }/> :
+              <Image src={ AddIconImg } className='add-icon' onClick={ sendOtherMessgae }/>
           }
         </View>
+        {
+          otherMessageVisible ?
+            <View className='send-other-wrap' style={ {height: otherMessageHeight} }>
+              {
+                sendOtherDomainList.map(domain => {
+                  return <View className={ domain.className } onClick={ domain.handleClick }>
+                    <Uploader
+                      url={ ImageConstant.UPLOAD_IMG_VIDEO }
+                      maxCount={ 1 }
+                      headers={ {authorization: authStore.token} }
+                      sourceType={ [domain.sourceType as any] }
+                      onSuccess={ ({responseText}) => mediumUploadSuccess(responseText, domain.sourceType as any) }
+                    >
+                      <Image src={ domain.icon } className='send-other-icon'/>
+                    </Uploader>
+                  </View>;
+                })
+              }
+            </View> : null
+        }
       </View>
+      <ImagePreview
+        images={ currentImagePreview }
+        visible={ imagePreviewVisible }
+        defaultValue={ 1 }
+        onClose={ clickImage }
+        style={ {position: 'absolute'} }
+        indicator={ false }
+      />
+      {
+        videoPreviewVisible ?
+          (<Video
+            source={ videoPreview }
+            style={ {height: '100vh', position: 'absolute', top: '0', left: '0', zIndex: '99'} }
+            loop={ true }
+            autoplay={ true }
+            onClick={ clickVideo }
+          />) : null
+      }
     </Navbar>
   );
 }

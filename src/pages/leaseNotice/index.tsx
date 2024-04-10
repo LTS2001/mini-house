@@ -22,7 +22,7 @@ import useLandlord from '@/hooks/useLandlord';
 function LeaseNotice() {
   const {getTenantsByLandlordId} = useLandlord();
   const {pendingLeaseList, setPendingLeaseList} = leaseStore;
-  const {leaseSocket} = socketStore;
+  const {websocketInstance} = socketStore;
   const [leasePopupVisible, setLeasePopupVisible] = useState(false);
   const [currentLease, setCurrentLease] = useState<LeaseEntity.IPendingLease>();
   const [currentStatus, setCurrentStatus] = useState<number>();
@@ -52,10 +52,11 @@ function LeaseNotice() {
     // 通过租赁
     if (currentStatus === BusinessConstant.LEASE_TRAVERSE) {
       // 通知该租客的首页进行租赁房屋数据刷新
-      leaseSocket && leaseSocket.send({
+      websocketInstance && websocketInstance.send({
         data: JSON.stringify({
           toIdentity: AuthConstant.TENANT,
           toId: currentLease?.tenantId!,
+          active: BusinessConstant.SOCKET_GET_TENANT_LEASE_HOUSE
         })
       });
       // 更新该房东的租客信息（人数）
@@ -137,8 +138,7 @@ function LeaseNotice() {
         />
       </View>
     </Navbar>
-  )
-    ;
+  );
 }
 
 

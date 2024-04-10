@@ -3,7 +3,6 @@ export default class AuthConstant {
    * 登录态token
    */
   static TOKEN = 'JWT_TOKEN';
-
   /**
    * 房东身份
    */

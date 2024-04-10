@@ -49,8 +49,10 @@ export class CommonUtil {
   /**
    * 格式化聊天时间
    * @param formatDate 时间（格式化的时间）
+   * @param isSession 是否是会话
    */
-  static formatChatDate(formatDate: Date) {
+  static formatChatDate(formatDate: Date, isSession?: boolean) {
+    if (!formatDate) return;
     // 今天的日期
     const today = new Date();
     // 昨天的日期
@@ -59,10 +61,8 @@ export class CommonUtil {
     // 需要作比较的日期
     const date = new Date(formatDate);
     const year = date.getFullYear();
-    let month: number | string = date.getMonth() + 1;
-    month = month < 10 ? '0' + month : month;
-    let day: number | string = date.getUTCDate();
-    day = day < 10 ? '0' + day : day;
+    const month: number | string = date.getMonth() + 1;
+    const day: number | string = date.getUTCDate();
     let hours: number | string = date.getHours();
     hours = hours < 10 ? '0' + hours : hours;
     let minutes: number | string = date.getMinutes();
@@ -78,11 +78,48 @@ export class CommonUtil {
       date.getMonth() === yesterday.getMonth() &&
       date.getDate() === yesterday.getDate()
     ) { // 昨天
-      return `昨天 ${ hours }:${ minutes }`;
+      return isSession ? '昨天' : `昨天 ${ hours }:${ minutes }`;
     } else if (year === today.getFullYear()) { // 今年
-      return `${ month }月${ day }日 ${ hours }:${ minutes }`;
+      return isSession ? `${ month }月${ day }日` : `${ month }月${ day }日 ${ hours }:${ minutes }`;
     } else {
-      return `${ year }年${ month }月${ day }日 ${ hours }:${ minutes }`;
+      return isSession ? `${ year }年${ month }月${ day }日` : `${ year }年${ month }月${ day }日 ${ hours }:${ minutes }`;
     }
+  }
+
+  /**
+   * 计算经度距离
+   * @param latitude 纬度
+   */
+  static calculateLongitudeDistance(latitude: number) {
+    const earthRadius = 6371; // 地球半径（单位：公里）
+    return (
+      Math.cos((latitude * Math.PI) / 180) * earthRadius * ((2 * Math.PI) / 360)
+    );
+  }
+
+  /**
+   * 计算给定坐标方圆几公里内的坐标范围
+   * @param latitude 纬度
+   * @param longitude 经度
+   * @param radius 范围
+   */
+  static calculateCoordinatesWithinRadius(
+    latitude: number,
+    longitude: number,
+    radius: number
+  ) {
+    // 计算1度经度在该纬度下的距离
+    const longitudeDistance = this.calculateLongitudeDistance(latitude);
+    // 经度和纬度方向上的5公里增量
+    const deltaLongitude = radius / longitudeDistance;
+    const deltaLatitude = radius / 111; // 1度纬度约等于111公里
+
+    // 计算5公里范围内的经纬度
+    const minLongitude = longitude - deltaLongitude;
+    const maxLongitude = longitude + deltaLongitude;
+    const minLatitude = latitude - deltaLatitude;
+    const maxLatitude = latitude + deltaLatitude;
+
+    return {minLongitude, maxLongitude, minLatitude, maxLatitude};
   }
 }

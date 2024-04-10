@@ -70,7 +70,7 @@ function TabbarComp() {
       icon: <TabbarIconComp src={ MyImg }/>,
       iconSelected: <TabbarIconComp src={ MyImgSelected }/>,
       comp: <TenantUserComp/>,
-      notice: 0
+      notice: chatMessageUnreadNum
     },
   ];
 

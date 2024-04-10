@@ -23,7 +23,7 @@ function LandlordReport() {
   const {landlordReportList} = reportStore;
   const {landlordHouseList} = houseStore;
   const {user} = userStore;
-  const {reportSocket} = socketStore;
+  const {websocketInstance} = socketStore;
   const [reportCompletePopupVisible, setReportCompletePopupVisible] = useState(false);
   const [reportId, setReportId] = useState(0);
   const [reportStatus, setReportStatus] = useState(BusinessConstant.REPORT_PENDING);
@@ -51,10 +51,11 @@ function LandlordReport() {
     // 获取房东报修记录
     await getReportByLandlordId(user?.id);
     // 向租客发送已处理的维修消息
-    reportSocket && reportSocket.send({
+    websocketInstance && websocketInstance.send({
       data: JSON.stringify({
         toIdentity: AuthConstant.TENANT,
         toId: reportTenantId,
+        active: BusinessConstant.SOCKET_GET_TENANT_REPORT
       })
     });
     setReportCompletePopupVisible(false);
@@ -73,7 +74,7 @@ function LandlordReport() {
             landlordReportList?.map((report: ReportEntity.IReport, idx: number) => {
               // 获取当前条目的房屋名称
               const houseName = landlordHouseList.find(h => h.houseId === report.houseId)?.name;
-              
+
               return <ReportCard
                 key={ idx }
                 houseName={ houseName }

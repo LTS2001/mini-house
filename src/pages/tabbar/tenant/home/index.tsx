@@ -9,7 +9,6 @@ import { LeaseEntity } from '@/entities/LeaseEntity';
 import { makePhoneCall, navigateTo, showToast } from '@tarojs/taro';
 import systemStore from '@/stores/SystemStore';
 import useTenant from '@/hooks/useTenant';
-import socketStore from '@/stores/SocketStore';
 import useReport from '@/hooks/useReport';
 import userStore from '@/stores/UserStore';
 import reportStore from '@/stores/ReportStore';
@@ -18,13 +17,14 @@ import HouseLeaseBusiness from '@/business/HouseLeaseBusiness';
 import AlterComp from '@/components/Alter';
 import HouseCard from '@/components/HouseCard';
 import EmptyComp from '@/components/Empty';
+import { eventCenter } from '@tarojs/runtime';
+import EventConstant from '@/constant/EventConstant';
 
 const TenantHomeComp = () => {
   const {getTenantLeaseHouse} = useTenant();
   const {getReportByTenantId} = useReport();
   const {leaseHouseList, setCurrentLeaseHouse} = leaseStore;
   const {isLogin} = authenticateStore;
-  const {leaseSocket, reportSocket} = socketStore;
   const {user} = userStore;
   const {tenantReportList} = reportStore;
 
@@ -33,35 +33,23 @@ const TenantHomeComp = () => {
 
   useEffect(() => {
     // 获取租客租赁的房屋
-    getTenantLeaseHouse();
+    eventCenter.on(EventConstant.GET_TENANT_LEASE_HOUSE, () => {
+      getTenantLeaseHouse();
+    });
+    // 获取租客全部房屋的维修信息
+    eventCenter.on(EventConstant.GET_TENANT_REPORT, () => {
+      user?.id && getReportByTenantId(user.id);
+    });
   }, []);
 
   useEffect(() => {
-    // 获取租客全部房屋的维修信息
-    user?.id && getReportByTenantId(user.id);
+    if (user?.id) {
+      // 获取租客租赁的房屋
+      getTenantLeaseHouse();
+      // 获取租客全部房屋的维修信息
+      getReportByTenantId(user.id);
+    }
   }, [user?.id]);
-
-  useEffect(() => {
-    leaseSocket && leaseSocket.onMessage(({data}) => {
-      try {
-        JSON.parse(data as string);
-        // 获取租客租赁的房屋
-        getTenantLeaseHouse();
-      } catch (_) {
-      }
-    });
-  }, [leaseSocket]);
-
-  useEffect(() => {
-    reportSocket && reportSocket.onMessage(({data}) => {
-      try {
-        JSON.parse(data as string);
-        // 获取租客全部房屋的维修信息
-        user?.id && getReportByTenantId(user.id);
-      } catch (_) {
-      }
-    });
-  }, [reportSocket]);
 
   /**
    * 去看租赁房屋

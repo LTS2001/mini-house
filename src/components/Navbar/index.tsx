@@ -49,7 +49,6 @@ function Navbar(props: IProps) {
         return;
       }
       await onClickBack();
-      console.log('back了');
       setCanBack(true);
     };
 

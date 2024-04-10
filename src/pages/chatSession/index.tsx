@@ -13,44 +13,54 @@ import { ChatEntity } from '@/entities/ChatEntity';
 import useIdentity from '@/hooks/useIdentity';
 import { TenantEntity } from '@/entities/TenantEntity';
 import { LandlordEntity } from '@/entities/LandlordEntity';
-import { navigateTo, useDidHide } from '@tarojs/taro';
+import { navigateTo, showToast } from '@tarojs/taro';
 import { CommonUtil } from '@/utils/CommonUtil';
+import { eventCenter } from '@tarojs/runtime';
+import ChatBusiness from '@/business/ChatBusiness';
+import useChat from '@/hooks/useChat';
+import EventConstant from '@/constant/EventConstant';
 
 function ChatSession() {
   const {
     setChatReceiver,
     chatSessionList,
+    setChatSessionList,
     setChatReceiverInfo,
     chatReceiverInfo,
     senderId,
-    chatSessionLastOneMessageList
+    chatSessionLastOneMessageList,
+    clearChatMessageList,
   } = chatStore;
   const {getUserByIdList} = useIdentity();
-  const [startX, setStartX] = useState(0);
-  const [startY, setStartY] = useState(0);
-  const [delBtnWidth, setDelBtnWidth] = useState(0);
-  const touchStart = (e: any) => {
-    setStartX(e.changedTouches[0].clientX);
-    setStartY(e.changedTouches[0].clientY);
+  const {getChatSessionList} = useChat();
+  const [longPressVisible, setLongPressVisible] = useState(false);
+  const [currentReceiverId, setCurrentReceiverId] = useState('');
+  const [menuX, setMenuX] = useState(0);
+  const [menuY, setMenuY] = useState(0);
+  /**
+   * 删除 session
+   */
+  const delSession = async () => {
+    await ChatBusiness.delChatSession(senderId, currentReceiverId);
+    // 删除 chatStore 的当前session
+    setChatSessionList([...chatSessionList.filter((session: ChatEntity.IChatSession) => {
+      return session.receiverId !== currentReceiverId;
+    })]);
+    showToast({
+      title: '删除成功',
+      icon: 'success'
+    });
   };
 
-  const touchMove = (e: any) => {
-    const moveX = e.changedTouches[0].clientX;
-    const moveY = e.changedTouches[0].clientY;
-    const offsetX = moveX - startX;
-    const offsetY = moveY - startY;
-    if (offsetX < -20 && Math.abs(offsetY) < 20) {
-      setDelBtnWidth(80);
-    } else if (offsetX > 20 && Math.abs(offsetY) < 20) {
-      setDelBtnWidth(0);
+  /**
+   * 长按的菜单
+   */
+  const longPressMenu = [
+    {
+      title: '删除',
+      handleClick: delSession,
     }
-  };
-
-  const touchEnd = () => {
-    setStartX(0);
-    setStartY(0);
-  };
-
+  ];
   /**
    * 获取对方的信息
    */
@@ -73,7 +83,6 @@ function ChatSession() {
     }
   };
 
-
   useEffect(() => {
     getOtherInfo();
   }, [chatSessionList]);
@@ -87,9 +96,36 @@ function ChatSession() {
     navigateTo({url: `/pages/chatMessage/index?name=${ receiver?.name }&tenantId=${ receiver?.id }`});
   };
 
-  useDidHide(() => {
-    console.log('chatSession隐藏了');
-  });
+  useEffect(() => {
+    // 从 聊天信息页 返回 会话页 需要重新获取 session 对话列表
+    eventCenter.on(EventConstant.CHAT_MESSAGE_BACK, async (currentChatSession) => {
+      if (!currentChatSession) return;
+      const {id, senderId, receiverId} = currentChatSession;
+      await ChatBusiness.leaveChatSession({
+        sessionId: id!,
+        senderId: senderId!,
+        receiverId: receiverId!
+      });
+      clearChatMessageList();
+      // 重新获取 session 对话列表
+      await getChatSessionList();
+    });
+
+    return () => {
+      eventCenter.off(EventConstant.CHAT_MESSAGE_BACK);
+    };
+  }, []);
+
+  /**
+   * 长按
+   */
+  const handleLongPress = (event: any, receiverId: string) => {
+    setLongPressVisible(true);
+    setCurrentReceiverId(receiverId);
+    const {x, y} = event.detail;
+    setMenuX(x);
+    setMenuY(y);
+  };
 
   return (
     <Navbar
@@ -98,7 +134,11 @@ function ChatSession() {
       mode='back'
       bgColor='var(--mini-first)'
     >
-      <View className='chat-session-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
+      <View
+        className='chat-session-container'
+        style={ {height: systemStore.haveNavbarNotTabbarHeight} }
+        onClick={ () => setLongPressVisible(false) }
+      >
         {
           chatSessionList?.length ?
             chatSessionList?.map((chatSession: ChatEntity.IChatSession) => {
@@ -108,7 +148,7 @@ function ChatSession() {
                 } else {
                   receiver = chatReceiverInfo?.find(c => c.otherId == chatSession.senderId);
                 }
-                const lastMessage = chatSessionLastOneMessageList?.find((c: ChatEntity.IChatMessage) => {
+                const lastMessage: ChatEntity.IChatMessage = chatSessionLastOneMessageList?.find((c: ChatEntity.IChatMessage) => {
                   const {senderId, receiverId} = chatSession;
                   return c.senderId === senderId && c.receiverId === receiverId || c.senderId === receiverId && c.receiverId === senderId;
                 });
@@ -116,10 +156,8 @@ function ChatSession() {
                   <View
                     key={ chatSession.id }
                     className='session-wrap'
-                    onTouchStart={ touchStart }
-                    onTouchMove={ touchMove }
-                    onTouchEnd={ touchEnd }
                     onClick={ () => toChatMessage(receiver) }
+                    onLongPress={ (event) => handleLongPress(event, chatSession.receiverId) }
                   >
                     <View className='head-img-wrap'>
                       <ImageComp className='other-head-img' src={ receiver?.headImg }/>
@@ -128,18 +166,38 @@ function ChatSession() {
                     <View className='session-message'>
                       <View className='flex justify-between items-center'>
                         <View className='other-name'>{ receiver?.name }</View>
-                        <View className='date'>{ CommonUtil.formatChatDate(lastMessage?.updatedAt) }</View>
+                        <View className='date'>{ CommonUtil.formatChatDate(lastMessage?.updatedAt, true) }</View>
                       </View>
-                      <View className='message'>{ lastMessage?.content }</View>
-                    </View>
-                    <View className='del-btn' style={ {width: `${ delBtnWidth }px`} }>
-                      删除
+                      <View className='message'>{
+                        lastMessage.type === BusinessConstant.CHAT_TYPE_TEXT ?
+                          lastMessage?.content :
+                          lastMessage.type === BusinessConstant.CHAT_TYPE_IMAGE ?
+                            '[图片]' : '[视频]'
+                      }</View>
                     </View>
                   </View>
                 );
               }
             ) :
             <EmptyComp text='暂无消息'/>
+        }
+        {
+          longPressVisible ?
+            <View
+              className='long-press-menu'
+              style={ {left: menuX, top: menuY} }
+            >
+              {
+                longPressMenu.map(item => {
+                  return (
+                    <View
+                      className='menu-item'
+                      onClick={ item.handleClick }
+                    >{ item.title }</View>
+                  );
+                })
+              }
+            </View> : null
         }
       </View>
     </Navbar>

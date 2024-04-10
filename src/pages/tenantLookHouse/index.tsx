@@ -31,7 +31,7 @@ import chatStore from '@/stores/ChatStore';
 
 const TenantLookHouse = () => {
   const {updateHouseCollectList, currentHouse} = houseStore;
-  const {leaseSocket} = socketStore;
+  const {websocketInstance} = socketStore;
   const {user, currentLandlord} = userStore;
   const {setChatReceiver} = chatStore;
   const {changeCollectStatus, getHouseCollectStatus} = useCollect();
@@ -121,10 +121,11 @@ const TenantLookHouse = () => {
         title: '申请发送成功，等待处理！'
       });
       setLeasePopupVisible(false);
-      leaseSocket.send({
+      websocketInstance && websocketInstance.send({
         data: JSON.stringify({
           toIdentity: AuthConstant.LANDLORD,
           toId: landlord?.id!,
+          active: BusinessConstant.SOCKET_GET_PENDING_LEASE
         }),
       });
     }

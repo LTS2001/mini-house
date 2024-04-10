@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { navigateTo, getCurrentInstance, navigateBack } from '@tarojs/taro';
+import { getCurrentInstance, navigateBack } from '@tarojs/taro';
 import { Button, Image, View } from '@tarojs/components';
 import LogoImg from '@/static/images/common/logo.png';
 import Navbar from '@/components/Navbar';
@@ -27,9 +27,7 @@ const Login = () => {
       navigateBack();
       return;
     }
-    navigateTo({
-      url: '/pages/tabbar/index',
-    });
+    navigateBack();
   };
   return (
     <Navbar className='login-container'>

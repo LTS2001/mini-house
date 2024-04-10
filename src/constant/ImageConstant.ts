@@ -4,7 +4,7 @@ export default class ImageConstant {
   /**
    * 图片服务器根路径
    */
-  static SERVER_ROOT = 'http://192.168.1.2:3000';
+  static SERVER_ROOT = 'http://192.168.168.39:3000';
   /**
    * 上传房东头像路径
    */

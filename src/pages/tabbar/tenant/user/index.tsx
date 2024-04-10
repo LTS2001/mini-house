@@ -1,5 +1,5 @@
 import { Button, Image, View } from '@tarojs/components';
-import Taro, { navigateTo, showToast } from '@tarojs/taro';
+import Taro, { navigateTo, redirectTo, showToast } from '@tarojs/taro';
 import settingImg from '@/static/images/icon/setting.png';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import repairRecordImg from '@/static/images/icon/repair-report.png';
@@ -8,90 +8,80 @@ import rentalHistoryImg from '@/static/images/icon/rental-history.png';
 import AlterComp from '@/components/Alter';
 import Navbar from '@/components/Navbar';
 import './index.less';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import authStore from '@/stores/AuthStore';
 import useIdentity from '@/hooks/useIdentity';
-import useLease from '@/hooks/useLease';
 import userStore from '@/stores/UserStore';
 import { observer } from 'mobx-react-lite';
 import systemStore from '@/stores/SystemStore';
 import useTenant from '@/hooks/useTenant';
-import useReport from '@/hooks/useReport';
 import useChat from '@/hooks/useChat';
 import ChatImg from '@/static/images/icon/chat.png';
 import ImageComp from '@/components/Image';
+import useSocket from '@/hooks/useSocket';
+import { eventCenter } from '@tarojs/runtime';
+import EventConstant from '@/constant/EventConstant';
+import SwitchIdentityImg from '@/static/images/icon/switch-identity.png';
 
 const TenantUserComp = () => {
   const {user} = userStore;
   const {isLogin} = authStore;
   const {getUserInfo} = useIdentity();
   const {tenantLogout} = useTenant();
-  const {leaseSocketLogic} = useLease();
-  const {reportSocketLogic} = useReport();
-  const {chatSocketLogic, initChatSessionList} = useChat();
+  const {initChatSessionList, getChatSessionList, chatMessageUnreadNum} = useChat();
+  const {connectWebSocketLogic} = useSocket();
   // 确认退出登录弹出框
   const [logoutPopupVisible, setLogoutPopupVisible] = useState(false);
 
   // 功能区列表
-  const [domainList] = useState([
+  const domainList = useMemo(() => [
     {
       icon: <Image src={ settingImg } className='icon'/>,
       text: '个人设置',
       name: 'personalSettings',
       to: '/pages/selfInfo/index',
+      notice: 0,
     }, {
       icon: <Image src={ repairRecordImg } className='icon'/>,
       text: '报修记录',
       name: 'repairRecord',
       to: '/pages/tenantReport/index',
+      notice: 0,
     }, {
       icon: <Image src={ myCollectImg } className='icon'/>,
       text: '我的收藏',
       name: 'myCollect',
       to: '/pages/tenantCollect/index',
+      notice: 0,
     }, {
       icon: <Image src={ rentalHistoryImg } className='icon'/>,
       text: '租房历史',
       name: 'rentalHistory',
       to: '/pages/tenantRefundHistory/index',
+      notice: 0,
     }, {
       icon: <Image src={ ChatImg } className='message-icon'/>,
       text: '消息中心',
       name: 'messageCenter',
       to: '/pages/chatSession/index',
-      notice: 0
+      notice: chatMessageUnreadNum
     }
-  ]);
+  ], [chatMessageUnreadNum]);
 
   // 获取租客的会话列表
   initChatSessionList();
-
-  /**
-   * 去登录
-   */
-  const toLogin = () => {
-    isLogin ?
-      navigateTo({
-        url: '/pages/selfInfo/index',
-      }) :
-      navigateTo({
-        url: '/pages/login/index',
-      });
-  };
+  // 链接 websocket
+  connectWebSocketLogic();
 
   useEffect(() => {
     // 获取租客信息
     getUserInfo();
+    // 有人发信息，则需要重新获取 对话列表、对话最新消息、对方信息
+    eventCenter.on(EventConstant.GET_SESSION_VARIOUS, async () => {
+      // 重新获取 session 对话列表
+      await getChatSessionList();
+    });
   }, []);
-
-  // 租赁申请socket的逻辑
-  leaseSocketLogic();
-  // 报修socket的逻辑
-  reportSocketLogic();
-  // chat socket的逻辑
-  chatSocketLogic((res) => {
-    console.log('chat socket', res);
-  });
 
   /**
    * 确认退出登录
@@ -105,7 +95,7 @@ const TenantUserComp = () => {
   };
 
   /**
-   * 去房东功能区详细页面
+   * 去租客功能区详细页面
    * @param url 页面路径
    */
   const toTenantDetail = (url: string) => {
@@ -116,18 +106,34 @@ const TenantUserComp = () => {
       });
       return;
     }
-    navigateTo({
-      url
+    navigateTo({url});
+  };
+
+  /**
+   * 切换身份
+   */
+  const switchIdentity = () => {
+    // 切换身份之前保存当前身份作为上一次身份
+    authStore.setPreIdentityState(authStore.identity);
+    authStore.clearIdentityState();
+    redirectTo({
+      url: '/pages/identity/index',
     });
   };
 
   return (
     <Navbar className='tenant-user-container' style={ {height: systemStore.notNavbarHaveTabbarHeight} }>
       <View className='bg-header'>
+        <Image
+          src={ SwitchIdentityImg }
+          className='switch-identity-icon'
+          style={ {top: systemStore.navbarHeight - 36 + 'px'} }
+          onClick={ switchIdentity }
+        />
       </View>
       <View className='user-main'>
         <View
-          onClick={ toLogin }
+          onClick={ () => navigateTo({url: isLogin ? '/pages/selfInfo/index' : '/pages/login/index'}) }
           className='user-info'
         >
           <View className='img-wrap'>
@@ -147,6 +153,9 @@ const TenantUserComp = () => {
                 >
                   { domain.icon }
                   <View className='text'>{ domain.text }</View>
+                  {
+                    domain.notice ? <View className='badge'>{ domain.notice }</View> : null
+                  }
                   <Image src={ arrowImg } className='arrow-icon'/>
                 </View>
               );

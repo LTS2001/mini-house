@@ -59,6 +59,18 @@
           border-color: transparent transparent transparent var(--mini-second);
         }
       }
+
+      .img-box,
+      .video-box {
+        border-radius: 4px;
+        border: 1px solid var(--split-line);
+        max-width: 60vw;
+        height: 160px;
+      }
+
+      .video-box {
+        width: 160px;
+      }
     }
 
     .other-wrap {
@@ -115,18 +127,58 @@
     .text-input {
       padding: 8px;
       border-radius: 4px;
-      width: 80%;
       background-color: var(--font-second);
     }
 
     .add-icon {
       margin-left: 8px;
-      width: 28px;
-      height: 28px;
+      width: 36px;
+      height: 36px;
     }
 
     .send-btn {
       margin-left: 8px;
+      padding: 0;
+      width: 48px;
+      height: 36px;
+      line-height: 36px;
+    }
+  }
+
+  .send-other-wrap {
+    display: flex;
+    align-items: flex-start;
+    padding: 24px;
+    border-top: 1px solid var(--split-line2);
+    box-sizing: border-box;
+    background-color: var(--bg-second);
+
+    .send-other-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .picture-wrap,
+    .video-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-right: 24px;
+      border-radius: 8px;
+      width: 56px;
+      height: 56px;
+      background-color: var(--bg-first);
+
+      .nut-uploader-input {
+        height: 28px !important;
+      }
+    }
+
+    .video-wrap {
+      .send-other-icon {
+        width: 36px;
+        height: 36px;
+      }
     }
   }
 }

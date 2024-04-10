@@ -5,6 +5,7 @@ interface IProps {
   src?: string;
   className?: string;
   onClick?: Function;
+  mode?: string;
 }
 
 export default function ImageComp(props: IProps) {
@@ -12,6 +13,7 @@ export default function ImageComp(props: IProps) {
     src = ImageConstant.DEFAULT_IMG,
     className,
     onClick,
+    mode = 'aspectFill'
   } = props;
 
   const handleClick = () => {
@@ -21,7 +23,7 @@ export default function ImageComp(props: IProps) {
   return <Image
     src={ `${ ImageConstant.SERVER_ROOT }/${ src }` }
     className={ className }
-    mode='aspectFill'
+    mode={ mode as any }
     onClick={ handleClick }
   />;
 }

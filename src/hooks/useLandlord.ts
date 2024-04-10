@@ -6,14 +6,17 @@ import { removeStorageSync } from '@tarojs/taro';
 import AuthConstant from '@/constant/AuthConstant';
 import authStore from '@/stores/AuthStore';
 import houseStore from '@/stores/HouseStore';
+import socketStore from '@/stores/SocketStore';
+import { eventCenter } from '@tarojs/runtime';
+import chatStore from '@/stores/ChatStore';
 
 export default function useLandlord() {
   const {setLoginState, setToken} = authStore;
-  const {clearUser} = userStore;
+  const {clearUser, setReleaseTenant} = userStore;
   const {clearLandlordHouseList} = houseStore;
   const {setPendingLeaseList} = leaseStore;
-  const {setReleaseTenant} = userStore;
-
+  const {websocketInstance, clearWebsocketInstance} = socketStore;
+  const {clearCurrentChatSession, clearChatSessionList} = chatStore;
   /**
    * 房东退出登录
    */
@@ -23,6 +26,14 @@ export default function useLandlord() {
     removeStorageSync(AuthConstant.TOKEN);
     clearUser();
     clearLandlordHouseList();
+    // 断开 websocket
+    websocketInstance?.close();
+    // 清除 websocket 实例
+    clearWebsocketInstance();
+    // 取消所有事件的订阅
+    eventCenter.off();
+    clearCurrentChatSession();
+    clearChatSessionList();
   };
 
   /**

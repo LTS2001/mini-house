@@ -1,11 +1,7 @@
-import { configure, makeAutoObservable } from 'mobx';
+import { makeAutoObservable } from 'mobx';
 import { ChatEntity } from '@/entities/ChatEntity';
 import { TenantEntity } from '@/entities/TenantEntity';
 import { LandlordEntity } from '@/entities/LandlordEntity';
-
-configure({
-  enforceActions: 'always'
-});
 
 class ChatStore {
   constructor() {
@@ -82,6 +78,15 @@ class ChatStore {
   }
 
   /**
+   * 清除会话列表
+   */
+  clearChatSessionList() {
+    this.chatSessionList = [];
+    // 清除 senderId
+    this.senderId = '';
+  }
+
+  /**
    * 设置当前聊天记录
    */
   setChatMessageList(chat: ChatEntity.IChatMessage[]) {
@@ -100,6 +105,13 @@ class ChatStore {
    */
   setCurrentChatSession(chatSession: ChatEntity.IChatSession) {
     this.currentChatSession = chatSession;
+  }
+
+  /**
+   * 清除当前会话信息
+   */
+  clearCurrentChatSession() {
+    this.currentChatSession = null;
   }
 
   /**

@@ -30,12 +30,6 @@ const SlotComp = () => {
         setLongitude(longitude);
         setLatitude(latitude);
       },
-      fail() {
-        Taro.showToast({
-          title: '位置获取失败！',
-          icon: 'error',
-        });
-      },
     });
   };
   return (

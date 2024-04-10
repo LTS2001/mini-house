@@ -17,6 +17,15 @@
 
 .landlord-user-container,
 .tenant-user-container {
+  position: relative;
+
+  .switch-identity-icon {
+    position: absolute;
+    left: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
   .body {
     .domain-item {
       display: flex;
@@ -34,7 +43,7 @@
       margin-right: 8px;
       padding: 0 8px;
       height: 24px;
-      border-radius: 100%;
+      border-radius: 24px;
       background-color: var(--mini-first);
       color: var(--font-second);
       text-align: center;

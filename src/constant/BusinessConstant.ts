@@ -2,12 +2,12 @@ export default class BusinessConstant {
   /**
    * 服务器地址
    */
-  static ROOT_SERVER = 'http://192.168.1.2:7001';
+  static ROOT_SERVER = 'http://192.168.168.39:7001';
 
   /**
    * WebSocket服务器地址
    */
-  static WEBSOCKET_SERVER = 'ws://192.168.1.2:7002';
+  static WEBSOCKET_SERVER = 'ws://192.168.168.39:7002';
 
   /**
    * 执行回退操作
@@ -65,6 +65,27 @@ export default class BusinessConstant {
   static CHAT_TYPE_VIDEO = 3;
 
   /**
-   *
+   * websocket：获取待处理的租赁申请
    */
+  static SOCKET_GET_PENDING_LEASE = 'GetPendingLease';
+
+  /**
+   * websocket：获取房东的房屋维修（租客的报修申请）
+   */
+  static SOCKET_GET_LANDLORD_REPORT = 'GetLandlordReport';
+
+  /**
+   * websocket：获取租客的租赁的房屋信息
+   */
+  static SOCKET_GET_TENANT_LEASE_HOUSE = 'GetTenantLeaseHouse';
+
+  /**
+   * websocket：获取租客的房屋报修
+   */
+  static SOCKET_GET_TENANT_REPORT = 'GetTenantReport';
+
+  /**
+   * websocket：获取最新的聊天信息
+   */
+  static SOCKET_GET_CHAT_MESSAGE = 'GetChatMessage'
 }
