@@ -9,6 +9,7 @@ import houseStore from '@/stores/HouseStore';
 import socketStore from '@/stores/SocketStore';
 import { eventCenter } from '@tarojs/runtime';
 import chatStore from '@/stores/ChatStore';
+import reportStore from '@/stores/ReportStore';
 
 export default function useLandlord() {
   const {setLoginState, setToken} = authStore;
@@ -17,6 +18,8 @@ export default function useLandlord() {
   const {setPendingLeaseList} = leaseStore;
   const {websocketInstance, clearWebsocketInstance} = socketStore;
   const {clearCurrentChatSession, clearChatSessionList} = chatStore;
+  const {clearLandlordReportList} = reportStore;
+
   /**
    * 房东退出登录
    */
@@ -34,6 +37,8 @@ export default function useLandlord() {
     eventCenter.off();
     clearCurrentChatSession();
     clearChatSessionList();
+    // 清除房屋维修
+    clearLandlordReportList();
   };
 
   /**

@@ -37,8 +37,18 @@ export default class HouseBusiness {
   /**
    * 分页获取房屋
    */
-  static getHousesByPage() {
-    return HouseApi.getHousesByPage();
+  static getHousesByPage(
+    minLat: number,
+    maxLat: number,
+    minLng: number,
+    maxLng: number
+  ) {
+    return HouseApi.getHousesByPage(
+      minLat,
+      maxLat,
+      minLng,
+      maxLng
+    );
   }
 
   /**

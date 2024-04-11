@@ -11,4 +11,8 @@ export default class MapConstant {
    * 逆地址解析
    */
   static REVERSE_ADDRESS_RESOLUTION = '/ws/geocoder/v1';
+  /**
+   * 房屋市场的定位范围（单位：公里）
+   */
+  static HOUSE_MARK_RANGE = 5;
 }

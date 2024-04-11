@@ -1,10 +1,11 @@
 import BusinessConstant from '@/constant/BusinessConstant';
+import IndexConstant from '@/constant/Index';
 
 export default class ImageConstant {
   /**
    * 图片服务器根路径
    */
-  static SERVER_ROOT = 'http://192.168.168.39:3000';
+  static SERVER_ROOT = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:3000`;
   /**
    * 上传房东头像路径
    */

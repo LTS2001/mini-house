@@ -26,13 +26,13 @@ class LocationStore {
   /**
    * 纬度
    */
-  latitude: number;
+  latitude: number = 39.9042;
 
   /**
    * 经度
    */
-  longitude: number;
-  
+  longitude: number = 116.4074;
+
   /**
    * 设置title
    * @param title 位置标题

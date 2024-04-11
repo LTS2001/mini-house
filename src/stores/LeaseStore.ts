@@ -54,6 +54,13 @@ class LeaseStore {
   setPendingLeaseList(pendingLeaseList: LeaseEntity.IPendingLease) {
     this.pendingLeaseList = pendingLeaseList;
   }
+
+  /**
+   * 清除待处理租赁申请
+   */
+  clearPendingLeaseList() {
+    this.pendingLeaseList = [];
+  }
 }
 
 const leaseStore = new LeaseStore();

@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import Navbar from '@/components/Navbar';
 import systemStore from '@/stores/SystemStore';
 import { View } from '@tarojs/components';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import HouseLeaseBusiness from '@/business/HouseLeaseBusiness';
 import userStore from '@/stores/UserStore';
 import { LeaseEntity } from '@/entities/LeaseEntity';
@@ -10,7 +10,7 @@ import EmptyComp from '@/components/Empty';
 import HouseCard from '@/components/HouseCard';
 import './index.less';
 import ButtonComp from '@/components/Button';
-import { navigateTo } from '@tarojs/taro';
+import { navigateTo, useDidShow } from '@tarojs/taro';
 import HouseCommentBusiness from '@/business/HouseCommentBusiness';
 import { CommentEntity } from '@/entities/CommentEntity';
 
@@ -19,18 +19,20 @@ function TenantRefundHistory() {
   const [leaseRefundList, setLeaseRefundList] = useState<LeaseEntity.IHouseLease[]>();
   const [commentList, setCommentList] = useState<CommentEntity.IComment[]>();
   const getRefundHistory = async (tenantId: number) => {
+    if (!user?.id) return;
     // 获取退租的租赁信息
     const leaseRefundList: any = await HouseLeaseBusiness.getTenantRefundHistory(tenantId);
     setLeaseRefundList(leaseRefundList);
   };
   const getComment = async (tenantId: number) => {
+    if (!user?.id) return;
     const houseComment: any = await HouseCommentBusiness.getCommentByTenantId(tenantId);
     setCommentList(houseComment);
   };
-  useEffect(() => {
-    user?.id && getRefundHistory(user.id);
-    user?.id && getComment(user.id);
-  }, []);
+  useDidShow(() => {
+    getRefundHistory(user.id);
+    getComment(user.id);
+  });
 
   /**
    * 去评论

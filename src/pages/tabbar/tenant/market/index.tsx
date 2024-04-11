@@ -9,7 +9,6 @@ import MapBusiness from '@/business/MapBusiness';
 import './index.less';
 import ImageConstant from '@/constant/ImageConstant';
 import locationStore from '@/stores/LocationStore';
-import HouseBusiness from '@/business/HouseBusiness';
 import { HouseEntity } from '@/entities/HouseEntity';
 import LandlordBusiness from '@/business/LandlordBusiness';
 import { LandlordEntity } from '@/entities/LandlordEntity';
@@ -17,10 +16,14 @@ import houseStore from '@/stores/HouseStore';
 import userStore from '@/stores/UserStore';
 import HouseCollectBusiness from '@/business/HouseCollectBusiness';
 import systemStore from '@/stores/SystemStore';
+import EmptyComp from '@/components/Empty';
+import { CommonUtil } from '@/utils/CommonUtil';
+import MapConstant from '@/constant/MapConstant';
+import useHouse from '@/hooks/useHouse';
 
 const SlotComp = () => {
   const {setTitle, setAddress, setLongitude, setLatitude} = locationStore;
-
+  const {getMarketHouseList} = useHouse();
   const handleSelectAddress = () => {
     Taro.chooseLocation({
       success(res) {
@@ -29,6 +32,14 @@ const SlotComp = () => {
         setAddress(address);
         setLongitude(longitude);
         setLatitude(latitude);
+        const {
+          minLat,
+          minLng,
+          maxLng,
+          maxLat
+        } = CommonUtil.calculateCoordinatesWithinRadius(latitude, longitude, MapConstant.HOUSE_MARK_RANGE);
+        // 在已选位置的基础上进行获取房屋信息
+        getMarketHouseList(minLat, maxLat, minLng, maxLng);
       },
     });
   };
@@ -50,10 +61,8 @@ const SlotComp = () => {
 };
 
 const TenantMarketComp = () => {
-  const {setEditorCurrentHouse, setHouseCollectList, houseCollectList} = houseStore;
+  const {setEditorCurrentHouse, setHouseCollectList, houseCollectList, marketHouseList} = houseStore;
   const {setCurrentLandlord} = userStore;
-  // 房屋列表
-  const [houses, setHouses] = useState<Array<HouseEntity.IResultHouse>>([]);
   // 房东列表
   const [landlordList, setLandlordList] = useState<Array<LandlordEntity.ILandlord>>([]);
 
@@ -70,20 +79,17 @@ const TenantMarketComp = () => {
         });
       }
     });
-    getHouses();
   }, []);
 
   /**
-   * 获取全部房屋
+   * 获取房东信息通过房东id
    */
-  const getHouses = async () => {
-    const res: any = await HouseBusiness.getHousesByPage();
-    if (res instanceof Array) {
-      setHouses(res);
-      const landlordIds: number[] = res.map(item => item.landlordId);
+  const getLandlordById = async () => {
+    if (marketHouseList.length) {
+      const landlordIds: number[] = marketHouseList?.map(item => item.landlordId);
       // 获取房东信息
       const landlordList: any = await LandlordBusiness.getLandlordByIds([...new Set(landlordIds)].join(','));
-      landlordList instanceof Array && setLandlordList(l => [...l, ...landlordList]);
+      setLandlordList(l => [...l, ...landlordList]);
     }
   };
 
@@ -91,16 +97,17 @@ const TenantMarketComp = () => {
    * 获取房屋收藏信息
    */
   const getHouseCollectNum = async () => {
-    if (houses instanceof Array && houses[0]?.houseId) {
+    if (marketHouseList instanceof Array && marketHouseList[0]?.houseId) {
       const collectList: any = await HouseCollectBusiness.getCollectHouseNum(
-        houses.map(house => house?.houseId).join(',')!
+        marketHouseList.map(house => house?.houseId).join(',')!
       );
       setHouseCollectList([...houseCollectList, ...collectList]);
     }
   };
   useEffect(() => {
     getHouseCollectNum();
-  }, [houses]);
+    getLandlordById();
+  }, [marketHouseList]);
 
   /**
    * 获取房东信息
@@ -150,40 +157,41 @@ const TenantMarketComp = () => {
       </View>
       <View className='market-main' style={ {height: `calc(${ systemStore.haveNavbarHaveTabbarHeight } - 40px)`} }>
         {
-          houses?.map((house, idx: number) => {
-            return (
-              <View className='market-card' key={ idx } onTap={ () => toHouseInfo(house) }>
-                <Image
-                  src={ `${ ImageConstant.SERVER_ROOT }/${ getHouseFirstImg(house.houseImg) || 'female.png' }` }
-                  mode='aspectFill'
-                  className='card-img'
-                />
-                <View className='house-info'>
-                  <View className='house-name'>{ house.name }</View>
-                  <View className='info'>
-                    <View className='collect'>
-                      <Text>{ houseCollectList.find(c => c.houseId === house.houseId)?.count }</Text>
-                      <Text>收藏</Text>
+          marketHouseList.length ?
+            marketHouseList?.map((house: HouseEntity.IResultHouse, idx: number) => {
+              return (
+                <View className='market-card' key={ idx } onTap={ () => toHouseInfo(house) }>
+                  <Image
+                    src={ `${ ImageConstant.SERVER_ROOT }/${ getHouseFirstImg(house.houseImg) || 'female.png' }` }
+                    mode='aspectFill'
+                    className='card-img'
+                  />
+                  <View className='house-info'>
+                    <View className='house-name'>{ house.name }</View>
+                    <View className='info'>
+                      <View className='collect'>
+                        <Text>{ houseCollectList.find(c => c.houseId === house.houseId)?.count }</Text>
+                        <Text>收藏</Text>
+                      </View>
+                      <View className='price font-bold'>
+                        <Text>￥</Text>
+                        <Text>{ house.price }</Text>
+                        <Text>/月</Text>
+                      </View>
                     </View>
-                    <View className='price font-bold'>
-                      <Text>￥</Text>
-                      <Text>{ house.price }</Text>
-                      <Text>/月</Text>
+                    <View className='landlord-info'>
+                      <Image
+                        src={ `${ ImageConstant.SERVER_ROOT }/${ getLandlordInfo(house.landlordId)?.headImg || '/common/male.png' }` }
+                        className='landlord-head-img'
+                      />
+                      <Text className='landlord-text'>{ getLandlordInfo(house.landlordId)?.name }</Text>
                     </View>
-                  </View>
-                  <View className='landlord-info'>
-                    <Image
-                      src={ `${ ImageConstant.SERVER_ROOT }/${ getLandlordInfo(house.landlordId)?.headImg || '/common/male.png' }` }
-                      className='landlord-head-img'
-                    />
-                    <Text className='landlord-text'>{ getLandlordInfo(house.landlordId)?.name }</Text>
                   </View>
                 </View>
-              </View>
-            );
-          })
+              );
+            }) :
+            <EmptyComp text='该地址附近暂无房屋发布，试试其他地址吧！'/>
         }
-
       </View>
     </Navbar>
   );

@@ -115,11 +115,11 @@ export class CommonUtil {
     const deltaLatitude = radius / 111; // 1度纬度约等于111公里
 
     // 计算5公里范围内的经纬度
-    const minLongitude = longitude - deltaLongitude;
-    const maxLongitude = longitude + deltaLongitude;
-    const minLatitude = latitude - deltaLatitude;
-    const maxLatitude = latitude + deltaLatitude;
+    const minLng = Number((longitude - deltaLongitude).toFixed(6));
+    const maxLng = Number((longitude + deltaLongitude).toFixed(6));
+    const minLat = Number((latitude - deltaLatitude).toFixed(6));
+    const maxLat = Number((latitude + deltaLatitude).toFixed(6));
 
-    return {minLongitude, maxLongitude, minLatitude, maxLatitude};
+    return {minLng, maxLng, minLat, maxLat};
   }
 }

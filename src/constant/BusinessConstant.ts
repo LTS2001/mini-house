@@ -1,13 +1,15 @@
+import IndexConstant from '@/constant/Index';
+
 export default class BusinessConstant {
   /**
    * 服务器地址
    */
-  static ROOT_SERVER = 'http://192.168.168.39:7001';
+  static ROOT_SERVER = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:7001`;
 
   /**
    * WebSocket服务器地址
    */
-  static WEBSOCKET_SERVER = 'ws://192.168.168.39:7002';
+  static WEBSOCKET_SERVER = `${ IndexConstant.SOCKET_PROTOCOL }://${ IndexConstant.SERVER_IP }:7002`;
 
   /**
    * 执行回退操作
@@ -87,5 +89,5 @@ export default class BusinessConstant {
   /**
    * websocket：获取最新的聊天信息
    */
-  static SOCKET_GET_CHAT_MESSAGE = 'GetChatMessage'
+  static SOCKET_GET_CHAT_MESSAGE = 'GetChatMessage';
 }

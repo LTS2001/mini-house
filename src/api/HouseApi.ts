@@ -54,10 +54,15 @@ export default class HouseApi {
   /**
    * 分页获取房屋
    */
-  static getHousesByPage() {
+  static getHousesByPage(
+    minLat: number,
+    maxLat: number,
+    minLng: number,
+    maxLng: number
+  ) {
     return request({
       method: 'GET',
-      url: `${ PREFIX }/page`,
+      url: `${ PREFIX }/page?minLat=${ minLat }&maxLat=${ maxLat }&minLng=${ minLng }&maxLng=${ maxLng }`,
     });
   }
 

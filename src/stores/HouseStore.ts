@@ -31,6 +31,26 @@ class HouseStore {
   houseCollectList: any = [];
 
   /**
+   * 房屋市场的房屋列表
+   */
+  marketHouseList: any | HouseEntity.IResultHouse[] = [];
+
+  /**
+   * 房屋列表
+   * @param houseList
+   */
+  setMarketHouseList(houseList: HouseEntity.IResultHouse[]) {
+    this.marketHouseList = houseList;
+  }
+
+  /**
+   * 清除房屋列表
+   */
+  clearMarketHouseList() {
+    this.marketHouseList = [];
+  }
+
+  /**
    * 设置当前编辑的房屋信息
    * @param houses 房屋信息
    */

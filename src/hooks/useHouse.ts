@@ -2,10 +2,12 @@ import HouseBusiness from '@/business/HouseBusiness';
 import { useEffect } from 'react';
 import authStore from '@/stores/AuthStore';
 import houseStore from '@/stores/HouseStore';
+import userStore from '@/stores/UserStore';
 
 export default function useHouse() {
+  const {user} = userStore;
   const {isLogin} = authStore;
-  const {setLandlordHouseList, setHouseNumberTotal} = houseStore;
+  const {setLandlordHouseList, setHouseNumberTotal, setMarketHouseList} = houseStore;
   /**
    * 重新获取房东的房屋信息
    */
@@ -24,12 +26,29 @@ export default function useHouse() {
     // 登录成功后获取房屋信息
     useEffect(() => {
       againGetLandlordHouseList();
-    }, [isLogin]);
+    }, [isLogin, user?.id]);
   };
 
+  /**
+   * 获取市场房屋列表
+   * @param minLat
+   * @param minLng
+   * @param maxLat
+   * @param maxLng
+   */
+  const getMarketHouseList = async (
+    minLat: number,
+    minLng: number,
+    maxLat: number,
+    maxLng: number
+  ) => {
+    const res: any = await HouseBusiness.getHousesByPage(minLat, maxLat, minLng, maxLng);
+    setMarketHouseList(res);
+  };
 
   return {
     getLandlordHouseList,
     againGetLandlordHouseList,
+    getMarketHouseList,
   };
 }

@@ -18,9 +18,11 @@ import Forbid from '@/static/images/icon/forbid.png';
 import socketStore from '@/stores/SocketStore';
 import AuthConstant from '@/constant/AuthConstant';
 import useLandlord from '@/hooks/useLandlord';
+import useHouse from '@/hooks/useHouse';
 
 function LeaseNotice() {
   const {getTenantsByLandlordId} = useLandlord();
+  const {againGetLandlordHouseList} = useHouse();
   const {pendingLeaseList, setPendingLeaseList} = leaseStore;
   const {websocketInstance} = socketStore;
   const [leasePopupVisible, setLeasePopupVisible] = useState(false);
@@ -61,6 +63,8 @@ function LeaseNotice() {
       });
       // 更新该房东的租客信息（人数）
       getTenantsByLandlordId();
+      // 更新该房东的房屋
+      againGetLandlordHouseList();
     }
   };
 

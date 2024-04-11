@@ -7,6 +7,7 @@ import userStore from '@/stores/UserStore';
 import socketStore from '@/stores/SocketStore';
 import { eventCenter } from '@tarojs/runtime';
 import chatStore from '@/stores/ChatStore';
+import reportStore from '@/stores/ReportStore';
 
 export default function useTenant() {
   const {setLoginState, setToken} = authStore;
@@ -14,6 +15,7 @@ export default function useTenant() {
   const {clearUser} = userStore;
   const {websocketInstance, clearWebsocketInstance} = socketStore;
   const {clearCurrentChatSession, clearChatSessionList} = chatStore;
+  const {clearTenantReportList} = reportStore;
 
   /**
    * 租客退出登录
@@ -32,6 +34,8 @@ export default function useTenant() {
     eventCenter.off();
     clearCurrentChatSession();
     clearChatSessionList();
+    // 清除房屋维修记录
+    clearTenantReportList();
   };
 
   /**
