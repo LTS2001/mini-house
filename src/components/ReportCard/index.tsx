@@ -99,11 +99,12 @@ function ReportCard(props: IProps) {
                 );
               })
             }
-            <ImageComp
-              src={ ImageConstant.DEFAULT_VIDEO_COVER_IMG }
-              className='report-image'
-              onClick={ () => toLookVideo(video) }
-            />
+            {
+              video && <ImageComp
+                src={ ImageConstant.DEFAULT_VIDEO_COVER_IMG }
+                className='report-image'
+                onClick={ () => toLookVideo(video) }
+              /> }
           </View>
           <View className='report-date'>
             <Text>报修申请日期：</Text>

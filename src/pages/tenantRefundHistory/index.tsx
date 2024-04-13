@@ -40,18 +40,14 @@ function TenantRefundHistory() {
    * @param isComment 是否已经评论
    */
   const toCommentHouse = (lease: LeaseEntity.IHouseLease, isComment: boolean) => {
-    const {houseName, houseId, landlordId, tenantId} = lease;
+    const {houseName, houseId, landlordId, tenantId, leaseId} = lease;
     isComment ?
       navigateTo({
-        url: `/pages/houseAllComment/index?houseId=${ houseId }&houseName=${ houseName }&tenantId=${ tenantId }`
+        url: `/pages/houseAllComment/index?houseId=${ houseId }&houseName=${ houseName }&tenantId=${ tenantId }&leaseId=${ leaseId }`
       }) :
       navigateTo({
-        url: `/pages/commentHouse/index?houseId=${ houseId }&landlordId=${ landlordId }&houseName=${ houseName }`
+        url: `/pages/commentHouse/index?houseId=${ houseId }&landlordId=${ landlordId }&leaseId=${ leaseId }&houseName=${ houseName }`
       });
-  };
-
-  const getCurrentHouseComment = (houseId: number) => {
-    return commentList?.find(c => c.houseId === houseId);
   };
 
   return (
@@ -79,9 +75,9 @@ function TenantRefundHistory() {
                 cityName,
                 areaName,
                 addressInfo,
-                houseId,
+                leaseId,
               } = leaseRefund;
-              const currentComment = getCurrentHouseComment(houseId);
+              const currentComment = commentList?.find(c => c.leaseId === leaseId);
               return (
                 <HouseCard
                   key={ idx }

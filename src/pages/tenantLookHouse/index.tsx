@@ -28,13 +28,18 @@ import ImageComp from '@/components/Image';
 import ChatImg from '@/static/images/icon/chat.png';
 import userStore from '@/stores/UserStore';
 import chatStore from '@/stores/ChatStore';
+import { eventCenter } from '@tarojs/runtime';
+import EventConstant from '@/constant/EventConstant';
+import ChatBusiness from '@/business/ChatBusiness';
+import useChat from '@/hooks/useChat';
 
 const TenantLookHouse = () => {
   const {updateHouseCollectList, currentHouse} = houseStore;
   const {websocketInstance} = socketStore;
   const {user, currentLandlord} = userStore;
-  const {setChatReceiver} = chatStore;
+  const {setChatReceiver, clearChatMessageList} = chatStore;
   const {changeCollectStatus, getHouseCollectStatus} = useCollect();
+  const {getChatSessionList} = useChat();
 
   // 房屋信息
   const [houses, setHouses] = useState<HouseEntity.IResultHouse>();
@@ -54,8 +59,22 @@ const TenantLookHouse = () => {
     const landlord: LandlordEntity.ILandlord = currentLandlord;
     landlord && setLandlord(landlord);
 
+    // 从 聊天信息页 返回 会话页 需要重新获取 session 对话列表
+    eventCenter.on(EventConstant.CHAT_MESSAGE_BACK, async (currentChatSession) => {
+      if (!currentChatSession) return;
+      const {id, senderId, receiverId} = currentChatSession;
+      await ChatBusiness.leaveChatSession({
+        sessionId: id!,
+        senderId: senderId!,
+        receiverId: receiverId!
+      });
+      clearChatMessageList();
+      // 重新获取 session 对话列表
+      await getChatSessionList();
+    });
     return () => {
       houseStore.clearEditorCurrentHouse();
+      eventCenter.off(EventConstant.CHAT_MESSAGE_BACK);
     };
   }, []);
 

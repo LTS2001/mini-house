@@ -11,6 +11,7 @@ export default function useReport() {
    * @param tenantId
    */
   const getReportByTenantId = async (tenantId: number) => {
+    if (!tenantId) return;
     const res: any = await HouseReportBusiness.getReportByTenantId(tenantId);
     setTenantReportList(res);
   };
@@ -20,6 +21,7 @@ export default function useReport() {
    * @param landlordId
    */
   const getReportByLandlordId = async (landlordId: number) => {
+    if (!landlordId) return;
     const res: any = await HouseReportBusiness.getReportByLandlordId(landlordId);
     setLandlordReportList(res);
   };

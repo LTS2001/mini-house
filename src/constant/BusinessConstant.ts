@@ -90,4 +90,29 @@ export default class BusinessConstant {
    * websocket：获取最新的聊天信息
    */
   static SOCKET_GET_CHAT_MESSAGE = 'GetChatMessage';
+
+  /**
+   * 租客投诉
+   */
+  static COMPLAINT_TENANT = 1;
+
+  /**
+   * 房东投诉
+   */
+  static COMPLAINT_LANDLORD = 2;
+
+  /**
+   * 投诉已处理
+   */
+  static COMPLAINT_COMPLETE = 1;
+
+  /**
+   * 投诉未处理
+   */
+  static COMPLAINT_PENDING = -1;
+
+  /**
+   * 投诉已删除
+   */
+  static COMPLAINT_DEL = 0;
 }

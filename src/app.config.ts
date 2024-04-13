@@ -17,7 +17,9 @@ export default defineAppConfig({
     'pages/commentHouse/index',
     'pages/houseAllComment/index',
     'pages/chatMessage/index',
-    'pages/chatSession/index'
+    'pages/chatSession/index',
+    'pages/complaintList/index',
+    'pages/complaint/index',
   ],
   window: {
     navigationStyle: 'custom',

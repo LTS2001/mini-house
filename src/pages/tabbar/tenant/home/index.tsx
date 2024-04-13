@@ -34,11 +34,11 @@ const TenantHomeComp = () => {
   useEffect(() => {
     // 获取租客租赁的房屋
     eventCenter.on(EventConstant.GET_TENANT_LEASE_HOUSE, () => {
-      getTenantLeaseHouse();
+      getTenantLeaseHouse(userStore.user?.id);
     });
     // 获取租客全部房屋的维修信息
     eventCenter.on(EventConstant.GET_TENANT_REPORT, () => {
-      user?.id && getReportByTenantId(user.id);
+      getReportByTenantId(userStore.user?.id);
     });
   }, []);
 

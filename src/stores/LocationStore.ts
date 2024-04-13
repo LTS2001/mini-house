@@ -34,6 +34,42 @@ class LocationStore {
   longitude: number = 116.4074;
 
   /**
+   * 最小纬度
+   */
+  minLat: number = 0;
+
+  /**
+   * 最大纬度
+   */
+  maxLat: number = 0;
+
+  /**
+   * 最小经度
+   */
+  minLng: number = 0;
+
+  /**
+   * 最大经度
+   */
+  maxLng: number = 0;
+
+  setMinLat(minLat: number) {
+    this.minLat = minLat;
+  };
+
+  setMaxLat(maxLat: number) {
+    this.maxLat = maxLat;
+  };
+
+  setMinLng(minLng: number) {
+    this.minLng = minLng;
+  };
+
+  setMaxLng(maxLng: number) {
+    this.maxLng = maxLng;
+  };
+
+  /**
    * 设置title
    * @param title 位置标题
    */

@@ -162,4 +162,12 @@ export declare namespace HouseEntity {
      */
     updatedAt: Date;
   }
+
+  interface IGetHouseByKeyword {
+    minLat: number;
+    maxLat: number;
+    minLng: number;
+    maxLng: number;
+    keyword: string;
+  }
 }

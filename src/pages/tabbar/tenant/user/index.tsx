@@ -22,6 +22,7 @@ import useSocket from '@/hooks/useSocket';
 import { eventCenter } from '@tarojs/runtime';
 import EventConstant from '@/constant/EventConstant';
 import SwitchIdentityImg from '@/static/images/icon/switch-identity.png';
+import ComplaintImg from '@/static/images/icon/complaint.png';
 
 const TenantUserComp = () => {
   const {user} = userStore;
@@ -65,6 +66,12 @@ const TenantUserComp = () => {
       name: 'messageCenter',
       to: '/pages/chatSession/index',
       notice: chatMessageUnreadNum
+    }, {
+      icon: <Image src={ ComplaintImg } className='icon'/>,
+      text: '投诉建议',
+      name: 'complaint',
+      to: '/pages/complaintList/index',
+      notice: 0
     }
   ], [chatMessageUnreadNum]);
 

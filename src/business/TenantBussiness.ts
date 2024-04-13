@@ -28,8 +28,8 @@ export default class TenantBusiness {
   /**
    * 获取租客的租赁房屋
    */
-  static getTenantLeaseHouse() {
-    return TenantApi.getTenantLeaseHouse();
+  static getTenantLeaseHouse(tenantId: number) {
+    return TenantApi.getTenantLeaseHouse(tenantId);
   }
 
   /**

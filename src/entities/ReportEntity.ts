@@ -1,9 +1,5 @@
 export declare namespace ReportEntity {
-  interface IReport {
-    /**
-     * id
-     */
-    id: number;
+  interface IBaseReport {
     /**
      * 房屋id
      */
@@ -28,6 +24,13 @@ export declare namespace ReportEntity {
      * 报修视频地址
      */
     video: string;
+  }
+
+  interface IReport extends IBaseReport {
+    /**
+     * id
+     */
+    id: number;
     /**
      * 状态：0(未处理)，1(已处理)
      */
@@ -40,5 +43,9 @@ export declare namespace ReportEntity {
      * 完成维修时间
      */
     updatedAt: Date;
+  }
+
+  interface IAddReportReq extends IBaseReport {
+
   }
 }

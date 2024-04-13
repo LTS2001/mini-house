@@ -5,6 +5,7 @@ import maintenanceImg from '@/static/images/icon/maintenance.png';
 import leaseImg from '@/static/images/icon/lease.png';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import ChatImg from '@/static/images/icon/chat.png';
+import ComplaintImg from '@/static/images/icon/complaint.png';
 import SwitchIdentity from '@/static/images/icon/switch-identity.png';
 import './index.less';
 import Taro, { navigateTo, redirectTo, showToast } from '@tarojs/taro';
@@ -63,6 +64,12 @@ function User() {
       name: 'messageCenter',
       to: '/pages/chatSession/index',
       notice: chatMessageUnreadNum
+    }, {
+      icon: <Image src={ ComplaintImg } className='icon'/>,
+      text: '投诉建议',
+      name: 'complaint',
+      to: '/pages/complaintList/index',
+      notice: 0
     }
   ], [leasePendingNoticeNum, landlordReportPendingNoticeNum, chatMessageUnreadNum]);
 
@@ -88,7 +95,7 @@ function User() {
     });
     // 重新获取房东的房屋维修（租客的报修申请）
     eventCenter.on(EventConstant.GET_LANDLORD_REPORT, () => {
-      user?.id && getReportByLandlordId(user.id);
+      getReportByLandlordId(userStore.user?.id);
     });
     // 有人发信息，则需要重新获取 对话列表、对话最新消息、对方信息
     eventCenter.on(EventConstant.GET_SESSION_VARIOUS, async () => {

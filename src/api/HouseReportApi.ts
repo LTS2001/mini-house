@@ -1,5 +1,6 @@
 import BusinessConstant from '@/constant/BusinessConstant';
 import request from '@/request';
+import { ReportEntity } from '@/entities/ReportEntity';
 
 const PREFIX = BusinessConstant.ROOT_SERVER + '/report';
 
@@ -8,7 +9,7 @@ export default class HouseReportApi {
    * 添加维修记录
    * @param data
    */
-  static addReport(data: { reason: string, houseId: number, landlordId: number, image?: string, video?: string }) {
+  static addReport(data: ReportEntity.IAddReportReq) {
     return request({
       method: 'POST',
       url: `${ PREFIX }`,

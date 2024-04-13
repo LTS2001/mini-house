@@ -61,6 +61,7 @@ function CommentHouse() {
       tenantId: user.id,
       houseId: Number(routerParam?.houseId),
       landlordId: Number(routerParam?.landlordId),
+      leaseId: Number(routerParam?.leaseId)
     });
     navigateBack();
     showToast({

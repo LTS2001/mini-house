@@ -20,9 +20,10 @@ import EmptyComp from '@/components/Empty';
 import { CommonUtil } from '@/utils/CommonUtil';
 import MapConstant from '@/constant/MapConstant';
 import useHouse from '@/hooks/useHouse';
+import HouseBusiness from '@/business/HouseBusiness';
 
 const SlotComp = () => {
-  const {setTitle, setAddress, setLongitude, setLatitude} = locationStore;
+  const {setTitle, setAddress, setLongitude, setLatitude, setMinLat, setMaxLat, setMinLng, setMaxLng} = locationStore;
   const {getMarketHouseList} = useHouse();
   const handleSelectAddress = () => {
     Taro.chooseLocation({
@@ -38,6 +39,10 @@ const SlotComp = () => {
           maxLng,
           maxLat
         } = CommonUtil.calculateCoordinatesWithinRadius(latitude, longitude, MapConstant.HOUSE_MARK_RANGE);
+        setMinLat(minLat);
+        setMaxLat(maxLat);
+        setMinLng(minLng);
+        setMaxLng(maxLng);
         // 在已选位置的基础上进行获取房屋信息
         getMarketHouseList(minLat, maxLat, minLng, maxLng);
       },
@@ -61,7 +66,13 @@ const SlotComp = () => {
 };
 
 const TenantMarketComp = () => {
-  const {setEditorCurrentHouse, setHouseCollectList, houseCollectList, marketHouseList} = houseStore;
+  const {
+    setEditorCurrentHouse,
+    setHouseCollectList,
+    houseCollectList,
+    marketHouseList,
+    setMarketHouseList
+  } = houseStore;
   const {setCurrentLandlord} = userStore;
   // 房东列表
   const [landlordList, setLandlordList] = useState<Array<LandlordEntity.ILandlord>>([]);
@@ -139,6 +150,37 @@ const TenantMarketComp = () => {
     });
   };
 
+  /**
+   * 获取房屋通过关键字
+   * @param keyword
+   */
+  const getHouseByKeyword = async (keyword: string) => {
+    const {minLat, minLng, maxLat, maxLng} = locationStore;
+    const res: any = await HouseBusiness.getHouseByKeyword({
+      minLat,
+      minLng,
+      maxLat,
+      maxLng,
+      keyword
+    });
+    setMarketHouseList(res);
+  };
+
+  /**
+   * 搜索房屋
+   * @param keyWord
+   */
+  const searchHouse = () => {
+    let timer: any;
+    return (keyWord: string) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        // 发送请求获取房屋
+        getHouseByKeyword(keyWord);
+      }, 500);
+    };
+  };
+
   return (
     <Navbar
       isSlot={ true }
@@ -152,12 +194,15 @@ const TenantMarketComp = () => {
           <Search
             size={ 16 }
           />
-          <Input placeholder='房屋名称/房东名称/地址'/>
+          <Input
+            placeholder='房屋名称/房东名称/地址'
+            onChange={ (keyWord) => searchHouse()(keyWord) }
+          />
         </View>
       </View>
       <View className='market-main' style={ {height: `calc(${ systemStore.haveNavbarHaveTabbarHeight } - 40px)`} }>
         {
-          marketHouseList.length ?
+          marketHouseList?.length ?
             marketHouseList?.map((house: HouseEntity.IResultHouse, idx: number) => {
               return (
                 <View className='market-card' key={ idx } onTap={ () => toHouseInfo(house) }>

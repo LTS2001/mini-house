@@ -327,6 +327,7 @@ function ChatMessage() {
                 resolve('');
               })
             }
+            className='pull-to-refresh'
           >
             {
               chatMessageList?.map((chatMessage: ChatEntity.IChatMessage, idx: number) => {
@@ -354,6 +355,7 @@ function ChatMessage() {
                                   className='img-box'
                                   src={ chatMessage.content }
                                   mode='heightFix'
+                                  onClick={ () => toLookImage([chatMessage.content]) }
                                 /> :
                                 <ImageComp
                                   className='video-box'

@@ -44,11 +44,12 @@ export default class TenantApi {
 
   /**
    * 获取租客的租赁房屋
+   * @param tenantId
    */
-  static getTenantLeaseHouse() {
+  static getTenantLeaseHouse(tenantId: number) {
     return request({
       method: 'GET',
-      url: `${ PREFIX }/lease`,
+      url: `${ PREFIX }/lease?tenantId=${ tenantId }`,
     });
   }
 

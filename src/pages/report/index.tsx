@@ -6,7 +6,7 @@ import './index.less';
 import ButtonComp from '@/components/Button';
 import ImageConstant from '@/constant/ImageConstant';
 import { getCurrentInstance, navigateBack, showToast } from '@tarojs/taro';
-import authenticateStore from '@/stores/AuthStore';
+import authStore from '@/stores/AuthStore';
 import CodeConstant from '@/constant/CodeConstant';
 import HouseReportBusiness from '@/business/HouseReportBusiness';
 import useReport from '@/hooks/useReport';
@@ -22,7 +22,7 @@ const Maintenance = () => {
   const routerParams = getCurrentInstance().router?.params;
   const [reason, setReason] = useState('');
   const [imgList, setImgList] = useState<Array<string>>([]);
-  const [videoList, setVideoList] = useState('');
+  const [video, setVideo] = useState('');
 
   /**
    * 维修图片上传成功回调
@@ -47,7 +47,7 @@ const Maintenance = () => {
       return;
     }
     showToast({title: '视频上传成功！', icon: 'success'});
-    setVideoList(res.data);
+    setVideo(res.data);
   };
 
   /**
@@ -70,9 +70,10 @@ const Maintenance = () => {
     await HouseReportBusiness.addReport({
       reason,
       image: JSON.stringify(imgList),
-      video: videoList,
+      video: video,
       houseId: Number(routerParams.houseId),
-      landlordId: Number(routerParams.landlordId)
+      landlordId: Number(routerParams.landlordId),
+      tenantId: user.id
     });
     // 重新获取租客的房屋维修信息
     await getReportByTenantId(user.id!);
@@ -115,7 +116,7 @@ const Maintenance = () => {
             maxCount={ 3 }
             multiple={ true }
             url={ ImageConstant.UPLOAD_IMG_VIDEO }
-            headers={ {authorization: authenticateStore.token} }
+            headers={ {authorization: authStore.token} }
             onSuccess={ maintenanceImgUploadSuccess }
           />
         </View>
@@ -126,7 +127,7 @@ const Maintenance = () => {
             maxDuration={ 5 }
             url={ ImageConstant.UPLOAD_IMG_VIDEO }
             previewUrl={ `${ ImageConstant.SERVER_ROOT }${ ImageConstant.DEFAULT_VIDEO_COVER_IMG }` }
-            headers={ {authorization: authenticateStore.token} }
+            headers={ {authorization: authStore.token} }
             onSuccess={ maintenanceVideoUploadSuccess }
           />
         </View>

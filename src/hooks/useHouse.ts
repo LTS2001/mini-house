@@ -32,14 +32,14 @@ export default function useHouse() {
   /**
    * 获取市场房屋列表
    * @param minLat
-   * @param minLng
    * @param maxLat
+   * @param minLng
    * @param maxLng
    */
   const getMarketHouseList = async (
     minLat: number,
-    minLng: number,
     maxLat: number,
+    minLng: number,
     maxLng: number
   ) => {
     const res: any = await HouseBusiness.getHousesByPage(minLat, maxLat, minLng, maxLng);

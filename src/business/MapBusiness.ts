@@ -8,6 +8,7 @@ import useHouse from '@/hooks/useHouse';
 export default class MapBusiness {
   static async getLocationName(latitude: number, longitude: number) {
     const {getMarketHouseList} = useHouse();
+    const {setMinLat, setMaxLat, setMinLng, setMaxLng} = locationStore;
     try {
       const {setLongitude, setLatitude, setTitle, setAddress, setCategory} = locationStore;
       const res: any = await MapApi.getLocationName(latitude, longitude);
@@ -24,6 +25,10 @@ export default class MapBusiness {
           maxLng,
           maxLat
         } = CommonUtil.calculateCoordinatesWithinRadius(location.lat, location.lng, MapConstant.HOUSE_MARK_RANGE);
+        setMinLat(minLat);
+        setMaxLat(maxLat);
+        setMinLng(minLng);
+        setMaxLng(maxLng);
         // 在已选位置的基础上进行获取房屋信息
         await getMarketHouseList(minLat, maxLat, minLng, maxLng);
       }

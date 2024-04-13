@@ -1,11 +1,12 @@
 import HouseReportApi from '@/api/HouseReportApi';
+import { ReportEntity } from '@/entities/ReportEntity';
 
 export default class HouseReportBusiness {
   /**
    * 添加维修记录
    * @param data
    */
-  static addReport(data: { reason: string, houseId: number, landlordId: number, image?: string, video?: string }) {
+  static addReport(data: ReportEntity.IAddReportReq) {
     return HouseReportApi.addReport(data);
   }
 

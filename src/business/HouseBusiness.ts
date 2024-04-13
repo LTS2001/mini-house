@@ -26,6 +26,14 @@ export default class HouseBusiness {
   }
 
   /**
+   * 获取房屋通过关键字
+   * @param data
+   */
+  static getHouseByKeyword(data: HouseEntity.IGetHouseByKeyword) {
+    return HouseApi.getHouseByKeyword(data);
+  }
+
+  /**
    * 删除房屋图片
    * @param houseId 房屋id
    * @param imgName 房屋图片名称

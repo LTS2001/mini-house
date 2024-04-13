@@ -40,6 +40,18 @@ export default class HouseApi {
   }
 
   /**
+   * 获取房屋通过关键字
+   * @param data
+   */
+  static getHouseByKeyword(data: HouseEntity.IGetHouseByKeyword) {
+    const {keyword, minLat, minLng, maxLat, maxLng} = data;
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/keyword?keyword=${ keyword }&minLat=${ minLat }&maxLat=${ maxLat }&minLng=${ minLng }&maxLng=${ maxLng }`
+    });
+  }
+
+  /**
    * 删除房屋图片
    * @param data data
    */

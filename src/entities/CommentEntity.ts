@@ -13,6 +13,10 @@ export declare namespace CommentEntity {
      */
     tenantId: number;
     /**
+     * 租赁id
+     */
+    leaseId: number;
+    /**
      * 房屋评分
      */
     houseScore: number;

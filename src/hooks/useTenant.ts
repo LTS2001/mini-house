@@ -12,7 +12,7 @@ import reportStore from '@/stores/ReportStore';
 export default function useTenant() {
   const {setLoginState, setToken} = authStore;
   const {clearLeaseHouse, setLeaseHouse} = leaseStore;
-  const {clearUser} = userStore;
+  const {clearUser, user} = userStore;
   const {websocketInstance, clearWebsocketInstance} = socketStore;
   const {clearCurrentChatSession, clearChatSessionList} = chatStore;
   const {clearTenantReportList} = reportStore;
@@ -41,8 +41,8 @@ export default function useTenant() {
   /**
    * 获取租客租赁的房屋
    */
-  const getTenantLeaseHouse = async () => {
-    const res: any = await TenantBusiness.getTenantLeaseHouse();
+  const getTenantLeaseHouse = async (tenantId: number = user?.id) => {
+    const res: any = await TenantBusiness.getTenantLeaseHouse(tenantId);
     setLeaseHouse(res);
   };
 

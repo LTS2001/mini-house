@@ -31,9 +31,18 @@ function HouseAllComment() {
 
   const getHouseAllComment = async () => {
     const res: any = await HouseCommentBusiness.getCommentByHouseId(Number(routerParam?.houseId!));
-    if (routerParam?.tenantId && res instanceof Array) {
-      const currentTenantCommentIndex = res.indexOf(r => r.tenantId == routerParam?.tenantId);
-      const currentTenantComment = JSON.parse(JSON.stringify(res.find(r => r.tenantId == routerParam?.tenantId)));
+    if (routerParam?.leaseId && res instanceof Array) {
+      let currentTenantCommentIndex: number = -1;
+      res.forEach((r, idx: number) => {
+        if (r.leaseId == routerParam?.leaseId) {
+          currentTenantCommentIndex = idx;
+        }
+      });
+      const currentTenantComment = JSON.parse(
+        JSON.stringify(
+          res.find(r => r.leaseId == routerParam?.leaseId)
+        )
+      );
       res.splice(currentTenantCommentIndex, 1);
       res.unshift(currentTenantComment);
       setAllCommentList(res);
@@ -90,7 +99,7 @@ function HouseAllComment() {
                   {
                     routerParam?.tenantId && idx === 0 ?
                       <View className='tip-split'>
-                        以下是其他租客的评论
+                        以下是房屋的其他评论
                       </View> : null
                   }
                 </View>
