@@ -55,6 +55,13 @@ class UserStore {
   setReleaseTenant(tenant: TenantEntity.ITenant[]) {
     this.releaseTenant = tenant;
   }
+
+  /**
+   * 清除已经租赁该房东房屋的租客信息
+   */
+  clearReleaseTenant() {
+    this.releaseTenant = [];
+  }
 }
 
 const userStore = new UserStore();

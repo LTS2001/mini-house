@@ -25,7 +25,7 @@ const TenantHomeComp = () => {
   const {getReportByTenantId} = useReport();
   const {leaseHouseList, setCurrentLeaseHouse} = leaseStore;
   const {isLogin} = authenticateStore;
-  const {user} = userStore;
+  const {user, setCurrentLandlord} = userStore;
   const {tenantReportList} = reportStore;
 
   const [leaseId, setLeaseId] = useState(0);
@@ -57,6 +57,12 @@ const TenantHomeComp = () => {
    * @param reportStatus 房屋的维修状态（false为待维修，否则为true）
    */
   const toLookLease = (leaseHouse: LeaseEntity.IHouseLease, reportStatus: boolean) => {
+    setCurrentLandlord({
+      id: leaseHouse.landlordId,
+      name: leaseHouse.landlordName,
+      headImg: leaseHouse.landlordImg,
+      phone: leaseHouse.landlordPhone
+    });
     setCurrentLeaseHouse(leaseHouse);
     navigateTo({url: `/pages/tenantLookLeaseHouse/index?reportStatus=${ reportStatus }`});
   };
@@ -67,7 +73,7 @@ const TenantHomeComp = () => {
   const getReportStatus = (houseId: number) => {
     // 过滤是该房屋并且状态为未维修的条目，若存在则说明该房屋待维修
     const reportHouseList = tenantReportList?.filter(t => t.houseId === houseId && t.status === BusinessConstant.REPORT_PENDING);
-    if (reportHouseList.length !== 0) {
+    if (reportHouseList?.length !== 0) {
       return false;
     } else {
       return true;

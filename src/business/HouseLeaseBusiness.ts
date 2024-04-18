@@ -48,4 +48,12 @@ export default class HouseLeaseBusiness {
   static getTenantRefundHistory(tenantId: number) {
     return HouseLeaseApi.getTenantRefundHistory(tenantId);
   }
+
+  /**
+   * 获取房屋的租赁状态（返回租赁的租客信息）
+   * @param houseId
+   */
+  static getLeaseByHouseId(houseId: number) {
+    return HouseLeaseApi.getLeaseByHouseId(houseId);
+  }
 }

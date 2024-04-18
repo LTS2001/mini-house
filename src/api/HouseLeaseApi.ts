@@ -75,4 +75,15 @@ export default class HouseLeaseApi {
       url: `${ PREFIX }/refund?tenantId=${ tenantId }`
     });
   }
+
+  /**
+   * 获取房屋的租赁状态（返回租赁的租客信息）
+   * @param houseId
+   */
+  static getLeaseByHouseId(houseId: number) {
+    return request({
+      method: 'GET',
+      url: `${ PREFIX }/houseId?houseId=${ houseId }`
+    });
+  }
 }

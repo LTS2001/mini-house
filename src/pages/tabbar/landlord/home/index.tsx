@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { View } from '@tarojs/components';
 import Navbar from '@/components/Navbar';
-import Taro from '@tarojs/taro';
+import Taro, { showToast } from '@tarojs/taro';
 import TagComp from '@/components/Tag';
 import ButtonComp from '@/components/Button';
 import AlterComp from '@/components/Alter';
@@ -15,14 +15,15 @@ import HouseCard from '@/components/HouseCard';
 import EmptyComp from '@/components/Empty';
 import './index.less';
 import useHouse from '@/hooks/useHouse';
+import HouseBusiness from '@/business/HouseBusiness';
 
 function Home() {
   const {landlordHouseList, setEditorCurrentHouse} = houseStore;
   const {isLogin} = authStore;
-  const {getLandlordHouseList} = useHouse();
+  const {getLandlordHouseList, againGetLandlordHouseList} = useHouse();
   // 删除房屋提示框
   const [delHouseAlterVisible, setDelHouseAlterVisible] = useState(false);
-
+  const [chooseHouse, setChooseHouse] = useState<HouseEntity.IResultHouse>();
   // 获取该房东的房屋信息
   getLandlordHouseList();
 
@@ -57,16 +58,27 @@ function Home() {
   /**
    * 打开删除房屋提示
    */
-  const openDelAlter = () => {
+  const openDelAlter = (house: HouseEntity.IResultHouse) => {
+    setChooseHouse(house);
     setDelHouseAlterVisible(true);
   };
 
   /**
    * 确认删除房屋
    */
-  const confirmDelHouse = () => {
+  const confirmDelHouse = async () => {
+    if (chooseHouse?.status === HouseConstant.HouseToStatusMap.release) {
+      closeDelAlter();
+      showToast({
+        title: '该房屋处于出租状态！',
+        icon: 'error'
+      });
+      return;
+    }
+    await HouseBusiness.delHouse(chooseHouse?.houseId!);
+    againGetLandlordHouseList();
     closeDelAlter();
-    Taro.showToast({
+    showToast({
       title: '删除成功！',
       icon: 'success'
     });
@@ -129,7 +141,7 @@ function Home() {
                     <View className='btn-group'>
                       <ButtonComp title='查看' bgColor='var(--mini-third)' onClick={ () => toHouseInfo(item) }/>
                       <ButtonComp title='编辑' onClick={ () => toEditor(item) }/>
-                      <ButtonComp title='删除' bgColor='var(--mini-fifth)' onClick={ () => openDelAlter() }/>
+                      <ButtonComp title='删除' bgColor='var(--mini-fifth)' onClick={ () => openDelAlter(item) }/>
                     </View>
                   }
                 />

@@ -48,7 +48,7 @@ const Login = () => {
             placeholder='请输入密码'
             value={ password }
             onChange={ (val) => setPassword(val) }
-            type='number'
+            type='password'
             className='input'
           />
           <Button className='btn' onClick={ handleLogin }>

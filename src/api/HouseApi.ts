@@ -1,6 +1,7 @@
 import request from '@/request';
 import { HouseEntity } from '@/entities/HouseEntity';
 import BusinessConstant from '@/constant/BusinessConstant';
+import { HouseConstant } from '@/constant/HouseConstant';
 
 const PREFIX = BusinessConstant.ROOT_SERVER + '/house';
 
@@ -26,6 +27,18 @@ export default class HouseApi {
       method: 'PUT',
       url: PREFIX,
       data: houseReq,
+    });
+  }
+
+  /**
+   * 删除房屋
+   * @param id 房屋id
+   */
+  static delHouse(id: number) {
+    return request({
+      method: 'PUT',
+      url: `${ PREFIX }/admin`,
+      data: {id, status: HouseConstant.HouseToStatusMap.delete}
     });
   }
 

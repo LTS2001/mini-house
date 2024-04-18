@@ -42,6 +42,7 @@ export default function useTenant() {
    * 获取租客租赁的房屋
    */
   const getTenantLeaseHouse = async (tenantId: number = user?.id) => {
+    console.log('获取租客租赁的房屋', tenantId);
     const res: any = await TenantBusiness.getTenantLeaseHouse(tenantId);
     setLeaseHouse(res);
   };

@@ -13,7 +13,7 @@ import reportStore from '@/stores/ReportStore';
 
 export default function useLandlord() {
   const {setLoginState, setToken} = authStore;
-  const {clearUser, setReleaseTenant} = userStore;
+  const {clearUser, setReleaseTenant, clearReleaseTenant} = userStore;
   const {clearLandlordHouseList} = houseStore;
   const {setPendingLeaseList} = leaseStore;
   const {websocketInstance, clearWebsocketInstance} = socketStore;
@@ -39,6 +39,7 @@ export default function useLandlord() {
     clearChatSessionList();
     // 清除房屋维修
     clearLandlordReportList();
+    clearReleaseTenant();
   };
 
   /**

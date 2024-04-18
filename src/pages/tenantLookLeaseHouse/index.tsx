@@ -19,10 +19,19 @@ import { useEffect, useMemo, useState } from 'react';
 import useCollect from '@/hooks/useCollect';
 import ImageComp from '@/components/Image';
 import arrowImg from '@/static/images/icon/arrow-right.png';
+import useChat from '@/hooks/useChat';
+import { eventCenter } from '@tarojs/runtime';
+import EventConstant from '@/constant/EventConstant';
+import ChatBusiness from '@/business/ChatBusiness';
+import chatStore from '@/stores/ChatStore';
+import userStore from '@/stores/UserStore';
 
 const TenantLookLeaseHouse = () => {
-  const {changeCollectStatus, getHouseCollectStatus} = useCollect();
   const {currentLeaseHouse} = leaseStore;
+  const {setChatReceiver, clearChatMessageList} = chatStore;
+  const {currentLandlord} = userStore;
+  const {changeCollectStatus, getHouseCollectStatus} = useCollect();
+  const {getChatSessionList} = useChat();
   const routerParams = getCurrentInstance().router?.params;
   // 已收藏
   const [collected, setCollected] = useState(false);
@@ -72,11 +81,36 @@ const TenantLookLeaseHouse = () => {
 
   useEffect(() => {
     getCurrentHouseCollectStatus();
+
+    // 从 聊天信息页 返回 会话页 需要重新获取 session 对话列表
+    eventCenter.on(EventConstant.CHAT_MESSAGE_BACK, async (currentChatSession) => {
+      if (!currentChatSession) return;
+      const {id, senderId, receiverId} = currentChatSession;
+      await ChatBusiness.leaveChatSession({
+        sessionId: id!,
+        senderId: senderId!,
+        receiverId: receiverId!
+      });
+      clearChatMessageList();
+      // 重新获取 session 对话列表
+      await getChatSessionList();
+    });
+
+    return () => {
+      eventCenter.off(EventConstant.CHAT_MESSAGE_BACK);
+    };
   }, []);
 
   const lookHouseComment = () => {
     navigateTo({
       url: `/pages/houseAllComment/index?houseName=${ currentLeaseHouse.houseName }&houseId=${ currentLeaseHouse.houseId }`
+    });
+  };
+
+  const toChat = () => {
+    setChatReceiver(currentLandlord);
+    navigateTo({
+      url: `/pages/chatMessage/index`
     });
   };
 
@@ -113,7 +147,13 @@ const TenantLookLeaseHouse = () => {
                 onClick={ phoneLandlord }
                 style={ {marginRight: '20px'} }
               />
-              <Image src={ ChartImg } className='icon' mode='heightFix' style={ {width: '37px'} }/>
+              <Image
+                src={ ChartImg }
+                className='icon'
+                mode='heightFix'
+                style={ {width: '37px'} }
+                onClick={ () => toChat() }
+              />
             </View>
           </View>
           <View className='comment-enter' onClick={ lookHouseComment }>

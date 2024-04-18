@@ -34,12 +34,11 @@ export default class HouseBusiness {
   }
 
   /**
-   * 删除房屋图片
+   * 删除房屋
    * @param houseId 房屋id
-   * @param imgName 房屋图片名称
    */
-  static delHouse(houseId: number, imgName: string) {
-    return HouseApi.delHouseImg({houseId, imgName});
+  static delHouse(houseId: number) {
+    return HouseApi.delHouse(houseId);
   }
 
   /**

@@ -53,6 +53,7 @@ const ComplaintList = () => {
             complaintList?.map((complaint: ComplaintEntity.IComplaint) => {
               return (
                 <ComplaintCard
+                  key={ complaint.id }
                   status={ complaint.status }
                   reason={ complaint.reason }
                   createdAt={ complaint.createdAt }

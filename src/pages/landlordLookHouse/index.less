@@ -1,3 +1,55 @@
 .landlord-look-container {
   background-color: var(--bg-second);
+  box-sizing: border-box;
+  overflow: scroll;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .contact-tenant-wrap {
+    padding: 8px 16px 16px;
+    background-color: var(--bg-first);
+
+    .tenant-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      color: var(--font-third);
+
+      .tenant-head-img {
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+      }
+
+      .tenant-text {
+        margin-left: 6px;
+        font-size: 16px;
+        color: var(--font-third);
+      }
+    }
+
+    .comment-enter {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 8px;
+      line-height: 1;
+      color: var(--font-fourth);
+      font-size: 14px;
+
+      .arrow-icon {
+        margin-left: 4px;
+        width: 14px;
+        height: 14px;
+      }
+    }
+  }
+
+  .icon {
+    width: 20px;
+    height: 20px;
+  }
 }

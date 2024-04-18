@@ -5,11 +5,10 @@ import { ReportEntity } from '@/entities/ReportEntity';
 import { Image, Text, View } from '@tarojs/components';
 import Forbid from '@/static/images/icon/forbid.png';
 import ReportCard from '@/components/ReportCard';
-import houseStore from '@/stores/HouseStore';
 import systemStore from '@/stores/SystemStore';
 import './index.less';
 import ButtonComp from '@/components/Button';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AlterComp from '@/components/Alter';
 import BusinessConstant from '@/constant/BusinessConstant';
 import HouseReportBusiness from '@/business/HouseReportBusiness';
@@ -17,11 +16,11 @@ import useReport from '@/hooks/useReport';
 import userStore from '@/stores/UserStore';
 import socketStore from '@/stores/SocketStore';
 import AuthConstant from '@/constant/AuthConstant';
+import HouseBusiness from '@/business/HouseBusiness';
 
 function LandlordReport() {
   const {getReportByLandlordId} = useReport();
   const {landlordReportList} = reportStore;
-  const {landlordHouseList} = houseStore;
   const {user} = userStore;
   const {websocketInstance} = socketStore;
   const [reportCompletePopupVisible, setReportCompletePopupVisible] = useState(false);
@@ -29,6 +28,21 @@ function LandlordReport() {
   const [reportStatus, setReportStatus] = useState(BusinessConstant.REPORT_PENDING);
   // 报修的租客id
   const [reportTenantId, setReportTenantId] = useState(0);
+  const [houseList, setHouseList] = useState<any[]>();
+  /**
+   * 通过房屋id获取房屋列表
+   */
+  const getHouseListByHouseId = async () => {
+    if (landlordReportList?.length) {
+      const houseIdArr = landlordReportList?.map(t => t.houseId);
+      const res: any = await HouseBusiness.getHouseListByHouseId([...new Set(houseIdArr)].join(','));
+      setHouseList(res);
+    }
+  };
+
+  useEffect(() => {
+    getHouseListByHouseId();
+  }, []);
 
   /**
    * 显示提示框
@@ -73,7 +87,7 @@ function LandlordReport() {
           landlordReportList?.length ?
             landlordReportList?.map((report: ReportEntity.IReport, idx: number) => {
               // 获取当前条目的房屋名称
-              const houseName = landlordHouseList.find(h => h.houseId === report.houseId)?.name;
+              const houseName = houseList?.find(h => h.id === report.houseId)?.name;
 
               return <ReportCard
                 key={ idx }

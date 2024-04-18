@@ -21,26 +21,26 @@ const Complaint = () => {
   /**
    * 投诉图片上传成功回调
    */
-  const complaintImgUploadSuccess = ({responseText}) => {
+  const complaintImgUploadSuccess = ({ responseText }) => {
     const res: any = JSON.parse(responseText.data);
     if (res.code !== CodeConstant.SUCCESS) {
-      showToast({title: '图片上传失败！', icon: 'error'});
+      showToast({ title: '图片上传失败！', icon: 'error' });
       return;
     }
-    showToast({title: '图片上传成功！', icon: 'success'});
-    setImgList(imgList => [...imgList, res.data]);
+    showToast({ title: '图片上传成功！', icon: 'success' });
+    setImgList((imgList) => [...imgList, res.data]);
   };
 
   /**
    * 投诉视频上传成功回调
    */
-  const complaintVideoUploadSuccess = ({responseText}) => {
+  const complaintVideoUploadSuccess = ({ responseText }) => {
     const res: any = JSON.parse(responseText.data);
     if (res.code !== CodeConstant.SUCCESS) {
-      showToast({title: '视频上传失败！', icon: 'error'});
+      showToast({ title: '视频上传失败！', icon: 'error' });
       return;
     }
-    showToast({title: '视频上传成功！', icon: 'success'});
+    showToast({ title: '视频上传成功！', icon: 'success' });
     setVideo(res.data);
   };
 
@@ -51,7 +51,7 @@ const Complaint = () => {
     if (!reason) {
       showToast({
         title: '问题描述不允许为空！',
-        icon: 'error'
+        icon: 'error',
       });
     }
     let identity = -1;
@@ -65,12 +65,13 @@ const Complaint = () => {
       image: JSON.stringify(imgList),
       video: video,
       complaintId: userStore.user?.id,
-      identity
+      phone: userStore.user?.phone,
+      identity,
     });
     navigateBack();
     showToast({
       title: '提交成功',
-      icon: 'success'
+      icon: 'success',
     });
   };
 
@@ -83,11 +84,11 @@ const Complaint = () => {
     >
       <View className='complaint-container'>
         <View className='reason-text-wrap'>
-          <Text style={ {whiteSpace: 'nowrap'} }>问题描述：</Text>
+          <Text style={{ whiteSpace: 'nowrap' }}>问题描述：</Text>
           <TextArea
             className='reason-textarea'
-            value={ reason }
-            onChange={ (val) => setReason(val) }
+            value={reason}
+            onChange={(val) => setReason(val)}
             showCount
             placeholder='请输入遇到的问题'
           />
@@ -95,22 +96,22 @@ const Complaint = () => {
         <View className='reason-img-wrap'>
           <Text>问题图片：</Text>
           <Uploader
-            maxCount={ 4 }
-            multiple={ true }
-            url={ ImageConstant.UPLOAD_IMG_VIDEO }
-            headers={ {authorization: authStore.token} }
-            onSuccess={ complaintImgUploadSuccess }
+            maxCount={4}
+            multiple={true}
+            url={ImageConstant.UPLOAD_IMG_VIDEO}
+            headers={{ authorization: authStore.token }}
+            onSuccess={complaintImgUploadSuccess}
           />
         </View>
         <View className='reason-video-wrap'>
           <Text>问题视频：</Text>
           <Uploader
-            sourceType={ ['camera'] }
-            maxDuration={ 5 }
-            url={ ImageConstant.UPLOAD_IMG_VIDEO }
-            previewUrl={ `${ ImageConstant.SERVER_ROOT }${ ImageConstant.DEFAULT_VIDEO_COVER_IMG }` }
-            headers={ {authorization: authStore.token} }
-            onSuccess={ complaintVideoUploadSuccess }
+            sourceType={['camera']}
+            maxDuration={5}
+            url={ImageConstant.UPLOAD_IMG_VIDEO}
+            previewUrl={`${ImageConstant.SERVER_ROOT}${ImageConstant.DEFAULT_VIDEO_COVER_IMG}`}
+            headers={{ authorization: authStore.token }}
+            onSuccess={complaintVideoUploadSuccess}
           />
         </View>
         <ButtonComp
@@ -118,7 +119,7 @@ const Complaint = () => {
           bgColor='var(--mini-first)'
           className='submit-btn'
           size='large'
-          onClick={ submitComplaint }
+          onClick={submitComplaint}
         />
       </View>
     </Navbar>
