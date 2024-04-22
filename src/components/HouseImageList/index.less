@@ -1,0 +1,24 @@
+.house-img-container {
+  display: flex;
+  overflow: scroll;
+  background-color: var(--bg-first);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .house-img image {
+    margin: 10px 0 10px 10px;
+    width: 80vw;
+    height: 200px;
+  }
+
+  .one-img image {
+    width: calc(100vw - 20px);
+  }
+
+  .house-img:last-of-type image {
+    margin-right: 10px;
+  }
+}
+

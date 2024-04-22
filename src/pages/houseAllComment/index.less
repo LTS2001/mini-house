@@ -1,0 +1,49 @@
+.house-all-comment-container {
+  padding: 20px;
+  box-sizing: border-box;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .comment-card {
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 5px 5px 10px var(--box-shadow);
+
+    .comment-text {
+      color: var(--mini-first);
+
+      .txt {
+        border-bottom: 1px solid var(--split-line);
+      }
+    }
+
+    .text {
+      margin-right: 16px;
+      color: var(--font-third);
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .img {
+      width: 70px;
+      height: 70px;
+      margin-right: 8px;
+    }
+  }
+
+  .tip-split {
+    margin: 0 0 8px;
+    padding-top: 4px;
+    border-top: 1px dashed var(--split-line);
+    color: var(--font-fourth);
+    text-align: center;
+    font-size: 12px;
+  }
+}
