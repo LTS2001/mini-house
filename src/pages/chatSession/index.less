@@ -1,0 +1,76 @@
+.chat-session-container {
+  width: 100vw;
+  overflow-y: scroll;
+  overflow-x: hidden;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .session-wrap {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--split-line);
+    box-sizing: border-box;
+    height: 80px;
+
+    .head-img-wrap {
+      position: relative;
+    }
+
+    .drop {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      padding: 0 6px;
+      border-radius: 20px;
+      font-size: 16px;
+      line-height: 20px;
+      height: 20px;
+      background-color: var(--mini-first);
+      color: var(--font-second);
+    }
+
+    .other-head-img {
+      margin: 12px 16px;
+      border-radius: 4px;
+      width: 50px;
+      height: 50px;
+    }
+
+    .session-message {
+      flex: 1;
+      margin-right: 12px;
+      height: 50px;
+      color: var(--font-fourth);
+      font-size: 14px;
+    }
+
+    .other-name {
+      font-size: 18px;
+      color: var(--font-first);
+    }
+
+    .message {
+      margin-top: 2px;
+    }
+
+    .del-btn {
+      height: 80px;
+      line-height: 80px;
+      color: var(--font-second);
+      text-align: center;
+      transition: width 0.5s ease;
+      background-color: var(--mini-fifth);
+    }
+  }
+
+  .long-press-menu {
+    position: absolute;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid var(--split-line);
+    z-index: 9;
+    background-color: var(--bg-first);
+  }
+}

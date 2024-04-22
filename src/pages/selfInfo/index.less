@@ -1,0 +1,136 @@
+.self-info-container {
+  height: 100vh;
+  background-color: var(--bg-second);
+
+  .info-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--split-line);
+  }
+
+  .header-img-item {
+    padding: 8px 0;
+  }
+
+  .item-content {
+    color: var(--font-third);
+  }
+
+  .text {
+    flex: 1;
+    white-space: nowrap;
+  }
+
+  .header-img {
+    position: relative;
+    border-radius: 4px;
+    width: 48px;
+    height: 48px;
+    z-index: 1;
+  }
+
+  .arrow-icon {
+    margin: 0 8px 0 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .show-wrap,
+  .info-wrap {
+    background-color: var(--bg-first);
+
+    .info-item:last-of-type {
+      border-bottom: none;
+    }
+  }
+
+  .info-wrap {
+    margin-top: 16px;
+
+    .info-item {
+      padding-right: 16px;
+    }
+  }
+
+  .status-tag {
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 14px;
+    color: var(--font-second);
+
+    &.normal {
+      background-color: var(--mini-first);
+    }
+
+    &.stop-using {
+      background-color: var(--mini-third);
+    }
+
+    &.delete {
+      background-color: var(--mini-fifth);
+    }
+  }
+
+  .nut-imagepreview-index {
+    display: none;
+  }
+
+  .uploader-wrap {
+    width: calc(100vw - 32px);
+  }
+
+  .nut-uploader-slot {
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .nut-uploader-preview {
+    display: none;
+  }
+
+  .modify-name-popup-container {
+    padding: 16px;
+    box-sizing: border-box;
+
+    .head-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 0;
+
+      .title {
+        font-size: 18px;
+      }
+
+      .cancel {
+        color: var(--font-fourth);
+      }
+
+      .confirm {
+        color: var(--mini-first);
+      }
+    }
+
+    .nut-form-item {
+      padding: 8px;
+    }
+
+    .explain {
+      position: relative;
+      margin-top: -12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--split-line);
+      font-size: 12px;
+      color: var(--font-fourth);
+    }
+  }
+
+  .switch-identity {
+    margin-top: 24px;
+    width: 90%;
+  }
+}
