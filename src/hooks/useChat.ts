@@ -60,7 +60,7 @@ export default function useChat() {
       user?.id && setChatSender(user);
       // 设置chat里面的senderId
       user?.id && setChatSenderId();
-    }, [user?.id]);
+    }, [user]);
 
     useEffect(() => {
       getChatSessionList();
