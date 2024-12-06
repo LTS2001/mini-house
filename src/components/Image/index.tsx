@@ -21,7 +21,7 @@ export default function ImageComp(props: IProps) {
   };
 
   return <Image
-    src={ `${ ImageConstant.SERVER_ROOT }/${ src }` }
+    src={ `${ ImageConstant.SERVER_ROOT }${ src }` }
     className={ className }
     mode={ mode as any }
     onClick={ handleClick }

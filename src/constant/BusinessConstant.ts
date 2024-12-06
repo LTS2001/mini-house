@@ -4,7 +4,7 @@ export default class BusinessConstant {
   /**
    * 服务器地址
    */
-  static ROOT_SERVER = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:7001`;
+  static ROOT_SERVER = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:6002`;
 
   /**
    * WebSocket服务器地址

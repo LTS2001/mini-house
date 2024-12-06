@@ -5,7 +5,7 @@ export default class ImageConstant {
   /**
    * 图片服务器根路径
    */
-  static SERVER_ROOT = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:3000`;
+  static SERVER_ROOT = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:10000/static`;
   /**
    * 上传房东头像路径
    */

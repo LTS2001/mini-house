@@ -1,8 +1,8 @@
 export default class IndexConstant {
   // 协议
-  static PROTOCOL = 'http';
+  static PROTOCOL = 'https';
   // ip
-  static SERVER_IP = '192.168.1.4';
+  static SERVER_IP = 'litaosheng.top';
   // websocket 协议
   static SOCKET_PROTOCOL = 'ws';
 }
