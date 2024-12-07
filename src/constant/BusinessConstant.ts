@@ -9,7 +9,7 @@ export default class BusinessConstant {
   /**
    * WebSocket服务器地址
    */
-  static WEBSOCKET_SERVER = `${ IndexConstant.SOCKET_PROTOCOL }://${ IndexConstant.SERVER_IP }:7002`;
+  static WEBSOCKET_SERVER = `${ IndexConstant.SOCKET_PROTOCOL }://${ IndexConstant.SERVER_IP }:6003`;
 
   /**
    * 执行回退操作

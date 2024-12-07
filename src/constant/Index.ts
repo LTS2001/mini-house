@@ -4,5 +4,5 @@ export default class IndexConstant {
   // ip
   static SERVER_IP = 'litaosheng.top';
   // websocket 协议
-  static SOCKET_PROTOCOL = 'ws';
+  static SOCKET_PROTOCOL = 'wss';
 }

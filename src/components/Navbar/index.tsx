@@ -76,9 +76,10 @@ function Navbar(props: IProps) {
               SlotComp && SlotComp() :
               (<View className='navbar-header'>
                 {
-                  mode === 'back' ?
-                    <ArrowLeft className='navbar-left-arrow' onClick={ handleBack }/> :
-                    null
+                  mode === 'back' &&
+                    <View className='navbar-left-arrow' onClick={ handleBack }>
+                      <ArrowLeft/> 
+                    </View>
                 }
                 <Text>{ title }</Text>
               </View>)
