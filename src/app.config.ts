@@ -23,6 +23,7 @@ export default defineAppConfig({
   ],
   window: {
     navigationStyle: 'custom',
+    navigationBarTextStyle: 'black'
   },
   requiredPrivateInfos: ['chooseLocation', 'choosePoi', 'getFuzzyLocation'],
   permission: {

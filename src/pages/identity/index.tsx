@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { redirectTo } from '@tarojs/taro';
 import { Button, Animate } from '@nutui/nutui-react-taro';
 import { Image, Text, View } from '@tarojs/components';
-import LandlordImg from '@/static/images/identity/landlord.png';
-import TenantImg from '@/static/images/identity/tenant.png';
 import './index.less';
 import Navbar from '@/components/Navbar';
 import AuthConstant from '@/constant/AuthConstant';
 import authStore from '@/stores/AuthStore';
 import useLandlord from '@/hooks/useLandlord';
 import useTenant from '@/hooks/useTenant';
+import ImageConstant from '@/constant/ImageConstant';
 
 export default function IdentityComp() {
   const [isShow, setIsShow] = useState(false);
@@ -42,7 +41,7 @@ export default function IdentityComp() {
           <View className='identity-page'>
             <View className='tenant-container'>
               <Image
-                src={ TenantImg }
+                src={ `${ImageConstant.SERVER_ROOT}/common/tenant.png` }
                 mode='widthFix'
                 style={ {width: '200px'} }
               />
@@ -64,7 +63,7 @@ export default function IdentityComp() {
             </View>
             <View className='landlord-container'>
               <Image
-                src={ LandlordImg }
+                src={ `${ImageConstant.SERVER_ROOT}/common/landlord.png` }
                 mode='widthFix'
                 style={ {width: '200px'} }
               />

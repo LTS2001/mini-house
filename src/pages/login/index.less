@@ -1,33 +1,53 @@
 .login-container {
   .login-bg {
     height: 100vh;
-    background: linear-gradient(45deg, var(--mini-first), var(--mini-second));
+    background: linear-gradient(45deg, var(--bg-third), var(--bg-fifth));
   }
 
   .logo {
+    margin-top: 24px;
     width: 120px;
     height: 110px;
   }
 
   .text {
     margin-top: 16px;
-    font-size: 20px;
+    font-size: 28px;
     text-align: center;
-    color: var(--font-second);
+    color: var(--font-first);
   }
 
   .form-input-wrap {
-    margin-top: 56px;
+    margin-top: 42px;
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .icon {
+      position: absolute;
+      left: 32px;
+    }
   }
 
   .input {
-    margin: 8px 16px;
+    margin: 8px 32px;
+    padding-left: 32px;
     box-sizing: border-box;
-    border-radius: 8px;
+    border-bottom: 1px solid var(--split-line);
     width: unset;
+    background-color: transparent;
   }
 
   .btn {
-    margin: 24px 16px;
+    margin: 32px 16px;
+    border: none;
+    color: var(--font-second);
+    background-color: var(--mini-fourth);
+    font-size: 16px;
+  }
+
+  .home-icon {
+    margin-left: 24px;
   }
 }

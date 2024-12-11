@@ -5,7 +5,7 @@ export default class ImageConstant {
   /**
    * 图片服务器根路径
    */
-  static SERVER_ROOT = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:10000`;
+  static SERVER_ROOT = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:10000/static`;
   /**
    * 上传房东头像路径
    */
@@ -21,9 +21,13 @@ export default class ImageConstant {
   /**
    * 默认图片
    */
-  static DEFAULT_IMG = '/static/common/male.png';
+  static DEFAULT_IMG = '/common/male.png';
   /**
    * 默认视频封面
    */
   static DEFAULT_VIDEO_COVER_IMG = '/common/video.png';
+  /**
+   * logo
+   */
+  static LOGO = `${ this.SERVER_ROOT }/common/logo.png`;
 }

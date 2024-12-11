@@ -1,8 +1,8 @@
 import { Popup } from '@nutui/nutui-react-taro';
 import { Image, View } from '@tarojs/components';
-import LogoImg from '@/static/images/common/logo.png';
 import WarningImg from '@/static/images/icon/warning.png';
 import GreenCheckmarkImg from '@/static/images/icon/green-checkmark.png';
+import ImageConstant from '@/constant/ImageConstant';
 import './index.less';
 
 interface IProps {
@@ -54,7 +54,7 @@ export default function GetPhoneNumberPopup(props: IProps) {
       className={ `login-popup ${ className }` }
     >
       <View className='brand'>
-        <Image src={ LogoImg } className='brand-icon'/>
+        <Image src={ ImageConstant.LOGO } className='brand-icon'/>
         <View className='brand-title font-bold'>Mini House</View>
         <Image src={ WarningImg } className='brand-warn'/>
       </View>
