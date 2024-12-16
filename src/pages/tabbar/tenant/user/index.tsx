@@ -16,7 +16,6 @@ import { observer } from 'mobx-react-lite';
 import systemStore from '@/stores/SystemStore';
 import useTenant from '@/hooks/useTenant';
 import useChat from '@/hooks/useChat';
-import ChatImg from '@/static/images/icon/chat.png';
 import ImageComp from '@/components/Image';
 import useSocket from '@/hooks/useSocket';
 import { eventCenter } from '@tarojs/runtime';
@@ -60,12 +59,6 @@ const TenantUserComp = () => {
       name: 'rentalHistory',
       to: '/pages/tenantRefundHistory/index',
       notice: 0,
-    }, {
-      icon: <Image src={ ChatImg } className='message-icon'/>,
-      text: '消息中心',
-      name: 'messageCenter',
-      to: '/pages/chatSession/index',
-      notice: chatMessageUnreadNum
     }, {
       icon: <Image src={ ComplaintImg } className='icon'/>,
       text: '投诉建议',

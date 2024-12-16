@@ -34,7 +34,7 @@ const HouseImageList = (props: IProps) => {
                 key={ idx }
                 className={ `house-img ${ imgList.length === 1 ? 'one-img' : '' }` }
               >
-                <Image src={ `${ ImageConstant.SERVER_ROOT }/${ url }` } mode='aspectFill'/>
+                <Image src={ `${ ImageConstant.SERVER_ROOT }${ url }` } mode='aspectFill'/>
               </View>
             );
           })

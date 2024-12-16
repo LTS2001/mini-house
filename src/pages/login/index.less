@@ -11,14 +11,30 @@
   }
 
   .text {
-    margin-top: 16px;
-    font-size: 28px;
-    text-align: center;
-    color: var(--font-first);
+    color: var(--font-fourth);
+    &-hello {
+      margin-left: 32px;
+    }
+    &-identity {
+      font-weight: bold;
+      font-size: 22px;
+      color: var(--mini-first);
+    }
+
+    &-wrap2 {
+      margin-right: 32px;
+      text-align: right;
+    }
+
+    &-name {
+      font-size: 18px;
+      font-style: italic;
+      color: var(--mini-sixth);
+    }
   }
 
   .form-input-wrap {
-    margin-top: 42px;
+    margin-top: 28px;
     .input-wrap {
       display: flex;
       align-items: center;
@@ -49,5 +65,13 @@
 
   .home-icon {
     margin-left: 24px;
+  }
+
+  .register {
+    text-align: center;
+    color: var(--font-third);
+    &-entry {
+      color: var(--mini-first);
+    }
   }
 }

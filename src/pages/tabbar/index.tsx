@@ -8,6 +8,7 @@ import LandlordUserComp from "./landlord/user";
 import TenantHomeComp from "./tenant/home";
 import TenantUserComp from "./tenant/user";
 import TenantMarketComp from "./tenant/market";
+import ChatSession from "./chatSession";
 import authenticateStore from "@/stores/AuthStore";
 import AuthConstant from "@/constant/AuthConstant";
 import useLease from "@/hooks/useLease";
@@ -36,14 +37,18 @@ function TabbarComp() {
       notice: 0,
     },
     {
+      text: "消息",
+      icon: <TabbarIconComp src="chat-icon-unselect.png" />,
+      iconSelected: <TabbarIconComp src="chat-icon.png" />,
+      comp: <ChatSession />,
+      notice: chatMessageUnreadNum,
+    },
+    {
       text: "我的",
       icon: <TabbarIconComp src="user-icon-unselect.png" />,
       iconSelected: <TabbarIconComp src="user-icon.png" />,
       comp: <LandlordUserComp />,
-      notice:
-        leasePendingNoticeNum +
-        landlordReportPendingNoticeNum +
-        chatMessageUnreadNum,
+      notice: leasePendingNoticeNum + landlordReportPendingNoticeNum,
     },
   ];
 
@@ -63,11 +68,18 @@ function TabbarComp() {
       notice: 0,
     },
     {
+      text: "消息",
+      icon: <TabbarIconComp src="chat-icon-unselect.png" />,
+      iconSelected: <TabbarIconComp src="chat-icon.png" />,
+      comp: <ChatSession />,
+      notice: chatMessageUnreadNum,
+    },
+    {
       text: "我的",
       icon: <TabbarIconComp src="user-icon-unselect.png" />,
       iconSelected: <TabbarIconComp src="user-icon.png" />,
       comp: <TenantUserComp />,
-      notice: chatMessageUnreadNum,
+      notice: 0,
     },
   ];
 

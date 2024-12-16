@@ -1,16 +1,16 @@
-import authenticateStore from '@/stores/AuthStore';
-import AuthConstant from '@/constant/AuthConstant';
-import LandlordBusiness from '@/business/LandlordBusiness';
-import TenantBusiness from '@/business/TenantBussiness';
-import ImageConstant from '@/constant/ImageConstant';
-import userStore from '@/stores/UserStore';
-import { TenantEntity } from '@/entities/TenantEntity';
-import BusinessConstant from '@/constant/BusinessConstant';
-import { LandlordEntity } from '@/entities/LandlordEntity';
-
+import { showToast } from "@tarojs/taro";
+import authenticateStore from "@/stores/AuthStore";
+import AuthConstant from "@/constant/AuthConstant";
+import LandlordBusiness from "@/business/LandlordBusiness";
+import TenantBusiness from "@/business/TenantBussiness";
+import ImageConstant from "@/constant/ImageConstant";
+import userStore from "@/stores/UserStore";
+import { TenantEntity } from "@/entities/TenantEntity";
+import BusinessConstant from "@/constant/BusinessConstant";
+import { LandlordEntity } from "@/entities/LandlordEntity";
 export default function useIdentity() {
   const identity = authenticateStore.identity;
-  const {setUser} = userStore;
+  const { setUser } = userStore;
   /**
    * 用户登录
    * @param phone 手机
@@ -25,13 +25,40 @@ export default function useIdentity() {
   };
 
   /**
+   * 用户注册
+   * @param phone 手机
+   * @param password 密码
+   * @param checkPassword 确认密码
+   */
+  const userRegistry = async (
+    phone: string,
+    password: string,
+    checkPassword: string
+  ) => {
+    if (password !== checkPassword) {
+      showToast({
+        title: "两次输入的密码不一致",
+        icon: "none",
+      });
+      throw '';
+    }
+    if (identity === AuthConstant.LANDLORD) {
+      await LandlordBusiness.landlordRegistry(phone, password);
+    } else if (identity === AuthConstant.TENANT) {
+      await TenantBusiness.tenantRegistry(phone, password);
+    }
+  };
+
+  /**
    * 获取用户信息
    */
   const getUserInfo = async () => {
-    if (identity === AuthConstant.LANDLORD) { // 房东端
+    if (identity === AuthConstant.LANDLORD) {
+      // 房东端
       const user: any = await LandlordBusiness.getLandlord();
       user && setUser(user);
-    } else if (identity === AuthConstant.TENANT) { // 租客端
+    } else if (identity === AuthConstant.TENANT) {
+      // 租客端
       const user: any = await TenantBusiness.getTenant();
       user && setUser(user);
     }
@@ -51,10 +78,12 @@ export default function useIdentity() {
   /**
    * 更新用户
    */
-  const updateUser = async (data: { name?: string, remark?: string }) => {
-    if (identity === AuthConstant.LANDLORD) { // 房东端
+  const updateUser = async (data: { name?: string; remark?: string }) => {
+    if (identity === AuthConstant.LANDLORD) {
+      // 房东端
       return await LandlordBusiness.updateUserLandlord(data);
-    } else if (identity === AuthConstant.TENANT) { // 租客端
+    } else if (identity === AuthConstant.TENANT) {
+      // 租客端
       return await TenantBusiness.updateTenant(data);
     }
   };
@@ -62,11 +91,13 @@ export default function useIdentity() {
   /**
    * 获取用户信息通过id列表
    */
-  const getUserByIdList = async (userIdList: { id: number, otherId: string, identity: string }[]) => {
+  const getUserByIdList = async (
+    userIdList: { id: number; otherId: string; identity: string }[]
+  ) => {
     const landlordId: number[] = [];
     const tenantId: number[] = [];
     // 分类出哪些是房东id和租客id
-    userIdList.forEach(item => {
+    userIdList.forEach((item) => {
       if (item.identity === AuthConstant.TENANT) {
         tenantId.push(item.id);
       } else if (item.identity === AuthConstant.LANDLORD) {
@@ -76,7 +107,9 @@ export default function useIdentity() {
     // 发送请求获取用户信息
     const tenantPromise = new Promise(async (resolve) => {
       if (tenantId.length) {
-        const res: any = await TenantBusiness.getTenantByIdList(tenantId.join(','));
+        const res: any = await TenantBusiness.getTenantByIdList(
+          tenantId.join(",")
+        );
         resolve(res);
       } else {
         resolve([]);
@@ -84,23 +117,34 @@ export default function useIdentity() {
     });
     const landlordPromise = new Promise(async (resolve) => {
       if (landlordId.length) {
-        const res: any = await LandlordBusiness.getLandlordByIds(landlordId.join(','));
+        const res: any = await LandlordBusiness.getLandlordByIds(
+          landlordId.join(",")
+        );
         resolve(res);
       } else {
         resolve([]);
       }
     });
     return new Promise(async (resolve) => {
-      const [tenantList, landlordList] = await Promise.all([tenantPromise, landlordPromise]);
+      const [tenantList, landlordList] = await Promise.all([
+        tenantPromise,
+        landlordPromise,
+      ]);
       const userInfoList: any = [];
       if (tenantList instanceof Array && tenantList.length) {
         tenantList.forEach((tenant: TenantEntity.ITenant) => {
-          userInfoList.push({...tenant, otherId: `${ BusinessConstant.SIGN_TENANT },${ tenant.id }`});
+          userInfoList.push({
+            ...tenant,
+            otherId: `${BusinessConstant.SIGN_TENANT},${tenant.id}`,
+          });
         });
       }
       if (landlordList instanceof Array && landlordList.length) {
         landlordList.forEach((landlord: LandlordEntity.ILandlord) => {
-          userInfoList.push({...landlord, otherId: `${ BusinessConstant.SIGN_LANDLORD },${ landlord.id }`});
+          userInfoList.push({
+            ...landlord,
+            otherId: `${BusinessConstant.SIGN_LANDLORD},${landlord.id}`,
+          });
         });
       }
       resolve(userInfoList);
@@ -112,6 +156,7 @@ export default function useIdentity() {
     uploadUserHeadImgUrl: uploadUserHeadImgUrl(),
     updateUser,
     userLogin,
+    userRegistry,
     getUserByIdList,
   };
 }

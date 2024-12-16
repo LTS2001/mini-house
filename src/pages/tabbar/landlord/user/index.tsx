@@ -59,12 +59,6 @@ function User() {
       to: '/pages/leaseNotice/index',
       notice: leasePendingNoticeNum
     }, {
-      icon: <Image src={ ChatImg } className='message-icon'/>,
-      text: '消息中心',
-      name: 'messageCenter',
-      to: '/pages/chatSession/index',
-      notice: chatMessageUnreadNum
-    }, {
       icon: <Image src={ ComplaintImg } className='icon'/>,
       text: '投诉建议',
       name: 'complaint',

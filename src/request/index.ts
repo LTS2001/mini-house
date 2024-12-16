@@ -48,7 +48,7 @@ addInterceptor((chain: Chain) => {
         } else if (res.data?.status === 0) { // 腾讯地图api
           return res.data;
         } else {
-          showToast({title: res.data.message, icon: 'error'});
+          showToast({title: res.data.message, icon: 'none'});
           return new Promise(() => {
           });
         }

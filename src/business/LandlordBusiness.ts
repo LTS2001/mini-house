@@ -11,6 +11,15 @@ export default class LandlordBusiness {
   }
 
   /**
+   * 注册
+   * @param phone 手机号
+   * @param password 密码
+   */
+  static landlordRegistry(phone: string, password: string){
+    return LandlordApi.registry(phone, password);
+  }
+
+  /**
    * 获取当前房东信息
    */
   static getLandlord() {

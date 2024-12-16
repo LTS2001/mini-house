@@ -1,10 +1,9 @@
-import request from '../request';
-import BusinessConstant from '@/constant/BusinessConstant';
+import request from "../request";
+import BusinessConstant from "@/constant/BusinessConstant";
 // 路径前缀
-const PREFIX = BusinessConstant.ROOT_SERVER + '/landlord';
+const PREFIX = BusinessConstant.ROOT_SERVER + "/landlord";
 
 export default class LandlordApi {
-
   /**
    * 登录
    * @param phone 手机号
@@ -12,8 +11,24 @@ export default class LandlordApi {
    */
   static login(phone: string, password: string) {
     return request({
-      method: 'POST',
-      url: `${ PREFIX }/login`,
+      method: "POST",
+      url: `${PREFIX}/login`,
+      data: {
+        phone,
+        password,
+      },
+    });
+  }
+
+  /**
+   * 注册
+   * @param phone 手机
+   * @param password 密码
+   */
+  static registry(phone: string, password: string) {
+    return request({
+      method: "POST",
+      url: `${PREFIX}/registry`,
       data: {
         phone,
         password,
@@ -26,8 +41,8 @@ export default class LandlordApi {
    */
   static getLandlord() {
     return request({
-      method: 'GET',
-      url: `${ PREFIX }`,
+      method: "GET",
+      url: `${PREFIX}`,
     });
   }
 
@@ -35,10 +50,10 @@ export default class LandlordApi {
    * 更新房东信息
    * @param data 需要更新的数据
    */
-  static updateLandlord(data: { name?: string, remark?: string }) {
+  static updateLandlord(data: { name?: string; remark?: string }) {
     return request({
-      method: 'PUT',
-      url: `${ PREFIX }`,
+      method: "PUT",
+      url: `${PREFIX}`,
       data,
     });
   }
@@ -49,8 +64,8 @@ export default class LandlordApi {
    */
   static getLandlordByIds(ids: string) {
     return request({
-      method: 'GET',
-      url: `${ PREFIX }/list?ids=${ ids }`,
+      method: "GET",
+      url: `${PREFIX}/list?ids=${ids}`,
     });
   }
 
@@ -59,8 +74,8 @@ export default class LandlordApi {
    */
   static getTenantsByLandlordId() {
     return request({
-      method: 'GET',
-      url: `${ PREFIX }/tenant`
+      method: "GET",
+      url: `${PREFIX}/tenant`,
     });
   }
 }

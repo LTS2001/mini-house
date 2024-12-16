@@ -52,7 +52,7 @@ export default function IdentityComp() {
                   className='btn'
                   onTap={ () => toHome(AuthConstant.TENANT) }
                 >
-                  我要找房子
+                  我是租客
                 </Button>
               </Animate>
             </View>
@@ -74,7 +74,7 @@ export default function IdentityComp() {
                   className='btn'
                   onTap={ () => toHome(AuthConstant.LANDLORD) }
                 >
-                  我要出租房子
+                  我是房东
                 </Button>
               </Animate>
             </View>
