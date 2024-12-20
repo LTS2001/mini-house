@@ -1,4 +1,5 @@
-import LandlordApi from '@/api/LandlordApi';
+import LandlordApi from "@/api/LandlordApi";
+import { LandlordEntity } from "@/entities/LandlordEntity";
 
 export default class LandlordBusiness {
   /**
@@ -15,7 +16,7 @@ export default class LandlordBusiness {
    * @param phone 手机号
    * @param password 密码
    */
-  static landlordRegistry(phone: string, password: string){
+  static landlordRegistry(phone: string, password: string) {
     return LandlordApi.registry(phone, password);
   }
 
@@ -30,7 +31,7 @@ export default class LandlordBusiness {
    * 更新房东信息
    * @param data 需要更新的数据
    */
-  static updateUserLandlord(data: { name?: string, remark?: string }) {
+  static updateUserLandlord(data: { name?: string; remark?: string }) {
     return LandlordApi.updateLandlord(data);
   }
 
@@ -47,5 +48,15 @@ export default class LandlordBusiness {
    */
   static getTenantsByLandlordId() {
     return LandlordApi.getTenantsByLandlordId();
+  }
+
+  /**
+   * 房东实名认证
+   * @param verifyMsg
+   */
+  static landlordIdentityVerification(
+    verifyMsg: LandlordEntity.ILandlordVerification
+  ) {
+    return LandlordApi.updateLandlord(verifyMsg);
   }
 }

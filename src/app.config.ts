@@ -19,6 +19,7 @@ export default defineAppConfig({
     'pages/chatMessage/index',
     'pages/complaintList/index',
     'pages/complaint/index',
+    'pages/identityVerification/index',
   ],
   window: {
     navigationStyle: 'custom',

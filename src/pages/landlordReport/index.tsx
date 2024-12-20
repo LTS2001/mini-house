@@ -77,7 +77,6 @@ function LandlordReport() {
 
   return (
     <Navbar
-      color='var(--font-second)'
       mode='back'
       title='房屋维修'
       bgColor='var(--mini-first)'

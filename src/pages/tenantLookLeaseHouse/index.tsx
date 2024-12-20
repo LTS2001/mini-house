@@ -118,7 +118,6 @@ const TenantLookLeaseHouse = () => {
     <Navbar
       mode='back'
       bgColor='var(--mini-third)'
-      color='var(--font-second)'
       title={ currentLeaseHouse.houseName }
     >
       <View className='tenant-look-lease-house-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>

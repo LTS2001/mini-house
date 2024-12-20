@@ -40,7 +40,6 @@ function TenantReport() {
       title='报修记录'
       mode='back'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View className='tenant-report-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
         {

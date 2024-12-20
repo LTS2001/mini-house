@@ -180,7 +180,6 @@ const TenantLookHouse = () => {
     <Navbar
       mode='back'
       bgColor='var(--mini-third)'
-      color='var(--font-second)'
       title={ houses?.name }
     >
       <View className='tenant-look-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>

@@ -1,3 +1,5 @@
+import { LandlordEntity } from "./LandlordEntity";
+
 export declare namespace TenantEntity {
   interface ITenant {
     id: number;
@@ -52,5 +54,9 @@ export declare namespace TenantEntity {
      * chat session中的对方id
      */
     otherId: string;
+  }
+
+  interface ITenantVerification extends LandlordEntity.ILandlordVerification{
+
   }
 }

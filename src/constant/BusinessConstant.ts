@@ -115,4 +115,25 @@ export default class BusinessConstant {
    * 投诉已删除
    */
   static COMPLAINT_DEL = 0;
+
+  // 房东和租客的状态
+  /**
+   * 正常 
+   */ 
+  static NORMAL = 1;
+
+  /**
+   * 停用
+   */
+  static STOP_USING = -1;
+
+  /**
+   * 删除
+   */
+  static DELETE = 0;
+
+  /**
+   * 未实名
+   */
+  static UN_IDENTITY = 2;
 }

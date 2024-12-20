@@ -27,7 +27,7 @@ import useHouse from "@/hooks/useHouse";
 function EnterHouse() {
   const { currentHouse } = houseStore;
   const { againGetLandlordHouseList } = useHouse();
-  let status = HouseConstant.HouseToStatusMap.notLeaseNotReleased;
+  let status;
   // 是否是编辑
   const [isEditor, setIsEditor] = useState(false);
   // 房屋id
@@ -260,13 +260,6 @@ function EnterHouse() {
   };
 
   /**
-   * 发布房屋
-   */
-  const releaseHouse = () => {
-    status = HouseConstant.HouseToStatusMap.notLeaseReleased;
-  };
-
-  /**
    * 自定义上传组件
    * @constructor
    */
@@ -290,7 +283,6 @@ function EnterHouse() {
       title={isEditor ? "编辑房屋" : "添加房屋"}
       mode="back"
       bgColor="var(--mini-first)"
-      color="var(--font-second)"
     >
       <View
         style={{ height: systemStore.haveNavbarNotTabbarHeight }}
@@ -305,11 +297,20 @@ function EnterHouse() {
                 formType="submit"
                 type="info"
                 className="release-btn"
-                onTap={releaseHouse}
+                onTap={() => {
+                  status = HouseConstant.HouseToStatusMap.notLeaseReleased;
+                }}
               >
                 发布
               </Button>
-              <Button formType="submit" type="primary" className="submit-btn">
+              <Button
+                formType="submit"
+                type="primary"
+                className="submit-btn"
+                onClick={() => {
+                  status = HouseConstant.HouseToStatusMap.notLeaseNotReleased;
+                }}
+              >
                 提交
               </Button>
             </View>
@@ -444,7 +445,9 @@ function EnterHouse() {
           <View className="flex enterHouse-little-wrap">
             <View className=" form-item">
               <View className="input-wrap">
-                <Text className="text-light-grey">面积：</Text>
+                <Text className="text-light-grey whitespace-nowrap">
+                  面积：
+                </Text>
                 <Form.Item
                   name="area"
                   className="flex-1"
@@ -461,7 +464,9 @@ function EnterHouse() {
             </View>
             <View className="form-item">
               <View className="input-wrap">
-                <Text className="text-light-grey">楼层：</Text>
+                <Text className="text-light-grey whitespace-nowrap">
+                  楼层：
+                </Text>
                 <Form.Item
                   name="floor"
                   className="flex-1"
@@ -565,7 +570,11 @@ function EnterHouse() {
           </View>
           <View className="form-item">
             <Text className="input-text">备注：</Text>
-            <Form.Item name="note" initialValue={defaultNote}>
+            <Form.Item
+              name="note"
+              initialValue={defaultNote}
+              className="text-area-wrap"
+            >
               <TextArea showCount maxLength={200} className="text-area" />
             </Form.Item>
           </View>

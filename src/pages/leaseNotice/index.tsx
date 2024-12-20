@@ -84,7 +84,6 @@ function LeaseNotice() {
       title='租赁申请'
       mode='back'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View className='lease-notice-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
         {

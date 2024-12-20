@@ -40,7 +40,7 @@ export default function useIdentity() {
         title: "两次输入的密码不一致",
         icon: "none",
       });
-      throw '';
+      throw "";
     }
     if (identity === AuthConstant.LANDLORD) {
       await LandlordBusiness.landlordRegistry(phone, password);
@@ -151,12 +151,28 @@ export default function useIdentity() {
     });
   };
 
+  /**
+   * 用户实名
+   */
+  const userIdentityVerification = async (
+    verifyMsg:
+      | TenantEntity.ITenantVerification
+      | LandlordEntity.ILandlordVerification
+  ) => {
+    if (identity === AuthConstant.LANDLORD) {
+      return await LandlordBusiness.landlordIdentityVerification(verifyMsg);
+    } else if (identity === AuthConstant.TENANT) {
+      return await TenantBusiness.tenantIdentityVerification(verifyMsg);
+    }
+  };
+
   return {
     getUserInfo,
     uploadUserHeadImgUrl: uploadUserHeadImgUrl(),
     updateUser,
     userLogin,
     userRegistry,
+    userIdentityVerification,
     getUserByIdList,
   };
 }

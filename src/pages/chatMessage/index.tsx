@@ -300,7 +300,6 @@ function ChatMessage() {
     <Navbar
       title={ chatReceiver?.name }
       mode='back'
-      color='var(--font-second)'
       bgColor='var(--mini-first)'
     >
       <View

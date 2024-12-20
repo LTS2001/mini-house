@@ -101,7 +101,6 @@ function Home() {
       mode='home'
       title='全部房屋'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View className='landlord-home-container' style={ {height: systemStore.haveNavbarHaveTabbarHeight} }>
         {

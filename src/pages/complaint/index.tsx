@@ -80,7 +80,6 @@ const Complaint = () => {
       mode='back'
       title='投诉建议填写'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View className='complaint-container'>
         <View className='reason-text-wrap'>

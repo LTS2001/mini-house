@@ -53,4 +53,14 @@ export declare namespace LandlordEntity {
      */
     otherId: string;
   }
+
+  interface ILandlordVerification {
+    identityName: string;
+    identitySex: number;
+    identityNation: string;
+    identityBorn: string;
+    identityAddress: string;
+    identityNumber: string;
+    identityImg: string;
+  }
 }

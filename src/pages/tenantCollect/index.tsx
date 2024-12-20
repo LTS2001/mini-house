@@ -26,7 +26,6 @@ function TenantCollect() {
       title='我的收藏'
       mode='back'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View
         className='my-collect-container'

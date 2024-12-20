@@ -74,7 +74,6 @@ function CommentHouse() {
       title={ routerParam?.houseName }
       mode='back'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View className='comment-house-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
         <View className='comment-item rete-item'>

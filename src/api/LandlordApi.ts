@@ -1,3 +1,4 @@
+import { LandlordEntity } from "@/entities/LandlordEntity";
 import request from "../request";
 import BusinessConstant from "@/constant/BusinessConstant";
 // 路径前缀
@@ -50,7 +51,11 @@ export default class LandlordApi {
    * 更新房东信息
    * @param data 需要更新的数据
    */
-  static updateLandlord(data: { name?: string; remark?: string }) {
+  static updateLandlord(
+    data:
+      | { name?: string; remark?: string }
+      | LandlordEntity.ILandlordVerification
+  ) {
     return request({
       method: "PUT",
       url: `${PREFIX}`,

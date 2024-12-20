@@ -55,7 +55,6 @@ function TenantRefundHistory() {
       title='租房历史'
       mode='back'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View
         className='tenant-refund-history-container home-container'

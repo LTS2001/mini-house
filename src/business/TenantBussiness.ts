@@ -1,4 +1,5 @@
 import TenantApi from "@/api/TenantApi";
+import { TenantEntity } from "@/entities/TenantEntity";
 
 export default class TenantBusiness {
   /**
@@ -47,5 +48,15 @@ export default class TenantBusiness {
    */
   static getTenantByIdList(tenantIdList: string) {
     return TenantApi.getTenantByIdList(tenantIdList);
+  }
+
+  /**
+   * 租客实名认证
+   * @param verifyMsg
+   */
+  static tenantIdentityVerification(
+    verifyMsg: TenantEntity.ITenantVerification
+  ) {
+    return TenantApi.updateTenant(verifyMsg);
   }
 }

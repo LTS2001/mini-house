@@ -81,7 +81,6 @@ function LandlordLookHouse() {
     <Navbar
       mode='back'
       bgColor='var(--mini-third)'
-      color='var(--font-second)'
       title={ currentHouse?.name }
     >
       <View className='landlord-look-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>

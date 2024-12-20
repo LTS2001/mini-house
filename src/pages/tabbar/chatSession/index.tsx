@@ -130,7 +130,6 @@ function ChatSession() {
   return (
     <Navbar
       title='消息中心'
-      color='var(--font-second)'
       mode='home'
       bgColor='var(--mini-first)'
     >

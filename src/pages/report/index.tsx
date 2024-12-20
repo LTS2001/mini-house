@@ -97,7 +97,6 @@ const Maintenance = () => {
       mode='back'
       title='房屋报修'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View className='maintenance-container'>
         <View className='reason-text-wrap'>

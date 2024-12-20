@@ -119,7 +119,6 @@ const TenantHomeComp = () => {
       mode='home'
       title='已租赁房屋'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View className='tenant-home-container' style={ {height: systemStore.haveNavbarHaveTabbarHeight} }>
         {

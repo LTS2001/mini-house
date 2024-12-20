@@ -45,7 +45,6 @@ const ComplaintList = () => {
       mode='back'
       title='投诉建议'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View className='complaint-list-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
         {

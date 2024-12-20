@@ -60,7 +60,6 @@ function HouseAllComment() {
       title={ routerParam?.houseName }
       mode='back'
       bgColor='var(--mini-first)'
-      color='var(--font-second)'
     >
       <View
         className='house-all-comment-container'

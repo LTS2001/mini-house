@@ -1,3 +1,4 @@
+import { TenantEntity } from "@/entities/TenantEntity";
 import request from "../request";
 import BusinessConstant from "@/constant/BusinessConstant";
 // 路径前缀
@@ -50,7 +51,9 @@ export default class TenantApi {
    * 更新租客信息
    * @param data 需要更新的数据
    */
-  static updateTenant(data: { name?: string; remark?: string }) {
+  static updateTenant(
+    data: { name?: string; remark?: string } | TenantEntity.ITenantVerification
+  ) {
     return request({
       method: "PUT",
       url: `${PREFIX}`,
