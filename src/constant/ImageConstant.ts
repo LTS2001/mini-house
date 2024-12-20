@@ -19,6 +19,10 @@ export default class ImageConstant {
    */
   static UPLOAD_IMG_VIDEO = `${ BusinessConstant.ROOT_SERVER }/medium`;
   /**
+   * 聊天图片、视频上传的地址
+   */
+  static CHAT_UPLOAD = `${ BusinessConstant.ROOT_SERVER }/medium/chat`
+  /**
    * 默认图片
    */
   static DEFAULT_IMG = '/common/male.png';
