@@ -8,16 +8,16 @@ export class CommonUtil {
     const d = new Date(utcTime);
     const year = d.getFullYear();
     let month: number | string = d.getMonth() + 1;
-    month = month < 10 ? '0' + month : month;
+    month = month < 10 ? "0" + month : month;
     let day: number | string = d.getUTCDate();
-    day = day < 10 ? '0' + day : day;
+    day = day < 10 ? "0" + day : day;
     let hours: number | string = d.getHours();
-    hours = hours < 10 ? '0' + hours : hours;
+    hours = hours < 10 ? "0" + hours : hours;
     let minutes: number | string = d.getMinutes();
-    minutes = minutes < 10 ? '0' + minutes : minutes;
+    minutes = minutes < 10 ? "0" + minutes : minutes;
     let seconds: number | string = d.getSeconds();
-    seconds = seconds < 10 ? '0' + seconds : seconds;
-    return `${ year }-${ month }-${ day } ${ hours }:${ minutes }:${ seconds }`;
+    seconds = seconds < 10 ? "0" + seconds : seconds;
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }
 
   /**
@@ -64,25 +64,32 @@ export class CommonUtil {
     const month: number | string = date.getMonth() + 1;
     const day: number | string = date.getUTCDate();
     let hours: number | string = date.getHours();
-    hours = hours < 10 ? '0' + hours : hours;
+    hours = hours < 10 ? "0" + hours : hours;
     let minutes: number | string = date.getMinutes();
-    minutes = minutes < 10 ? '0' + minutes : minutes;
+    minutes = minutes < 10 ? "0" + minutes : minutes;
     if (
       year === today.getFullYear() &&
       date.getMonth() === today.getMonth() &&
       date.getDate() === today.getDate()
-    ) { // 今天
-      return `${ hours }:${ minutes }`;
+    ) {
+      // 今天
+      return `${hours}:${minutes}`;
     } else if (
       year === yesterday.getFullYear() &&
       date.getMonth() === yesterday.getMonth() &&
       date.getDate() === yesterday.getDate()
-    ) { // 昨天
-      return isSession ? '昨天' : `昨天 ${ hours }:${ minutes }`;
-    } else if (year === today.getFullYear()) { // 今年
-      return isSession ? `${ month }月${ day }日` : `${ month }月${ day }日 ${ hours }:${ minutes }`;
+    ) {
+      // 昨天
+      return isSession ? "昨天" : `昨天 ${hours}:${minutes}`;
+    } else if (year === today.getFullYear()) {
+      // 今年
+      return isSession
+        ? `${month}月${day}日`
+        : `${month}月${day}日 ${hours}:${minutes}`;
     } else {
-      return isSession ? `${ year }年${ month }月${ day }日` : `${ year }年${ month }月${ day }日 ${ hours }:${ minutes }`;
+      return isSession
+        ? `${year}年${month}月${day}日`
+        : `${year}年${month}月${day}日 ${hours}:${minutes}`;
     }
   }
 
@@ -120,6 +127,36 @@ export class CommonUtil {
     const minLat = Number((latitude - deltaLatitude).toFixed(6));
     const maxLat = Number((latitude + deltaLatitude).toFixed(6));
 
-    return {minLng, maxLng, minLat, maxLat};
+    return { minLng, maxLng, minLat, maxLat };
+  }
+
+  /**
+   * 根据指定时间加上指定月数得出时间
+   * @param baseDate 基础时间
+   * @param monthsToAdd 需要加的月数
+   * @returns
+   */
+  static addMonthsToDate(
+    baseDate: Date,
+    monthsToAdd: number
+  ): string | undefined {
+    const date = new Date(baseDate);
+    // 获取初始的年和月
+    const year = date.getFullYear();
+    const month = date.getMonth(); // 注意：0 表示 1 月，11 表示 12 月
+
+    // 计算新的年月
+    const newYear = year + Math.floor((month + monthsToAdd) / 12);
+    const newMonth = (month + monthsToAdd) % 12;
+
+    // 如果月份是负数（例如 -1 表示去年 12 月），调整月份值
+    const adjustedMonth = newMonth < 0 ? newMonth + 12 : newMonth;
+
+    // 创建新的日期对象
+    const result = new Date(date);
+    result.setFullYear(newYear, adjustedMonth);
+
+    // 自动调整溢出日期（如 2 月 30 日变成 2 月 28 日）
+    return this.formatUtcTime(result);
   }
 }

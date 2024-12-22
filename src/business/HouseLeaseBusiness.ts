@@ -5,7 +5,7 @@ export default class HouseLeaseBusiness {
    * 添加租赁记录
    * @param data
    */
-  static addLease(data: { houseId: number, tenantId: number, landlordId: number }) {
+  static addLease(data: { houseId: number, tenantId: number, landlordId: number, leaseMonths: number }) {
     return HouseLeaseApi.addLease(data);
   }
 

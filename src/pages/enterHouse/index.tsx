@@ -25,6 +25,7 @@ import { HouseConstant } from "@/constant/HouseConstant";
 import useHouse from "@/hooks/useHouse";
 
 function EnterHouse() {
+  const { HouseToStatusMap, FieldToUnit } = HouseConstant;
   const { currentHouse } = houseStore;
   const { againGetLandlordHouseList } = useHouse();
   let status;
@@ -298,7 +299,7 @@ function EnterHouse() {
                 type="info"
                 className="release-btn"
                 onTap={() => {
-                  status = HouseConstant.HouseToStatusMap.notLeaseReleased;
+                  status = HouseToStatusMap.notLeaseReleased;
                 }}
               >
                 发布
@@ -308,7 +309,7 @@ function EnterHouse() {
                 type="primary"
                 className="submit-btn"
                 onClick={() => {
-                  status = HouseConstant.HouseToStatusMap.notLeaseNotReleased;
+                  status = HouseToStatusMap.notLeaseNotReleased;
                 }}
               >
                 提交
@@ -355,7 +356,7 @@ function EnterHouse() {
                 >
                   <Input type="number" placeholder=" " align="right" />
                 </Form.Item>
-                <Text className="input-unit-text">元/吨</Text>
+                <Text className="input-unit-text">{FieldToUnit.waterFee}</Text>
               </View>
             </View>
 
@@ -369,7 +370,9 @@ function EnterHouse() {
                 >
                   <Input type="number" placeholder=" " align="right" />
                 </Form.Item>
-                <Text className="input-unit-text">元/度</Text>
+                <Text className="input-unit-text">
+                  {FieldToUnit.electricityFee}
+                </Text>
               </View>
             </View>
           </View>
@@ -384,7 +387,9 @@ function EnterHouse() {
                 >
                   <Input type="number" placeholder=" " align="right" />
                 </Form.Item>
-                <Text className="input-unit-text">元/年</Text>
+                <Text className="input-unit-text">
+                  {FieldToUnit.internetFee}
+                </Text>
               </View>
             </View>
 
@@ -398,7 +403,7 @@ function EnterHouse() {
                 >
                   <Input type="number" placeholder=" " align="right" />
                 </Form.Item>
-                <Text className="input-unit-text">元/月</Text>
+                <Text className="input-unit-text">{FieldToUnit.fuelFee}</Text>
               </View>
             </View>
           </View>

@@ -1,7 +1,8 @@
-import { HouseEntity } from '@/entities/HouseEntity';
+import { HouseEntity } from "@/entities/HouseEntity";
 
 export declare namespace LeaseEntity {
-  interface IHouseLease extends Omit<HouseEntity.IResultHouse, 'name' | 'status'> {
+  interface IHouseLease
+    extends Omit<HouseEntity.IResultHouse, "name" | "status"> {
     /**
      * 房屋名字
      */
@@ -35,13 +36,14 @@ export declare namespace LeaseEntity {
   interface IPendingLease {
     houseId: number;
     houseName: string;
-    address: string;
+    houseAddress: string;
     tenantId: number;
     tenantHeadImg: string;
     tenantName: string;
     tenantPhone: string;
     landlordId: number;
     leaseDate: Date;
+    leaseMonths: number;
   }
 
   interface ILeasePure {
@@ -53,4 +55,6 @@ export declare namespace LeaseEntity {
     createdAt: Date;
     updatedAt: Date;
   }
+
+  interface IExistLease extends IPendingLease {}
 }

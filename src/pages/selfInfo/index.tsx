@@ -10,7 +10,6 @@ import {
   Form,
   ImagePreview,
   Input,
-  Popup,
   Uploader,
 } from "@nutui/nutui-react-taro";
 import CodeConstant from "@/constant/CodeConstant";
@@ -21,6 +20,7 @@ import { observer } from "mobx-react-lite";
 import ImageComp from "@/components/Image";
 import BusinessConstant from "@/constant/BusinessConstant";
 import ImageIcon from "@/components/ImageIcon";
+import Popup from "@/components/Popup";
 
 function selfInfo() {
   const { NORMAL, STOP_USING, DELETE, UN_IDENTITY } = BusinessConstant;
@@ -213,25 +213,15 @@ function selfInfo() {
       <Popup
         visible={modifyNameVisible}
         onClose={() => setModifyNameVisible(false)}
-        style={{ height: "80vh" }}
-        position="bottom"
-        className="modify-name-popup-container"
+        onConfirm={handleConfirm}
+        title="更改名字"
       >
-        <View className="head-wrap">
-          <View className="cancel" onTap={() => setModifyNameVisible(false)}>
-            取消
-          </View>
-          <View className="title font-bold">更改名字</View>
-          <View className="confirm" onTap={handleConfirm}>
-            确定
-          </View>
-        </View>
         <Form form={form}>
           <Form.Item name="name" initialValue={user?.name}>
             <Input placeholder="请输入你的名字" type="text"></Input>
           </Form.Item>
         </Form>
-        <View className="explain">好的名字可以让你的租客更容易记住你。</View>
+        <View className="explain">好的名字可以让对方更容易记住你。</View>
       </Popup>
     </Navbar>
   );

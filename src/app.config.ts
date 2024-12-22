@@ -20,6 +20,8 @@ export default defineAppConfig({
     'pages/complaintList/index',
     'pages/complaint/index',
     'pages/identityVerification/index',
+    'pages/existTenant/index',
+    'pages/fillRentBill/index'
   ],
   window: {
     navigationStyle: 'custom',

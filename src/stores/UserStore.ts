@@ -1,6 +1,7 @@
 import { configure, makeAutoObservable } from 'mobx';
 import { TenantEntity } from '@/entities/TenantEntity';
 import { LandlordEntity } from '@/entities/LandlordEntity';
+import { LeaseEntity } from '@/entities/LeaseEntity';
 
 configure({
   enforceActions: 'always'
@@ -25,7 +26,7 @@ class UserStore {
   /**
    * 已经租赁该房东房屋的租客信息
    */
-  releaseTenant: any | TenantEntity.ITenant[] = [];
+  releaseTenant: any | LeaseEntity.IExistLease = [];
 
   /**
    * 设置用户信息
