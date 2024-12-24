@@ -21,6 +21,10 @@ const ExistTenant = () => {
         style={{ height: systemStore.haveNavbarNotTabbarHeight }}
       >
         {releaseTenant.map((lease: LeaseEntity.IExistLease, idx) => {
+          const [year, month] = (lease.leaseDate as any).split("-");
+          const nowYear = new Date().getFullYear();
+          const nowMonth = new Date().getMonth() + 1;
+          const isShowBillEntry = !(year == nowYear && month == nowMonth);
           return (
             <TenantCard
               key={idx}
@@ -47,15 +51,17 @@ const ExistTenant = () => {
                 </>
               }
               bottomNode={
-                <View className="btn-group">
-                  <ButtonComp
-                    title="去收租"
-                    onClick={() => {
-                      setCurrentRentBillTenant(lease);
-                      navigateTo({ url: "/pages/fillRentBill/index" });
-                    }}
-                  />
-                </View>
+                isShowBillEntry && (
+                  <View className="btn-group">
+                    <ButtonComp
+                      title="去收租"
+                      onClick={() => {
+                        setCurrentRentBillTenant(lease);
+                        navigateTo({ url: "/pages/fillRentBill/index" });
+                      }}
+                    />
+                  </View>
+                )
               }
             />
           );

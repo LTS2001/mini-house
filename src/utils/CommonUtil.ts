@@ -4,7 +4,7 @@ export class CommonUtil {
    * @param utcTime 世界标准时间
    */
   static formatUtcTime(utcTime?: Date | null) {
-    if (!utcTime) return;
+    if (!utcTime) return '';
     const d = new Date(utcTime);
     const year = d.getFullYear();
     let month: number | string = d.getMonth() + 1;
@@ -159,4 +159,17 @@ export class CommonUtil {
     // 自动调整溢出日期（如 2 月 30 日变成 2 月 28 日）
     return this.formatUtcTime(result);
   }
+
+  /**
+   * 获取给定日期的上一个月份
+   * @param yearMonth 年月比如：2024-12
+   */
+  static getPreviousMonth(yearMonth) {
+    const [year, month] = yearMonth.split('-').map(Number);
+    const date = new Date(year, month - 1, 1); // 当前月份的第一天
+    date.setMonth(date.getMonth() - 1);       // 设置为上一个月
+    const previousYear = date.getFullYear();
+    const previousMonth = String(date.getMonth() + 1).padStart(2, '0'); // 保证两位
+    return `${previousYear}-${previousMonth}`;
+}
 }
