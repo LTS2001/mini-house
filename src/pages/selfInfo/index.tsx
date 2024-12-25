@@ -6,12 +6,7 @@ import "./index.less";
 import { useState } from "react";
 import ImageConstant from "@/constant/ImageConstant";
 import { CommonUtil } from "@/utils/CommonUtil";
-import {
-  Form,
-  ImagePreview,
-  Input,
-  Uploader,
-} from "@nutui/nutui-react-taro";
+import { Form, ImagePreview, Input, Uploader } from "@nutui/nutui-react-taro";
 import CodeConstant from "@/constant/CodeConstant";
 import useIdentity from "@/hooks/useIdentity";
 import authStore from "@/stores/AuthStore";
@@ -21,10 +16,12 @@ import ImageComp from "@/components/Image";
 import BusinessConstant from "@/constant/BusinessConstant";
 import ImageIcon from "@/components/ImageIcon";
 import Popup from "@/components/Popup";
+import systemStore from "@/stores/SystemStore";
 
 function selfInfo() {
   const { NORMAL, STOP_USING, DELETE, UN_IDENTITY } = BusinessConstant;
   const { user, setUser } = userStore;
+  const { systemConfig } = systemStore;
   // 用户头像预览
   const [imagePreview, setImagePreview] = useState(false);
   // 修改名字popup
@@ -154,56 +151,65 @@ function selfInfo() {
           </Text>
         </View>
       </View>
-      <View className="info-wrap">
-        <View className="info-item">
-          <Text className="text">状态</Text>
-          <View className="item-content">
-            <View className={`status-tag ${getStatusBgColor(user?.status!)}`}>
-              {getStatusText(user?.status!)}
+      {systemConfig.verificationEntry === 1 && (
+        <>
+          <View className="info-wrap">
+            <View className="info-item">
+              <Text className="text">状态</Text>
+              <View className="item-content">
+                <View
+                  className={`status-tag ${getStatusBgColor(user?.status!)}`}
+                >
+                  {getStatusText(user?.status!)}
+                </View>
+              </View>
             </View>
+            {/* 实名信息 */}
+            {user?.status === NORMAL && (
+              <>
+                <View className="info-item">
+                  <Text className="text">姓名</Text>
+                  <Text className="item-content">{user?.identityName}</Text>
+                </View>
+                <View className="info-item">
+                  <Text className="text">性别</Text>
+                  <Text className="item-content">
+                    {user?.identitySex ? "男" : "女"}
+                  </Text>
+                </View>
+                <View className="info-item">
+                  <Text className="text">民族</Text>
+                  <Text className="item-content">{user?.identityNation}</Text>
+                </View>
+                <View className="info-item">
+                  <Text className="text">身份证号码</Text>
+                  <Text className="item-content">{user?.identityNumber}</Text>
+                </View>{" "}
+                <View className="info-item">
+                  <Text className="text">身份证所在地</Text>
+                  <Text className="item-content">{user?.identityAddress}</Text>
+                </View>
+              </>
+            )}
           </View>
-        </View>
-        {/* 实名信息 */}
-        {user?.status === NORMAL && (
-          <>
-            <View className="info-item">
-              <Text className="text">姓名</Text>
-              <Text className="item-content">{user?.identityName}</Text>
+          {/* 实名入口 */}
+          {user?.status === UN_IDENTITY && (
+            <View className="info-wrap">
+              <View
+                className="info-item"
+                onClick={() =>
+                  navigateTo({ url: "/pages/identityVerification/index" })
+                }
+              >
+                <Text className="mr-4">去实名</Text>
+                <ImageIcon
+                  src="/un-identity-icon.png"
+                  className="icon"
+                ></ImageIcon>
+              </View>
             </View>
-            <View className="info-item">
-              <Text className="text">性别</Text>
-              <Text className="item-content">
-                {user?.identitySex ? "男" : "女"}
-              </Text>
-            </View>
-            <View className="info-item">
-              <Text className="text">民族</Text>
-              <Text className="item-content">{user?.identityNation}</Text>
-            </View>
-            <View className="info-item">
-              <Text className="text">身份证号码</Text>
-              <Text className="item-content">{user?.identityNumber}</Text>
-            </View>{" "}
-            <View className="info-item">
-              <Text className="text">身份证所在地</Text>
-              <Text className="item-content">{user?.identityAddress}</Text>
-            </View>
-          </>
-        )}
-      </View>
-      {/* 实名入口 */}
-      {user?.status === UN_IDENTITY && (
-        <View className="info-wrap">
-          <View
-            className="info-item"
-            onClick={() =>
-              navigateTo({ url: "/pages/identityVerification/index" })
-            }
-          >
-            <Text className="mr-4">去实名</Text>
-            <ImageIcon src="/un-identity-icon.png" className="icon"></ImageIcon>
-          </View>
-        </View>
+          )}
+        </>
       )}
       <ImagePreview
         images={[{ src: `${ImageConstant.SERVER_ROOT}/${user?.headImg}` }]}

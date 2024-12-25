@@ -1,13 +1,13 @@
-import { configure, makeAutoObservable } from 'mobx';
-import Taro from '@tarojs/taro';
+import { configure, makeAutoObservable } from "mobx";
+import Taro from "@tarojs/taro";
 
 configure({
-  enforceActions: 'always',
+  enforceActions: "always",
 });
 
 class SystemStore {
   constructor() {
-    makeAutoObservable(this, {}, {autoBind: true});
+    makeAutoObservable(this, {}, { autoBind: true });
   }
 
   /**
@@ -23,12 +23,18 @@ class SystemStore {
   /**
    * 有navbar、有tabbar高度
    */
-  haveNavbarHaveTabbarHeight: string = `calc(100vh - ${ this.navbarHeight }px - 50px)`;
+  haveNavbarHaveTabbarHeight: string = `calc(100vh - ${this.navbarHeight}px - 50px)`;
 
   /**
    * 有navbar、没有tabbar高度
    */
-  haveNavbarNotTabbarHeight: string = `calc(100vh - ${ this.navbarHeight }px)`;
+  haveNavbarNotTabbarHeight: string = `calc(100vh - ${this.navbarHeight}px)`;
+
+  systemConfig: any = {};
+
+  setSystemConfig(config) {
+    this.systemConfig = config;
+  }
 }
 
 const systemStore = new SystemStore();
