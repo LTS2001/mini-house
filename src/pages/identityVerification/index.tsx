@@ -17,6 +17,8 @@ import CodeConstant from "@/constant/CodeConstant";
 import "./index.less";
 import useIdentity from "@/hooks/useIdentity";
 import userStore from "@/stores/UserStore";
+import systemStore from "@/stores/SystemStore";
+import EmptyComp from "@/components/Empty";
 
 // 选择出生日期的事件只能选到60年前
 const bornStartDateYear = new Date().getFullYear() - 60;
@@ -25,6 +27,7 @@ const IdentityVerification = () => {
   const [form] = Form.useForm();
   const { userIdentityVerification } = useIdentity();
   const { token: authorization } = authStore;
+  const { systemConfig } = systemStore;
   const [bornVisible, setBornVisible] = useState(false);
   const [identityBorn, setIdentityBorn] = useState<string>("1970-01-01");
   const [identityImg, setIdentityImg] = useState(["", ""]);
@@ -151,79 +154,85 @@ const IdentityVerification = () => {
     <Navbar
       className="identity-verification"
       mode="back"
-      title="实名认证"
+      title={systemConfig.verificationEntry === 1 ? "实名认证" : "NULL"}
       bgColor="var(--mini-first)"
     >
-      <Form
-        form={form}
-        divider={true}
-        onFinish={onFinish}
-        labelPosition="left"
-        footer={
-          <Button nativeType="submit" block type="primary">
-            完成实名
-          </Button>
-        }
-      >
-        <Form.Item
-          label="姓名"
-          name="identityName"
-          rules={[{ required: true, message: "必填项" }]}
-        >
-          <Input placeholder="请输入姓名"></Input>
-        </Form.Item>
-        <Form.Item
-          label="性别"
-          name="identitySex"
-          rules={[{ required: true, message: "必填项" }]}
-        >
-          <Radio.Group className="flex">
-            <Radio value={1}>男</Radio>
-            <Radio value={0}>女</Radio>
-          </Radio.Group>
-        </Form.Item>
-        <Form.Item
-          label="民族"
-          name="identityNation"
-          rules={[{ required: true, message: "必填项" }]}
-        >
-          <Input placeholder="请输入民族"></Input>
-        </Form.Item>
-        <Form.Item label="出生日期" name="identityBorn">
-          <Input
-            placeholder="请选择出生日期"
-            disabled
-            onClick={() => setBornVisible(true)}
-          ></Input>
-        </Form.Item>
-        <Form.Item
-          label="住址"
-          name="identityAddress"
-          rules={[{ required: true, message: "必填项" }]}
-        >
-          <Input placeholder="请输入住址"></Input>
-        </Form.Item>
-        <Form.Item
-          label="身份证号码"
-          name="identityNumber"
-          rules={[{ required: true, message: "必填项" }]}
-        >
-          <Input placeholder="请输入身份证号码" maxLength={18}></Input>
-        </Form.Item>
-        <Form.Item label="身份证正面照" name="0">
-          <CustomUploader type={0} />
-        </Form.Item>
-        <Form.Item label="身份证反面照" name="1">
-          <CustomUploader type={1} />
-        </Form.Item>
-      </Form>
-      <DatePicker
-        startDate={new Date(bornStartDateYear, 0, 1)}
-        visible={bornVisible}
-        showChinese
-        onClose={() => setBornVisible(false)}
-        onConfirm={onIdentityConfirm}
-      />
+      {systemConfig.verificationEntry === 1 ? (
+        <>
+          <Form
+            form={form}
+            divider={true}
+            onFinish={onFinish}
+            labelPosition="left"
+            footer={
+              <Button nativeType="submit" block type="primary">
+                完成实名
+              </Button>
+            }
+          >
+            <Form.Item
+              label="姓名"
+              name="identityName"
+              rules={[{ required: true, message: "必填项" }]}
+            >
+              <Input placeholder="请输入姓名"></Input>
+            </Form.Item>
+            <Form.Item
+              label="性别"
+              name="identitySex"
+              rules={[{ required: true, message: "必填项" }]}
+            >
+              <Radio.Group className="flex">
+                <Radio value={1}>男</Radio>
+                <Radio value={0}>女</Radio>
+              </Radio.Group>
+            </Form.Item>
+            <Form.Item
+              label="民族"
+              name="identityNation"
+              rules={[{ required: true, message: "必填项" }]}
+            >
+              <Input placeholder="请输入民族"></Input>
+            </Form.Item>
+            <Form.Item label="出生日期" name="identityBorn">
+              <Input
+                placeholder="请选择出生日期"
+                disabled
+                onClick={() => setBornVisible(true)}
+              ></Input>
+            </Form.Item>
+            <Form.Item
+              label="住址"
+              name="identityAddress"
+              rules={[{ required: true, message: "必填项" }]}
+            >
+              <Input placeholder="请输入住址"></Input>
+            </Form.Item>
+            <Form.Item
+              label="身份证号码"
+              name="identityNumber"
+              rules={[{ required: true, message: "必填项" }]}
+            >
+              <Input placeholder="请输入身份证号码" maxLength={18}></Input>
+            </Form.Item>
+            <Form.Item label="身份证正面照" name="0">
+              <CustomUploader type={0} />
+            </Form.Item>
+            <Form.Item label="身份证反面照" name="1">
+              <CustomUploader type={1} />
+            </Form.Item>
+          </Form>
+          <DatePicker
+            startDate={new Date(bornStartDateYear, 0, 1)}
+            visible={bornVisible}
+            showChinese
+            onClose={() => setBornVisible(false)}
+            onConfirm={onIdentityConfirm}
+          />
+        </>
+      ) : (
+        <EmptyComp text="暂无权限" />
+      )}
     </Navbar>
   );
 };

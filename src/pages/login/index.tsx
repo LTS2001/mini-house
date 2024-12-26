@@ -143,7 +143,7 @@ const Login = () => {
             </Button>
           )}
         </View>
-        {!isRegister && (
+        {!isRegister && systemStore.systemConfig.registryEntry === 1 && (
           <View className="register">
             新用户？
             <Text
