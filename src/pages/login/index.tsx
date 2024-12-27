@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import {
+import Taro, {
   getCurrentInstance,
   navigateBack,
   navigateTo,
@@ -17,6 +17,7 @@ import { IconFont } from "@nutui/icons-react-taro";
 import { observer } from "mobx-react-lite";
 import authStore from "@/stores/AuthStore";
 import AuthConstant from "@/constant/AuthConstant";
+import WechatBusiness from "@/business/WechatBusiness";
 
 const Login = () => {
   const { userLogin, getUserInfo, userRegistry } = useIdentity();
@@ -68,6 +69,16 @@ const Login = () => {
         return "";
     }
   };
+
+  useEffect(() => {
+    Taro.login({
+      success(res) {
+        if (res.errMsg === "login:ok" && res.code) {
+          WechatBusiness.getWechatOPenId(res.code);
+        }
+      },
+    });
+  });
 
   return (
     <Navbar className="login-container">
