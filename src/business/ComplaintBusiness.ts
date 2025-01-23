@@ -11,27 +11,28 @@ export default class ComplaintBusiness {
   }
 
   /**
-   * 通过租客id获取维修信息
-   * @param tenantId
+   * 通过id获取投诉信息
+   * @param complaintId
+   * @param identity
    */
   static getComplaint(complaintId: number, identity: number) {
     return ComplaintApi.getComplaint(complaintId, identity);
   }
 
   /**
-   * 通过房东id获取维修信息
-   * @param tenantId
+   * 通过房东id获取投诉信息
+   * @param landlordId
    */
   static getComplaintByLandlordId(landlordId: number) {
     return ComplaintApi.getComplaintByLandlordId(landlordId);
   }
 
   /**
-   * 更新维修状态
-   * @param reportId 维修id
+   * 更新投诉状态
+   * @param complaintId 维修id
    * @param status 状态
    */
-  static updateComplaintStatus(reportId: number, status: number) {
-    return ComplaintApi.updateComplaintStatus(reportId, status);
+  static updateComplaintStatus(complaintId: number, status: number) {
+    return ComplaintApi.updateComplaintStatus(complaintId, status);
   }
 }

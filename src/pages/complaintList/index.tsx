@@ -5,20 +5,23 @@ import { Image, Text, View } from '@tarojs/components';
 import './index.less';
 import ComplaintCard from '@/components/ComplaintCard';
 import ComplaintImg from '@/static/images/icon/complaint.png';
-import { navigateTo, useDidShow } from '@tarojs/taro';
+import { navigateTo } from '@tarojs/taro';
 import userStore from '@/stores/UserStore';
 import ComplaintBusiness from '@/business/ComplaintBusiness';
 import authStore from '@/stores/AuthStore';
 import AuthConstant from '@/constant/AuthConstant';
 import BusinessConstant from '@/constant/BusinessConstant';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ComplaintEntity } from '@/entities/ComplaintEntity';
 import Forbid from '@/static/images/icon/forbid.png';
 
 const ComplaintList = () => {
   const [complaintList, setComplaintList] = useState<ComplaintEntity.IComplaint[]>();
 
-  const getComplaint = async () => {
+  /**
+   * 获取投诉建议的列表
+   */
+  const getComplaintList = async () => {
     const complaintId = userStore.user?.id;
     let identity = -1;
     if (authStore.identity === AuthConstant.TENANT) {
@@ -30,9 +33,9 @@ const ComplaintList = () => {
     setComplaintList(res);
   };
 
-  useDidShow(() => {
-    getComplaint();
-  });
+  useEffect(() => {
+    getComplaintList();
+  }, []);
 
   const toWriteComplaint = () => {
     navigateTo({

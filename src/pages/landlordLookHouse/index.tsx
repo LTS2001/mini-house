@@ -17,54 +17,39 @@ import { HouseConstant } from '@/constant/HouseConstant';
 import { TenantEntity } from '@/entities/TenantEntity';
 import HouseLeaseBusiness from '@/business/HouseLeaseBusiness';
 import chatStore from '@/stores/ChatStore';
-import { eventCenter } from '@tarojs/runtime';
-import EventConstant from '@/constant/EventConstant';
-import ChatBusiness from '@/business/ChatBusiness';
 import useChat from '@/hooks/useChat';
 
 function LandlordLookHouse() {
-  const {currentHouse} = houseStore;
-  const {setChatReceiver, clearChatMessageList} = chatStore;
-  const {getChatSessionList} = useChat();
+  const { currentHouse } = houseStore;
+  const { setChatReceiver } = chatStore;
+  const { useLeaveChatSession } = useChat();
   const [currentTenant, setCurrentTenant] = useState<TenantEntity.ITenant>();
   const getCurrentTenant = async (houseId: number) => {
     const res: any = await HouseLeaseBusiness.getLeaseByHouseId(houseId);
     setCurrentTenant(res);
   };
 
+  useLeaveChatSession();
+
   useEffect(() => {
     if (currentHouse.houseId) {
       getCurrentTenant(currentHouse.houseId);
     }
-    // 从 聊天信息页 返回 会话页 需要重新获取 session 对话列表
-    eventCenter.on(EventConstant.CHAT_MESSAGE_BACK, async (currentChatSession) => {
-      if (!currentChatSession) return;
-      const {id, senderId, receiverId} = currentChatSession;
-      await ChatBusiness.leaveChatSession({
-        sessionId: id!,
-        senderId: senderId!,
-        receiverId: receiverId!
-      });
-      clearChatMessageList();
-      // 重新获取 session 对话列表
-      await getChatSessionList();
-    });
     return () => {
       houseStore.clearEditorCurrentHouse();
-      eventCenter.off(EventConstant.CHAT_MESSAGE_BACK);
     };
   }, []);
 
   const lookHouseComment = () => {
     navigateTo({
-      url: `/pages/houseAllComment/index?houseName=${ currentHouse?.name }&houseId=${ currentHouse?.houseId }`
+      url: `/pages/houseAllComment/index?houseName=${currentHouse?.name}&houseId=${currentHouse?.houseId}`,
     });
   };
 
   const toChat = () => {
     setChatReceiver(currentTenant);
     navigateTo({
-      url: `/pages/chatMessage/index`
+      url: `/pages/chatMessage/index`,
     });
   };
 
@@ -72,43 +57,53 @@ function LandlordLookHouse() {
    * 打电话
    */
   const phoneTenant = () => {
-    currentTenant?.phone && makePhoneCall({
-      phoneNumber: currentTenant.phone
-    });
+    currentTenant?.phone &&
+      makePhoneCall({
+        phoneNumber: currentTenant.phone,
+      });
   };
 
   return (
-    <Navbar
-      mode='back'
-      bgColor='var(--mini-third)'
-      title={ currentHouse?.name }
-    >
-      <View className='landlord-look-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
-        <HouseImageList imgList={ JSON.parse(currentHouse?.houseImg || '[]') }/>
+    <Navbar mode='back' bgColor='var(--mini-third)' title={currentHouse?.name}>
+      <View
+        className='landlord-look-container'
+        style={{ height: systemStore.haveNavbarNotTabbarHeight }}
+      >
+        <HouseImageList imgList={JSON.parse(currentHouse?.houseImg || '[]')} />
         <View className='contact-tenant-wrap'>
-          { currentHouse.status === HouseConstant.HouseToStatusMap.release ?
+          {currentHouse.status === HouseConstant.HouseToStatusMap.release ? (
             <View className='tenant-info'>
               <View className='flex items-center'>
                 <ImageComp
-                  src={ currentTenant?.headImg }
+                  src={currentTenant?.headImg}
                   className='tenant-head-img'
                 />
-                <Text className='tenant-text'>{ currentTenant?.name }</Text>
+                <Text className='tenant-text'>{currentTenant?.name}</Text>
               </View>
               <View>
-                <Image src={ PhoneImg } className='icon' onClick={ phoneTenant } style={ {marginRight: '20px'} }/>
-                <Image src={ ChatImg } className='icon' mode='heightFix' style={ {width: '37px'} }
-                       onClick={ () => toChat() }/>
+                <Image
+                  src={PhoneImg}
+                  className='icon'
+                  onClick={phoneTenant}
+                  style={{ marginRight: '20px' }}
+                />
+                <Image
+                  src={ChatImg}
+                  className='icon'
+                  mode='heightFix'
+                  style={{ width: '37px' }}
+                  onClick={() => toChat()}
+                />
               </View>
-            </View> : null
-          }
-          <View className='comment-enter' onClick={ lookHouseComment }>
+            </View>
+          ) : null}
+          <View className='comment-enter' onClick={lookHouseComment}>
             <Text>查看房屋评论</Text>
-            <Image src={ arrowImg } className='arrow-icon'/>
+            <Image src={arrowImg} className='arrow-icon' />
           </View>
         </View>
-        <ShowCollectFees houses={ currentHouse }/>
-        <ShowHouseMessage houses={ currentHouse }/>
+        <ShowCollectFees houses={currentHouse} />
+        <ShowHouseMessage houses={currentHouse} />
       </View>
     </Navbar>
   );

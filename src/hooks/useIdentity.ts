@@ -1,16 +1,19 @@
-import { showToast } from "@tarojs/taro";
-import authenticateStore from "@/stores/AuthStore";
-import AuthConstant from "@/constant/AuthConstant";
-import LandlordBusiness from "@/business/LandlordBusiness";
-import TenantBusiness from "@/business/TenantBussiness";
-import ImageConstant from "@/constant/ImageConstant";
-import userStore from "@/stores/UserStore";
-import { TenantEntity } from "@/entities/TenantEntity";
-import BusinessConstant from "@/constant/BusinessConstant";
-import { LandlordEntity } from "@/entities/LandlordEntity";
+import { showToast, redirectTo } from '@tarojs/taro';
+import authenticateStore from '@/stores/AuthStore';
+import AuthConstant from '@/constant/AuthConstant';
+import LandlordBusiness from '@/business/LandlordBusiness';
+import TenantBusiness from '@/business/TenantBussiness';
+import ImageConstant from '@/constant/ImageConstant';
+import userStore from '@/stores/UserStore';
+import { TenantEntity } from '@/entities/TenantEntity';
+import BusinessConstant from '@/constant/BusinessConstant';
+import { LandlordEntity } from '@/entities/LandlordEntity';
+import authStore from '@/stores/AuthStore';
+
 export default function useIdentity() {
   const identity = authenticateStore.identity;
   const { setUser } = userStore;
+  const { setPreIdentityState, clearIdentityState } = authStore;
   /**
    * 用户登录
    * @param phone 手机
@@ -37,10 +40,10 @@ export default function useIdentity() {
   ) => {
     if (password !== checkPassword) {
       showToast({
-        title: "两次输入的密码不一致",
-        icon: "none",
+        title: '两次输入的密码不一致',
+        icon: 'none',
       });
-      throw "";
+      throw '';
     }
     if (identity === AuthConstant.LANDLORD) {
       await LandlordBusiness.landlordRegistry(phone, password);
@@ -108,7 +111,7 @@ export default function useIdentity() {
     const tenantPromise = new Promise(async (resolve) => {
       if (tenantId.length) {
         const res: any = await TenantBusiness.getTenantByIdList(
-          tenantId.join(",")
+          tenantId.join(',')
         );
         resolve(res);
       } else {
@@ -118,7 +121,7 @@ export default function useIdentity() {
     const landlordPromise = new Promise(async (resolve) => {
       if (landlordId.length) {
         const res: any = await LandlordBusiness.getLandlordByIds(
-          landlordId.join(",")
+          landlordId.join(',')
         );
         resolve(res);
       } else {
@@ -166,6 +169,19 @@ export default function useIdentity() {
     }
   };
 
+  /**
+   * 切换身份
+   */
+  const switchIdentity = (e: any) => {
+    e.stopPropagation();
+    // 切换身份之前保存当前身份作为上一次身份
+    setPreIdentityState(identity);
+    clearIdentityState();
+    redirectTo({
+      url: '/pages/identity/index',
+    });
+  };
+
   return {
     getUserInfo,
     uploadUserHeadImgUrl: uploadUserHeadImgUrl(),
@@ -174,5 +190,6 @@ export default function useIdentity() {
     userRegistry,
     userIdentityVerification,
     getUserByIdList,
+    switchIdentity,
   };
 }

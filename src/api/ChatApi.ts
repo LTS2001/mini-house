@@ -108,4 +108,18 @@ export default class ChatApi {
       data
     });
   }
+  /**
+   * 清除sender的获取消息的游标
+   * @param senderId 
+   * @returns 
+   */
+  static clearSenderSessionCursor(senderId: string) {
+    return request({
+      method: 'PUT',
+      url: `${ PREFIX }/session/clearSenderCursor`,
+      data: {
+        senderId
+      }
+    })
+  }
 }

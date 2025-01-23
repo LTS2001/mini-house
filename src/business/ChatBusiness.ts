@@ -72,4 +72,12 @@ export default class ChatBusiness {
   static leaveChatSession(data: { sessionId: number, senderId: string, receiverId: string }) {
     return ChatApi.leaveChatSession(data);
   }
+
+  /**
+   * 清除sender的获取消息的游标
+   * @param senderId 
+   */
+  static clearSenderSessionCursor(senderId: string) {
+    return ChatApi.clearSenderSessionCursor(senderId)
+  }
 }

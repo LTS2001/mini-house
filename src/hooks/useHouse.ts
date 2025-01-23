@@ -22,7 +22,7 @@ export default function useHouse() {
   /**
    * 获取房东房屋列表
    */
-  const getLandlordHouseList = () => {
+  const useGetLandlordHouseList = () => {
     // 登录成功后获取房屋信息
     useEffect(() => {
       againGetLandlordHouseList();
@@ -47,7 +47,7 @@ export default function useHouse() {
   };
 
   return {
-    getLandlordHouseList,
+    useGetLandlordHouseList,
     againGetLandlordHouseList,
     getMarketHouseList,
   };

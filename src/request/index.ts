@@ -16,7 +16,7 @@ import useTenant from '@/hooks/useTenant';
 addInterceptor((chain: Chain) => {
   // 请求拦截器
   Object.assign(chain.requestParams, {
-    timeout: 5000,
+    timeout: 8000,
     header: {
       authorization: authStore.token,
     },

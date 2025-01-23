@@ -20,18 +20,15 @@ import useCollect from '@/hooks/useCollect';
 import ImageComp from '@/components/Image';
 import arrowImg from '@/static/images/icon/arrow-right.png';
 import useChat from '@/hooks/useChat';
-import { eventCenter } from '@tarojs/runtime';
-import EventConstant from '@/constant/EventConstant';
-import ChatBusiness from '@/business/ChatBusiness';
 import chatStore from '@/stores/ChatStore';
 import userStore from '@/stores/UserStore';
 
 const TenantLookLeaseHouse = () => {
-  const {currentLeaseHouse} = leaseStore;
-  const {setChatReceiver, clearChatMessageList} = chatStore;
-  const {currentLandlord} = userStore;
-  const {changeCollectStatus, getHouseCollectStatus} = useCollect();
-  const {getChatSessionList} = useChat();
+  const { currentLeaseHouse } = leaseStore;
+  const { setChatReceiver } = chatStore;
+  const { currentLandlord } = userStore;
+  const { changeCollectStatus, getHouseCollectStatus } = useCollect();
+  const { useLeaveChatSession } = useChat();
   const routerParams = getCurrentInstance().router?.params;
   // 已收藏
   const [collected, setCollected] = useState(false);
@@ -44,9 +41,10 @@ const TenantLookLeaseHouse = () => {
    * 打电话
    */
   const phoneLandlord = () => {
-    currentLeaseHouse.landlordPhone && makePhoneCall({
-      phoneNumber: currentLeaseHouse.landlordPhone
-    });
+    currentLeaseHouse.landlordPhone &&
+      makePhoneCall({
+        phoneNumber: currentLeaseHouse.landlordPhone,
+      });
   };
 
   /**
@@ -56,7 +54,7 @@ const TenantLookLeaseHouse = () => {
     // 房屋已处于维修状态
     if (!reportStatus) return;
     navigateTo({
-      url: `/pages/report/index?houseId=${ currentLeaseHouse.houseId }&landlordId=${ currentLeaseHouse.landlordId }`
+      url: `/pages/report/index?houseId=${currentLeaseHouse.houseId}&landlordId=${currentLeaseHouse.landlordId}`,
     });
   };
 
@@ -65,7 +63,9 @@ const TenantLookLeaseHouse = () => {
    */
   const getCurrentHouseCollectStatus = async () => {
     if (currentLeaseHouse?.houseId) {
-      const status: number | null = await getHouseCollectStatus(currentLeaseHouse.houseId);
+      const status: number | null = await getHouseCollectStatus(
+        currentLeaseHouse.houseId
+      );
       status && setCollected(Boolean(status));
     }
   };
@@ -75,42 +75,29 @@ const TenantLookLeaseHouse = () => {
    */
   const toChangeHouseCollectStatus = async () => {
     // 改变房屋的收藏状态
-    await changeCollectStatus(currentLeaseHouse.houseId, currentLeaseHouse.landlordId, Number(!collected));
+    await changeCollectStatus(
+      currentLeaseHouse.houseId,
+      currentLeaseHouse.landlordId,
+      Number(!collected)
+    );
     setCollected(!collected);
   };
 
+  useLeaveChatSession();
   useEffect(() => {
     getCurrentHouseCollectStatus();
-
-    // 从 聊天信息页 返回 会话页 需要重新获取 session 对话列表
-    eventCenter.on(EventConstant.CHAT_MESSAGE_BACK, async (currentChatSession) => {
-      if (!currentChatSession) return;
-      const {id, senderId, receiverId} = currentChatSession;
-      await ChatBusiness.leaveChatSession({
-        sessionId: id!,
-        senderId: senderId!,
-        receiverId: receiverId!
-      });
-      clearChatMessageList();
-      // 重新获取 session 对话列表
-      await getChatSessionList();
-    });
-
-    return () => {
-      eventCenter.off(EventConstant.CHAT_MESSAGE_BACK);
-    };
   }, []);
 
   const lookHouseComment = () => {
     navigateTo({
-      url: `/pages/houseAllComment/index?houseName=${ currentLeaseHouse.houseName }&houseId=${ currentLeaseHouse.houseId }`
+      url: `/pages/houseAllComment/index?houseName=${currentLeaseHouse.houseName}&houseId=${currentLeaseHouse.houseId}`,
     });
   };
 
   const toChat = () => {
     setChatReceiver(currentLandlord);
     navigateTo({
-      url: `/pages/chatMessage/index`
+      url: `/pages/chatMessage/index`,
     });
   };
 
@@ -118,57 +105,66 @@ const TenantLookLeaseHouse = () => {
     <Navbar
       mode='back'
       bgColor='var(--mini-third)'
-      title={ currentLeaseHouse.houseName }
+      title={currentLeaseHouse.houseName}
     >
-      <View className='tenant-look-lease-house-container' style={ {height: systemStore.haveNavbarNotTabbarHeight} }>
-        <HouseImageList imgList={ JSON.parse(currentLeaseHouse.houseImg || '[]') }/>
+      <View
+        className='tenant-look-lease-house-container'
+        style={{ height: systemStore.haveNavbarNotTabbarHeight }}
+      >
+        <HouseImageList
+          imgList={JSON.parse(currentLeaseHouse.houseImg || '[]')}
+        />
         <View className='contact-landlord-wrap'>
           <View className='landlord-info'>
             <View className='flex items-center'>
               <ImageComp
-                src={ currentLeaseHouse.landlordImg }
+                src={currentLeaseHouse.landlordImg}
                 className='landlord-head-img'
               />
-              <Text className='landlord-text'>{ currentLeaseHouse.landlordName }</Text>
+              <Text className='landlord-text'>
+                {currentLeaseHouse.landlordName}
+              </Text>
             </View>
             <View>
               <Image
-                src={ collected ? collectedImg : collectImg }
+                src={collected ? collectedImg : collectImg}
                 className='icon'
                 mode='heightFix'
-                style={ {marginRight: '24px'} }
-                onClick={ toChangeHouseCollectStatus }
+                style={{ marginRight: '24px' }}
+                onClick={toChangeHouseCollectStatus}
               />
               <Image
-                src={ PhoneImg }
+                src={PhoneImg}
                 className='icon'
                 mode='heightFix'
-                onClick={ phoneLandlord }
-                style={ {marginRight: '20px'} }
+                onClick={phoneLandlord}
+                style={{ marginRight: '20px' }}
               />
               <Image
-                src={ ChartImg }
+                src={ChartImg}
                 className='icon'
                 mode='heightFix'
-                style={ {width: '37px'} }
-                onClick={ () => toChat() }
+                style={{ width: '37px' }}
+                onClick={() => toChat()}
               />
             </View>
           </View>
-          <View className='comment-enter' onClick={ lookHouseComment }>
+          <View className='comment-enter' onClick={lookHouseComment}>
             <Text>查看房屋评论</Text>
-            <Image src={ arrowImg } className='arrow-icon'/>
+            <Image src={arrowImg} className='arrow-icon' />
           </View>
           <View className='time-wrap'>
             <View className='move-into-time'>
               <Text>入住时间</Text>
-              <Text>{ CommonUtil.formatUtcTime(currentLeaseHouse.createdAt) }</Text>
+              <Text>
+                {CommonUtil.formatUtcTime(currentLeaseHouse.createdAt)}
+              </Text>
             </View>
             <View className='already-time'>
               <Text>已入住</Text>
               <View className='flex items-center'>
                 <TagComp
-                  content={ CommonUtil.getDayNum(currentLeaseHouse.createdAt) }
+                  content={CommonUtil.getDayNum(currentLeaseHouse.createdAt)}
                   bgColor='var(--mini-first)'
                 />
                 <Text>天</Text>
@@ -176,14 +172,14 @@ const TenantLookLeaseHouse = () => {
             </View>
           </View>
           <ButtonComp
-            title={ reportStatus ? '房间报修' : '已报修' }
+            title={reportStatus ? '房间报修' : '已报修'}
             className='maintenance-btn'
-            bgColor={ reportStatus ? 'var(--mini-third)' : 'var(--bg-fourth)' }
-            onClick={ toReportHouse }
+            bgColor={reportStatus ? 'var(--mini-third)' : 'var(--bg-fourth)'}
+            onClick={toReportHouse}
           />
         </View>
-        <ShowCollectFees houses={ currentLeaseHouse }/>
-        <ShowHouseMessage houses={ currentLeaseHouse }/>
+        <ShowCollectFees houses={currentLeaseHouse} />
+        <ShowHouseMessage houses={currentLeaseHouse} />
       </View>
     </Navbar>
   );

@@ -1,38 +1,39 @@
-import { observer } from "mobx-react-lite";
-import Navbar from "@/components/Navbar";
-import { View, Image, ScrollView, Input } from "@tarojs/components";
-import systemStore from "@/stores/SystemStore";
-import "./index.less";
-import { useEffect, useMemo, useState } from "react";
+import { observer } from 'mobx-react-lite';
+import Navbar from '@/components/Navbar';
+import { View, Image, ScrollView, Input } from '@tarojs/components';
+import systemStore from '@/stores/SystemStore';
+import './index.less';
+import { useEffect, useMemo, useState } from 'react';
 import {
   createSelectorQuery,
   nextTick,
   hideKeyboard,
   showToast,
-} from "@tarojs/taro";
-import AddIconImg from "@/static/images/icon/add.png";
-import PictureImg from "@/static/images/icon/picture.png";
-import VideoImg from "@/static/images/icon/video.png";
-import ButtonComp from "@/components/Button";
-import ImageComp from "@/components/Image";
-import ChatBusiness from "@/business/ChatBusiness";
-import authStore from "@/stores/AuthStore";
-import AuthConstant from "@/constant/AuthConstant";
-import BusinessConstant from "@/constant/BusinessConstant";
-import chatStore from "@/stores/ChatStore";
-import { ChatEntity } from "@/entities/ChatEntity";
-import { CommonUtil } from "@/utils/CommonUtil";
-import { eventCenter } from "@tarojs/runtime";
-import EventConstant from "@/constant/EventConstant";
-import socketStore from "@/stores/SocketStore";
+  useDidShow,
+} from '@tarojs/taro';
+import AddIconImg from '@/static/images/icon/add.png';
+import PictureImg from '@/static/images/icon/picture.png';
+import VideoImg from '@/static/images/icon/video.png';
+import ButtonComp from '@/components/Button';
+import ImageComp from '@/components/Image';
+import ChatBusiness from '@/business/ChatBusiness';
+import authStore from '@/stores/AuthStore';
+import AuthConstant from '@/constant/AuthConstant';
+import BusinessConstant from '@/constant/BusinessConstant';
+import chatStore from '@/stores/ChatStore';
+import { ChatEntity } from '@/entities/ChatEntity';
+import { CommonUtil } from '@/utils/CommonUtil';
+import { eventCenter } from '@tarojs/runtime';
+import EventConstant from '@/constant/EventConstant';
+import socketStore from '@/stores/SocketStore';
 import {
   ImagePreview,
   PullToRefresh,
   Uploader,
   Video,
-} from "@nutui/nutui-react-taro";
-import ImageConstant from "@/constant/ImageConstant";
-import CodeConstant from "@/constant/CodeConstant";
+} from '@nutui/nutui-react-taro';
+import ImageConstant from '@/constant/ImageConstant';
+import CodeConstant from '@/constant/CodeConstant';
 
 function ChatMessage() {
   const { identity } = authStore;
@@ -51,8 +52,8 @@ function ChatMessage() {
   // 输入框的高度
   const [chatInputHeight, setChatInputHeight] = useState(0);
   // 输入框的内容
-  const [chatInputVal, setChatInputVal] = useState("");
-  const [receiverId, setReceiverId] = useState("");
+  const [chatInputVal, setChatInputVal] = useState('');
+  const [receiverId, setReceiverId] = useState('');
   const [scrollView, setScrollView] = useState<any>();
   const [inputFocus, setInputFocus] = useState(false);
   // 消息记录的页数
@@ -63,7 +64,6 @@ function ChatMessage() {
   const [otherMessageVisible, setOtherMessageVisible] = useState(false);
   // 发送其他消息popup面板高度
   const [otherMessageHeight] = useState(150);
-
   const [currentImagePreview, setCurrentImagePreview] =
     useState<Array<{ src: string }>>();
   const [videoPreview, setVideoPreview] = useState<{
@@ -89,35 +89,52 @@ function ChatMessage() {
   const sendOtherDomainList = useMemo(
     () => [
       {
-        className: "picture-wrap",
+        className: 'picture-wrap',
         icon: PictureImg,
         handleClick: handlePicture,
-        sourceType: "album",
+        sourceType: 'album',
       },
       {
-        className: "video-wrap",
+        className: 'video-wrap',
         icon: VideoImg,
         handleClick: handleVideo,
-        sourceType: "camera",
+        sourceType: 'camera',
       },
     ],
     []
   );
+
+  /**
+   * 接收最新的一条消息
+   */
+  const receiveLastOneMessage = async () => {
+    if (!senderId || !receiverId) return;
+    // 获取当前会话的最新一条消息
+    const lastOneMessage: any =
+      await ChatBusiness.getCurrentChatSessionLastOneMessage(
+        senderId,
+        receiverId
+      );
+    // 查找一下lastOneMessage是否已经存在chatMessageList
+    if (!chatMessageList?.find((m) => m.id === lastOneMessage.id))
+      setChatMessageList([...chatMessageList, lastOneMessage]);
+    nextTick(() => {
+      scrollView?.scrollIntoView('#signBottom');
+    });
+  };
+
+  useDidShow(() => {
+    receiveLastOneMessage();
+  });
+
   useEffect(() => {
-    receiverId &&
-      scrollView &&
-      eventCenter.on(EventConstant.GET_CURRENT_LAST_ONE_MESSAGE, async () => {
-        // 获取当前会话的最新一条消息
-        const lastOneMessage =
-          await ChatBusiness.getCurrentChatSessionLastOneMessage(
-            senderId,
-            receiverId
-          );
-        setChatMessageList([...chatStore.chatMessageList, lastOneMessage]);
-        nextTick(() => {
-          scrollView?.scrollIntoView("#signBottom");
-        });
-      });
+    if (receiverId && scrollView) {
+      eventCenter.off(EventConstant.GET_CURRENT_LAST_ONE_MESSAGE);
+      eventCenter.on(
+        EventConstant.GET_CURRENT_LAST_ONE_MESSAGE,
+        receiveLastOneMessage
+      );
+    }
   }, [receiverId, scrollView]);
 
   useEffect(() => {
@@ -129,14 +146,14 @@ function ChatMessage() {
       setReceiverId(`${BusinessConstant.SIGN_LANDLORD},${chatReceiver?.id}`);
     }
     createSelectorQuery()
-      .select(".chat-message-wrap")
+      .select('.chat-message-wrap')
       .node()
       .exec((res) => {
         const scrollView = res[0].node;
         setScrollView(scrollView);
       });
     createSelectorQuery()
-      .select(".chat-input-wrap")
+      .select('.chat-input-wrap')
       .boundingClientRect()
       .exec((res) => {
         setChatInputHeight(res[0].height);
@@ -213,12 +230,12 @@ function ChatMessage() {
       ? setChatMessageList([...chatMessageList, chat])
       : setChatMessageList([chat]);
     // 清空消息输入框信息
-    setChatInputVal("");
+    setChatInputVal('');
     setInputFocus(true);
     nextTick(() => {
-      scrollView?.scrollIntoView("#signBottom");
+      scrollView?.scrollIntoView('#signBottom');
     });
-    const [identity, id] = receiverId.split(",");
+    const [identity, id] = receiverId.split(',');
     // websocket 通知接收者
     websocketInstance?.send({
       data: JSON.stringify({
@@ -241,7 +258,7 @@ function ChatMessage() {
     setKeyboardHeight(height);
     setOtherMessageVisible(false);
     nextTick(() => {
-      scrollView?.scrollIntoView("#signBottom");
+      scrollView?.scrollIntoView('#signBottom');
     });
   };
 
@@ -265,7 +282,7 @@ function ChatMessage() {
   // 等 chatInputHeight 的高度变化确定之后，再进行滚动
   useEffect(() => {
     nextTick(() => {
-      scrollView?.scrollIntoView("#signBottom");
+      scrollView?.scrollIntoView('#signBottom');
     });
   }, [chatInputHeight]);
 
@@ -287,17 +304,15 @@ function ChatMessage() {
     let chatType = BusinessConstant.CHAT_TYPE_TEXT;
     const res = JSON.parse(responseText.data);
     if (res.code !== CodeConstant.SUCCESS) {
-      showToast({ title: "发送失败！", icon: "error" });
+      showToast({ title: '发送失败！', icon: 'error' });
       return;
     }
-    console.log('@@@', res);
-    
     const { src, mimeType } = res.data;
-    const type = mimeType?.split("/")[0];
-    if (type === "video") {
+    const type = mimeType?.split('/')[0];
+    if (type === 'video') {
       // 视频
       chatType = BusinessConstant.CHAT_TYPE_VIDEO;
-    } else if (type === "image") {
+    } else if (type === 'image') {
       // 图片
       chatType = BusinessConstant.CHAT_TYPE_IMAGE;
     }
@@ -333,7 +348,7 @@ function ChatMessage() {
   const toLookVideo = (video: string) => {
     setVideoPreview({
       src: `${ImageConstant.SERVER_ROOT}/${video}`,
-      type: "video/mp4",
+      type: 'video/mp4',
     });
     setVideoPreviewVisible(true);
   };
@@ -344,20 +359,20 @@ function ChatMessage() {
   const clickVideo = () => {
     setVideoPreviewVisible(false);
     nextTick(() => {
-      scrollView?.scrollIntoView("#signBottom");
+      scrollView?.scrollIntoView('#signBottom');
     });
   };
 
   return (
-    <Navbar title={chatReceiver?.name} mode="back" bgColor="var(--mini-first)">
+    <Navbar title={chatReceiver?.name} mode='back' bgColor='var(--mini-first)'>
       <View
-        className="user-chat-container"
+        className='user-chat-container'
         style={{
           height: `calc(${systemStore.haveNavbarNotTabbarHeight} - ${keyboardHeight}px)`,
         }}
       >
         <ScrollView
-          className="chat-message-wrap"
+          className='chat-message-wrap'
           style={{
             height: `calc(100% - ${chatInputHeight}px - ${
               otherMessageVisible ? otherMessageHeight : 0
@@ -369,86 +384,86 @@ function ChatMessage() {
           onClick={handleScrollClick}
         >
           <PullToRefresh
-            completeText="加载完成"
-            pullingText="下拉加载历史记录"
-            canReleaseText=" "
+            completeText='加载完成'
+            pullingText='下拉加载历史记录'
+            canReleaseText=' '
             completeDelay={200}
-            refreshingText="加载中"
+            refreshingText='加载中'
             onRefresh={() =>
               new Promise(async (resolve) => {
                 await getChatMessage();
-                resolve("");
+                resolve('');
               })
             }
-            className="pull-to-refresh"
+            className='pull-to-refresh'
           >
             {chatMessageList?.map(
               (chatMessage: ChatEntity.IChatMessage, idx: number) => {
                 const preDate =
                   idx === 0 ? new Date() : chatMessageList[idx - 1]?.createdAt;
                 return (
-                  <View key={chatMessage.id} className="message-wrap">
-                    <View className="chat-message-date">
+                  <View key={chatMessage.id} className='message-wrap'>
+                    <View className='chat-message-date'>
                       {CommonUtil.isCertainMinuteAge(
                         chatMessage.createdAt,
                         preDate,
                         3 * 60 * 1000
                       ) || idx === 0 ? (
-                        <View className="date-content">
+                        <View className='date-content'>
                           {CommonUtil.formatChatDate(chatMessage.createdAt)}
                         </View>
                       ) : null}
                     </View>
                     {senderId == chatMessage.senderId ? (
-                      <View className="own-wrap">
+                      <View className='own-wrap'>
                         {chatMessage.type ===
                         BusinessConstant.CHAT_TYPE_TEXT ? (
-                          <View className="text-box">
+                          <View className='text-box'>
                             {chatMessage.content}
                           </View>
                         ) : chatMessage.type ===
                           BusinessConstant.CHAT_TYPE_IMAGE ? (
                           <ImageComp
-                            className="img-box"
+                            className='img-box'
                             src={chatMessage.content}
-                            mode="heightFix"
+                            mode='heightFix'
                             onClick={() => toLookImage([chatMessage.content])}
                           />
                         ) : (
                           <ImageComp
-                            className="video-box"
+                            className='video-box'
                             src={ImageConstant.DEFAULT_VIDEO_COVER_IMG}
-                            mode="heightFix"
+                            mode='heightFix'
                             onClick={() => toLookVideo(chatMessage.content)}
                           />
                         )}
                         <ImageComp
-                          className="head-img"
+                          className='head-img'
                           src={chatSender?.headImg}
                         />
                       </View>
                     ) : (
-                      <View className="other-wrap">
+                      <View className='other-wrap'>
                         <ImageComp
-                          className="head-img"
+                          className='head-img'
                           src={chatReceiver?.headImg}
                         />
                         {chatMessage.type ===
                         BusinessConstant.CHAT_TYPE_TEXT ? (
-                          <View className="text-box">
+                          <View className='text-box'>
                             {chatMessage.content}
                           </View>
                         ) : chatMessage.type ===
                           BusinessConstant.CHAT_TYPE_IMAGE ? (
                           <ImageComp
-                            className="img-box"
+                            className='img-box'
                             src={chatMessage.content}
-                            mode="heightFix"
+                            mode='heightFix'
                             onClick={() => toLookImage([chatMessage.content])}
                           />
                         ) : (
                           <ImageComp
-                            className="video-box"
+                            className='video-box'
                             src={ImageConstant.DEFAULT_VIDEO_COVER_IMG}
                             onClick={() => toLookVideo(chatMessage.content)}
                           />
@@ -460,15 +475,15 @@ function ChatMessage() {
               }
             )}
           </PullToRefresh>
-          <View id="signBottom" style={{ height: "16px" }}></View>
+          <View id='signBottom' style={{ height: '16px' }}></View>
         </ScrollView>
-        <View className="chat-input-wrap">
+        <View className='chat-input-wrap'>
           <Input
-            className="text-input"
+            className='text-input'
             style={{
               width: chatInputVal ? `calc(100% - 70px)` : `calc(100% - 60px)`,
             }}
-            placeholder=" "
+            placeholder=' '
             adjustPosition={false}
             value={chatInputVal}
             onInput={({ detail: { value } }) => setChatInputVal(value)}
@@ -480,22 +495,22 @@ function ChatMessage() {
           />
           {chatInputVal ? (
             <ButtonComp
-              title="发送"
-              size="normal"
-              className="send-btn"
+              title='发送'
+              size='normal'
+              className='send-btn'
               onClick={sendMessage}
             />
           ) : (
             <Image
               src={AddIconImg}
-              className="add-icon"
+              className='add-icon'
               onClick={sendOtherMessgae}
             />
           )}
         </View>
         {otherMessageVisible ? (
           <View
-            className="send-other-wrap"
+            className='send-other-wrap'
             style={{ height: otherMessageHeight }}
           >
             {sendOtherDomainList.map((domain) => {
@@ -510,7 +525,7 @@ function ChatMessage() {
                       mediumUploadSuccess(responseText)
                     }
                   >
-                    <Image src={domain.icon} className="send-other-icon" />
+                    <Image src={domain.icon} className='send-other-icon' />
                   </Uploader>
                 </View>
               );
@@ -523,18 +538,18 @@ function ChatMessage() {
         visible={imagePreviewVisible}
         defaultValue={1}
         onClose={clickImage}
-        style={{ position: "absolute" }}
+        style={{ position: 'absolute' }}
         indicator={false}
       />
       {videoPreviewVisible ? (
         <Video
           source={videoPreview}
           style={{
-            height: "100vh",
-            position: "absolute",
-            top: "0",
-            left: "0",
-            zIndex: "99",
+            height: '100vh',
+            position: 'absolute',
+            top: '0',
+            left: '0',
+            zIndex: '99',
           }}
           loop={true}
           autoplay={true}

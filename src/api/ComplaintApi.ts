@@ -18,7 +18,7 @@ export default class ComplaintApi {
   }
 
   /**
-   * 通过租客id获取维修信息
+   * 通过id获取投诉信息
    * @param complaintId
    * @param identity
    */
@@ -30,8 +30,8 @@ export default class ComplaintApi {
   }
 
   /**
-   * 通过房东id获取维修信息
-   * @param tenantId
+   * 通过房东id获取投诉信息
+   * @param landlordId
    */
   static getComplaintByLandlordId(landlordId: number) {
     return request({
@@ -41,16 +41,16 @@ export default class ComplaintApi {
   }
 
   /**
-   * 更新维修状态
-   * @param reportId 维修id
+   * 更新投诉状态
+   * @param complaintId 投诉id
    * @param status 状态
    */
-  static updateComplaintStatus(reportId: number, status: number) {
+  static updateComplaintStatus(complaintId: number, status: number) {
     return request({
       method: 'PUT',
       url: PREFIX,
       data: {
-        reportId,
+        complaintId,
         status,
       }
     });

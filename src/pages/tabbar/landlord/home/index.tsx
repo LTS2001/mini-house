@@ -20,12 +20,12 @@ import HouseBusiness from '@/business/HouseBusiness';
 function Home() {
   const {landlordHouseList, setEditorCurrentHouse} = houseStore;
   const {isLogin} = authStore;
-  const {getLandlordHouseList, againGetLandlordHouseList} = useHouse();
+  const {useGetLandlordHouseList, againGetLandlordHouseList} = useHouse();
   // 删除房屋提示框
   const [delHouseAlterVisible, setDelHouseAlterVisible] = useState(false);
   const [chooseHouse, setChooseHouse] = useState<HouseEntity.IResultHouse>();
   // 获取该房东的房屋信息
-  getLandlordHouseList();
+  useGetLandlordHouseList();
 
   /**
    * 添加一个房子
