@@ -1,13 +1,10 @@
-import { observer } from 'mobx-react-lite';
-import { Text, View } from '@tarojs/components';
-import ImageComp from '@/components/Image';
-import TagComp from '@/components/Tag';
+import { Image, Tag } from '@/components';
 import { CommonUtil } from '@/utils/CommonUtil';
+import { Text, View } from '@tarojs/components';
+import { observer } from 'mobx-react-lite';
 import './index.less';
-import '@/pages/tabbar/landlord/home/index.less';
 
 interface IProps {
-  key?: number;
   houseName: string;
   isShowLandlord?: boolean;
   landlordImg?: string;
@@ -28,7 +25,6 @@ interface IProps {
 
 function TenantHouseCard(props: IProps) {
   const {
-    key,
     houseName,
     isShowLandlord = true,
     landlordImg,
@@ -55,45 +51,42 @@ function TenantHouseCard(props: IProps) {
   };
 
   return (
-    <View className='house-card-container' key={ key }>
-      <View className='house-name'>{ houseName }</View>
-      {
-        isShowLandlord ? <View className='home-landlord-info'>
-          <View className='flex items-center'>
-            <ImageComp
-              src={ landlordImg }
-              className='landlord-head-img'
-            />
-            <Text className='landlord-text'>{ landlordName }</Text>
-          </View>
-        </View> : null
-      }
-      <View className='house-content' onClick={ clickHouseContent }>
+    <View className='house-card-container mb-5 px-3 py-4 rounded-lg shadow-md bg-bg-first'>
+      <View className='text-lg pb-1'>{houseName}</View>
+      {isShowLandlord ? (
+        <View className='flex items-center mt-2'>
+          <Image src={landlordImg} className='rounded-full w-8 h-8' />
+          <Text className='ml-2 text-sm text-font-third'>{landlordName}</Text>
+        </View>
+      ) : null}
+      <View className='house-content' onClick={clickHouseContent}>
         <View className='img-wrap'>
-          <ImageComp src={ houseImg }/>
+          <Image src={houseImg} />
         </View>
         <View className='info-wrap'>
           <View className='info-item'>
             <Text className='label'>状态：</Text>
-            {
-              isStatusSlot ? StatusSlotComponent : <TagComp content={ statusText } bgColor={ statusBg }/>
-            }
+            {isStatusSlot ? (
+              StatusSlotComponent
+            ) : (
+              <Tag content={statusText} bgColor={statusBg} />
+            )}
           </View>
           <View className='info-item'>
             <Text className='label'>租金：</Text>
-            <Text className='price font-bold'>￥{ housePrice }</Text>
+            <Text className='price font-bold'>￥{housePrice}</Text>
           </View>
           <View className='info-item'>
-            <Text className='label'>{ dateText }</Text>
-            <Text>{ CommonUtil.formatUtcTime(date) }</Text>
+            <Text className='label'>{dateText}</Text>
+            <Text>{CommonUtil.formatUtcTime(date)}</Text>
           </View>
           <View className='info-item'>
             <Text className='label'>地址：</Text>
-            <Text className='info-address'>{ address }</Text>
+            <Text className='info-address'>{address}</Text>
           </View>
         </View>
       </View>
-      { isFooterSlot ? FooterSlotComponent : null }
+      {isFooterSlot ? FooterSlotComponent : null}
     </View>
   );
 }

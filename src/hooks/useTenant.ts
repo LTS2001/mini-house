@@ -1,13 +1,13 @@
 import TenantBusiness from '@/business/TenantBussiness';
-import leaseStore from '@/stores/LeaseStore';
+import leaseStore from '@/stores/lease';
 import { removeStorageSync } from '@tarojs/taro';
 import AuthConstant from '@/constant/AuthConstant';
-import authStore from '@/stores/AuthStore';
-import userStore from '@/stores/UserStore';
-import socketStore from '@/stores/SocketStore';
+import authStore from '@/stores/auth';
+import userStore from '@/stores/user';
+import socketStore from '@/stores/socket';
 import { eventCenter } from '@tarojs/runtime';
-import chatStore from '@/stores/ChatStore';
-import reportStore from '@/stores/ReportStore';
+import chatStore from '@/stores/chat';
+import reportStore from '@/stores/repair';
 
 export default function useTenant() {
   const {setLoginState, setToken} = authStore;

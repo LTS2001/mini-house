@@ -1,94 +1,66 @@
-import { Text, View } from '@tarojs/components';
-import { useEffect, useState } from 'react';
-import Taro from '@tarojs/taro';
 import { ArrowLeft } from '@nutui/icons-react-taro';
-import './index.less';
+import { Text, View } from '@tarojs/components';
+import { getSystemInfoSync, navigateBack } from '@tarojs/taro';
+import cls from 'classnames';
 import { observer } from 'mobx-react-lite';
-
+import { CSSProperties, PropsWithChildren, useEffect, useState } from 'react';
 interface IProps {
   className?: string;
-  style?: {},
+  style?: CSSProperties;
   title?: string;
-  bgColor?: string;
   mode?: 'back' | 'home';
-  color?: string;
-  isSlot?: boolean;
-  SlotComp?: Function;
-  onClickBack?: Function;
-
-  [pro: string]: any;
+  onClickBack?: () => Promise<void>;
+  header?: React.ReactNode;
 }
 
-function Navbar(props: IProps) {
-
+function Navbar(props: IProps & PropsWithChildren) {
+  const { className, title, mode, onClickBack, header, style } = props;
   const [navbarHeight, setNavbarHeight] = useState(0);
+  const [canBack, setCanBack] = useState(false);
 
   useEffect(() => {
-    const {statusBarHeight} = Taro.getSystemInfoSync();
+    const { statusBarHeight } = getSystemInfoSync();
     statusBarHeight ? setNavbarHeight(statusBarHeight + 44) : 0;
   }, []);
 
-  return (() => {
-    const {
-      className = '',
-      style = {},
-      title = '',
-      bgColor = 'var(--bg-first)',
-      mode = '',
-      color = 'var(--font-first)',
-      isSlot = false,
-      SlotComp,
-      onClickBack
-    } = props;
+  useEffect(() => {
+    if (canBack) {
+      navigateBack();
+      setCanBack(false);
+    }
+  }, [canBack]);
 
-    const [canBack, setCanBack] = useState(false);
+  const handleBack = async () => {
+    await onClickBack?.();
+    setCanBack(true);
+  };
 
-    const handleBack = async () => {
-      if (!onClickBack) {
-        setCanBack(true);
-        return;
-      }
-      await onClickBack();
-      setCanBack(true);
-    };
-
-    useEffect(() => {
-      if (canBack) {
-        Taro.navigateBack();
-        setCanBack(false);
-      }
-    }, [canBack]);
-    return (
-      <View className={ `light ${ className } page-container` } style={ style }>
-        <View
-          className='page-navbar'
-          style={
-            {
-              display: mode ? 'flex' : 'none',
-              minHeight: navbarHeight + 'px',
-              paddingTop: (navbarHeight - 36) + 'px',
-              backgroundColor: bgColor,
-              color
-            }
-          }>
-          {
-            isSlot ?
-              SlotComp && SlotComp() :
-              (<View className='navbar-header'>
-                {
-                  mode === 'back' &&
-                    <View className='navbar-left-arrow' onClick={ handleBack }>
-                      <ArrowLeft/> 
-                    </View>
-                }
-                <Text>{ title }</Text>
-              </View>)
-          }
-        </View>
-        { props.children }
-      </View>
-    );
-  })();
+  return (
+    <View className={cls('light', className)} style={style}>
+      {header
+        ? header
+        : mode && (
+            <View
+              className='flex items-center justify-center sticky top-0 pb-3 box-border z-50 border-b shadow-md text-lg bg-zinc-50'
+              style={{
+                minHeight: navbarHeight + 'px',
+                paddingTop: navbarHeight - 36 + 'px',
+              }}
+            >
+              {mode === 'back' && (
+                <View
+                  className='absolute left-4 w-8 h-8 cursor-pointer'
+                  onClick={handleBack}
+                >
+                  <ArrowLeft />
+                </View>
+              )}
+              <Text>{title}</Text>
+            </View>
+          )}
+      {props.children}
+    </View>
+  );
 }
 
 export default observer(Navbar);

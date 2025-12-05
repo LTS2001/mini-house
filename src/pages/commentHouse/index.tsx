@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import systemStore from '@/stores/SystemStore';
+import systemStore from '@/stores/system';
 import Navbar from '@/components/Navbar';
 import { Text, View } from '@tarojs/components';
 import { Rate, TextArea, Uploader } from '@nutui/nutui-react-taro';
@@ -7,11 +7,11 @@ import './index.less';
 import ButtonComp from '@/components/Button';
 import { useState } from 'react';
 import ImageConstant from '@/constant/ImageConstant';
-import authStore from '@/stores/AuthStore';
+import authStore from '@/stores/auth';
 import CodeConstant from '@/constant/CodeConstant';
 import { getCurrentInstance, navigateBack, showToast } from '@tarojs/taro';
 import HouseCommentBusiness from '@/business/HouseCommentBusiness';
-import userStore from '@/stores/UserStore';
+import userStore from '@/stores/user';
 
 function CommentHouse() {
   const routerParam = getCurrentInstance().router?.params;

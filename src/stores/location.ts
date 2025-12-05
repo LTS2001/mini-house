@@ -1,12 +1,12 @@
 import { configure, makeAutoObservable } from 'mobx';
 
 configure({
-  enforceActions: 'always'
+  enforceActions: 'always',
 });
 
 class LocationStore {
   constructor() {
-    makeAutoObservable(this, {}, {autoBind: true});
+    makeAutoObservable(this, {}, { autoBind: true });
   }
 
   /**
@@ -55,19 +55,19 @@ class LocationStore {
 
   setMinLat(minLat: number) {
     this.minLat = minLat;
-  };
+  }
 
   setMaxLat(maxLat: number) {
     this.maxLat = maxLat;
-  };
+  }
 
   setMinLng(minLng: number) {
     this.minLng = minLng;
-  };
+  }
 
   setMaxLng(maxLng: number) {
     this.maxLng = maxLng;
-  };
+  }
 
   /**
    * 设置title

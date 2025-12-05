@@ -1,13 +1,13 @@
 import { observer } from 'mobx-react-lite';
 import Navbar from '@/components/Navbar';
 import { View } from '@tarojs/components';
-import systemStore from '@/stores/SystemStore';
+import systemStore from '@/stores/system';
 import './index.less';
 import ImageComp from '@/components/Image';
 import { useEffect, useState } from 'react';
 import AuthConstant from '@/constant/AuthConstant';
 import BusinessConstant from '@/constant/BusinessConstant';
-import chatStore from '@/stores/ChatStore';
+import chatStore from '@/stores/chat';
 import EmptyComp from '@/components/Empty';
 import { ChatEntity } from '@/entities/ChatEntity';
 import useIdentity from '@/hooks/useIdentity';

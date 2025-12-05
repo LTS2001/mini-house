@@ -1,8 +1,8 @@
-import authStore from '@/stores/AuthStore';
+import authStore from '@/stores/auth';
 import { navigateTo } from '@tarojs/taro';
 import BusinessConstant from '@/constant/BusinessConstant';
 import HouseCollectBusiness from '@/business/HouseCollectBusiness';
-import userStore from '@/stores/UserStore';
+import userStore from '@/stores/user';
 
 export default function useCollect() {
   /**

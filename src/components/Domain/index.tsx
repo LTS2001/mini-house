@@ -1,7 +1,7 @@
-import { View, Image } from '@tarojs/components';
-import { showToast, navigateTo } from '@tarojs/taro';
-import arrowImg from '@/static/images/icon/arrow-right.png';
+import { Text, View } from '@tarojs/components';
+import { navigateTo, showToast } from '@tarojs/taro';
 import { ReactNode } from 'react';
+import LocalIcon from '../LocalIcon';
 
 interface IProps {
   domainList: Array<{
@@ -31,26 +31,22 @@ const Domain = (props: IProps) => {
     navigateTo({ url });
   };
 
-  return (
-    <View className='body'>
-      {domainList.map((domain) => {
-        return (
-          <View
-            key={domain.name}
-            onClick={() => toDetail(domain.to)}
-            className='domain-item'
-          >
-            {domain.icon}
-            <View className='text'>{domain.text}</View>
-            {domain.notice ? (
-              <View className='badge'>{domain.notice}</View>
-            ) : null}
-            <Image src={arrowImg} className='arrow-icon' />
-          </View>
-        );
-      })}
+  return domainList.map((domain, i) => (
+    <View
+      key={domain.name}
+      onClick={() => toDetail(domain.to)}
+      className='flex justify-between items-center p-4'
+      style={{
+        borderBottom: '1px solid var(--split-line)',
+        borderTop: i === 0 ? '1px solid var(--split-line)' : 'none',
+      }}
+    >
+      {domain.icon}
+      <Text className='ml-2 flex-1'>{domain.text}</Text>
+      {domain.notice ? <Text className='badge'>{domain.notice}</Text> : null}
+      <LocalIcon name='arrow-right' />
     </View>
-  );
+  ));
 };
 
 export default Domain;

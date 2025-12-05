@@ -1,10 +1,10 @@
 import { observer } from 'mobx-react-lite';
 import Navbar from '@/components/Navbar';
-import systemStore from '@/stores/SystemStore';
+import systemStore from '@/stores/system';
 import { View } from '@tarojs/components';
 import { useEffect, useState } from 'react';
 import HouseLeaseBusiness from '@/business/HouseLeaseBusiness';
-import userStore from '@/stores/UserStore';
+import userStore from '@/stores/user';
 import { LeaseEntity } from '@/entities/LeaseEntity';
 import EmptyComp from '@/components/Empty';
 import HouseCard from '@/components/HouseCard';

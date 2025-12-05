@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import leaseStore from '@/stores/LeaseStore';
+import leaseStore from '@/stores/lease';
 
 export default function useLease() {
   const {pendingLeaseList} = leaseStore;

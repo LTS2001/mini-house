@@ -1,6 +1,6 @@
 import { showToast, navigateBack } from "@tarojs/taro";
 import Navbar from "@/components/Navbar";
-import authStore from "@/stores/AuthStore";
+import authStore from "@/stores/auth";
 import {
   Button,
   DatePicker,
@@ -16,8 +16,8 @@ import ImageConstant from "@/constant/ImageConstant";
 import CodeConstant from "@/constant/CodeConstant";
 import "./index.less";
 import useIdentity from "@/hooks/useIdentity";
-import userStore from "@/stores/UserStore";
-import systemStore from "@/stores/SystemStore";
+import userStore from "@/stores/user";
+import systemStore from "@/stores/system";
 import EmptyComp from "@/components/Empty";
 
 // 选择出生日期的事件只能选到60年前
@@ -154,10 +154,10 @@ const IdentityVerification = () => {
     <Navbar
       className="identity-verification"
       mode="back"
-      title={systemConfig.verificationEntry === 1 ? "实名认证" : "NULL"}
+      title={systemConfig?.verificationEntry === 1 ? "实名认证" : "NULL"}
       bgColor="var(--mini-first)"
     >
-      {systemConfig.verificationEntry === 1 ? (
+      {systemConfig?.verificationEntry === 1 ? (
         <>
           <Form
             form={form}

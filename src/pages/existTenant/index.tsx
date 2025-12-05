@@ -3,12 +3,12 @@ import { View, Text } from "@tarojs/components";
 import ButtonComp from "@/components/Button";
 import Navbar from "@/components/Navbar";
 import TenantCard from "@/components/TenantCard";
-import userStore from "@/stores/UserStore";
-import systemStore from "@/stores/SystemStore";
+import userStore from "@/stores/user";
+import systemStore from "@/stores/system";
 import { CommonUtil } from "@/utils/CommonUtil";
 import "./index.less";
 import { LeaseEntity } from "@/entities/LeaseEntity";
-import leaseStore from "@/stores/LeaseStore";
+import leaseStore from "@/stores/lease";
 
 const ExistTenant = () => {
   const { releaseTenant } = userStore;

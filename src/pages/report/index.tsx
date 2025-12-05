@@ -6,12 +6,12 @@ import './index.less';
 import ButtonComp from '@/components/Button';
 import ImageConstant from '@/constant/ImageConstant';
 import { getCurrentInstance, navigateBack, showToast } from '@tarojs/taro';
-import authStore from '@/stores/AuthStore';
+import authStore from '@/stores/auth';
 import CodeConstant from '@/constant/CodeConstant';
 import HouseReportBusiness from '@/business/HouseReportBusiness';
 import useReport from '@/hooks/useReport';
-import userStore from '@/stores/UserStore';
-import socketStore from '@/stores/SocketStore';
+import userStore from '@/stores/user';
+import socketStore from '@/stores/socket';
 import AuthConstant from '@/constant/AuthConstant';
 import BusinessConstant from '@/constant/BusinessConstant';
 

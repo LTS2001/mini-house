@@ -1,8 +1,8 @@
 import BusinessConstant from '@/constant/BusinessConstant';
 import { useEffect, useMemo } from 'react';
-import userStore from '@/stores/UserStore';
-import authStore from '@/stores/AuthStore';
-import chatStore from '@/stores/ChatStore';
+import userStore from '@/stores/user';
+import authStore from '@/stores/auth';
+import chatStore from '@/stores/chat';
 import AuthConstant from '@/constant/AuthConstant';
 import ChatBusiness from '@/business/ChatBusiness';
 import { ChatEntity } from '@/entities/ChatEntity';

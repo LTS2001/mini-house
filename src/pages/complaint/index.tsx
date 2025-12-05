@@ -7,9 +7,9 @@ import ButtonComp from '@/components/Button';
 import { navigateBack, showToast } from '@tarojs/taro';
 import ImageConstant from '@/constant/ImageConstant';
 import ComplaintBusiness from '@/business/ComplaintBusiness';
-import authStore from '@/stores/AuthStore';
+import authStore from '@/stores/auth';
 import CodeConstant from '@/constant/CodeConstant';
-import userStore from '@/stores/UserStore';
+import userStore from '@/stores/user';
 import AuthConstant from '@/constant/AuthConstant';
 import BusinessConstant from '@/constant/BusinessConstant';
 

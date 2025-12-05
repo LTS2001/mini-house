@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import Navbar from '@/components/Navbar';
 import { View, Image, ScrollView, Input } from '@tarojs/components';
-import systemStore from '@/stores/SystemStore';
+import systemStore from '@/stores/system';
 import './index.less';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -17,15 +17,15 @@ import VideoImg from '@/static/images/icon/video.png';
 import ButtonComp from '@/components/Button';
 import ImageComp from '@/components/Image';
 import ChatBusiness from '@/business/ChatBusiness';
-import authStore from '@/stores/AuthStore';
+import authStore from '@/stores/auth';
 import AuthConstant from '@/constant/AuthConstant';
 import BusinessConstant from '@/constant/BusinessConstant';
-import chatStore from '@/stores/ChatStore';
+import chatStore from '@/stores/chat';
 import { ChatEntity } from '@/entities/ChatEntity';
 import { CommonUtil } from '@/utils/CommonUtil';
 import { eventCenter } from '@tarojs/runtime';
 import EventConstant from '@/constant/EventConstant';
-import socketStore from '@/stores/SocketStore';
+import socketStore from '@/stores/socket';
 import {
   ImagePreview,
   PullToRefresh,

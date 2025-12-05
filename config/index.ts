@@ -108,6 +108,7 @@ const config = {
     '@/business': path.resolve(__dirname, '..', 'src/business'),
     '@/components': path.resolve(__dirname, '..', 'src/components'),
     '@/constant': path.resolve(__dirname, '..', 'src/constant'),
+    '@/constants': path.resolve(__dirname, '..', 'src/constants'),
     '@/entities': path.resolve(__dirname, '..', 'src/entities'),
     '@/hooks': path.resolve(__dirname, '..', 'src/hooks'),
     '@/request': path.resolve(__dirname, '..', 'src/request'),

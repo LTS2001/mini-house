@@ -1,14 +1,13 @@
 import { observer } from 'mobx-react-lite';
 import Navbar from '@/components/Navbar';
 import './index.less';
-import houseStore from '@/stores/HouseStore';
+import houseStore from '@/stores/house';
 import HouseImageList from '@/components/HouseImageList';
 import ShowCollectFees from '@/components/ShowCollectFees';
 import ShowHouseMessage from '@/components/ShowHouseMessage';
 import { useEffect, useState } from 'react';
 import { Image, Text, View } from '@tarojs/components';
-import systemStore from '@/stores/SystemStore';
-import arrowImg from '@/static/images/icon/arrow-right.png';
+import systemStore from '@/stores/system';
 import { makePhoneCall, navigateTo } from '@tarojs/taro';
 import ImageComp from '@/components/Image';
 import PhoneImg from '@/static/images/icon/phone.png';
@@ -16,8 +15,9 @@ import ChatImg from '@/static/images/icon/chat.png';
 import { HouseConstant } from '@/constant/HouseConstant';
 import { TenantEntity } from '@/entities/TenantEntity';
 import HouseLeaseBusiness from '@/business/HouseLeaseBusiness';
-import chatStore from '@/stores/ChatStore';
+import chatStore from '@/stores/chat';
 import useChat from '@/hooks/useChat';
+import { LocalIcon } from '@/components';
 
 function LandlordLookHouse() {
   const { currentHouse } = houseStore;
@@ -64,7 +64,7 @@ function LandlordLookHouse() {
   };
 
   return (
-    <Navbar mode='back' bgColor='var(--mini-third)' title={currentHouse?.name}>
+    <Navbar mode='back' title={currentHouse?.name}>
       <View
         className='landlord-look-container'
         style={{ height: systemStore.haveNavbarNotTabbarHeight }}
@@ -99,7 +99,7 @@ function LandlordLookHouse() {
           ) : null}
           <View className='comment-enter' onClick={lookHouseComment}>
             <Text>查看房屋评论</Text>
-            <Image src={arrowImg} className='arrow-icon' />
+            <LocalIcon name='arrow-right' />
           </View>
         </View>
         <ShowCollectFees houses={currentHouse} />

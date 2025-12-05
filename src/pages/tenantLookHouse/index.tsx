@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { makePhoneCall, navigateTo, showToast } from '@tarojs/taro';
 import { HouseEntity } from '@/entities/HouseEntity';
-import houseStore from '@/stores/HouseStore';
+import houseStore from '@/stores/house';
 import Navbar from '@/components/Navbar';
 import HouseImageList from '@/components/HouseImageList';
 import ShowCollectFees from '@/components/ShowCollectFees';
@@ -14,23 +14,22 @@ import collectImg from '@/static/images/icon/collect.png';
 import collectedImg from '@/static/images/icon/collected.png';
 import PhoneImg from '@/static/images/icon/phone.png';
 import ButtonComp from '@/components/Button';
-import authStore from '@/stores/AuthStore';
 import BusinessConstant from '@/constant/BusinessConstant';
 import HouseLeaseBusiness from '@/business/HouseLeaseBusiness';
 import AlterComp from '@/components/Alter';
 import { HouseConstant } from '@/constant/HouseConstant';
-import systemStore from '@/stores/SystemStore';
+import systemStore from '@/stores/system';
 import useCollect from '@/hooks/useCollect';
-import socketStore from '@/stores/SocketStore';
+import socketStore from '@/stores/socket';
 import AuthConstant from '@/constant/AuthConstant';
-import arrowImg from '@/static/images/icon/arrow-right.png';
 import ImageComp from '@/components/Image';
 import ChatImg from '@/static/images/icon/chat.png';
-import userStore from '@/stores/UserStore';
-import chatStore from '@/stores/ChatStore';
+import { userStore, authStore } from '@/stores';
+import chatStore from '@/stores/chat';
 import useChat from '@/hooks/useChat';
 import Popup from '@/components/Popup';
 import { Input } from '@nutui/nutui-react-taro';
+import { LocalIcon } from '@/components';
 
 const TenantLookHouse = () => {
   const { updateHouseCollectList, currentHouse } = houseStore;
@@ -177,7 +176,7 @@ const TenantLookHouse = () => {
   };
 
   return (
-    <Navbar mode='back' bgColor='var(--mini-third)' title={houses?.name}>
+    <Navbar mode='back' title={houses?.name}>
       <View
         className='tenant-look-container'
         style={{ height: systemStore.haveNavbarNotTabbarHeight }}
@@ -216,7 +215,7 @@ const TenantLookHouse = () => {
           </View>
           <View className='comment-enter' onClick={lookHouseComment}>
             <Text>查看房屋评论</Text>
-            <Image src={arrowImg} className='arrow-icon' />
+            <LocalIcon name='arrow-right' />
           </View>
           {leaseState === HouseConstant.HouseToLeaseMap.rejected ||
           leaseState === HouseConstant.HouseToLeaseMap.rented ? (

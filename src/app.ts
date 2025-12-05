@@ -1,19 +1,17 @@
 import { useDidShow } from '@tarojs/taro';
-// 全局样式
-import './app.less';
-import SystemConfigBusiness from './business/SystemConfigBusiness';
-import systemStore from './stores/SystemStore';
-import useSocket from './hooks/useSocket';
-import useChat from './hooks/useChat';
-import useIdentity from './hooks/useIdentity';
-import { useEffect } from 'react';
-import chatStore from './stores/ChatStore';
 import { observer } from 'mobx-react-lite';
+import { useEffect } from 'react';
+import './app.less';
+import { getUserInfo } from './business';
+import SystemConfigBusiness from './business/SystemConfigBusiness';
+import useChat from './hooks/useChat';
+import useSocket from './hooks/useSocket';
+import chatStore from './stores/chat';
+import systemStore from './stores/system';
 
 function App(props) {
   const { useConnectWebSocket, getWebSocketMessage } = useSocket();
   const { useInitChatSessionList } = useChat();
-  const { getUserInfo } = useIdentity();
   const { senderId } = chatStore;
 
   // 连接 websocket

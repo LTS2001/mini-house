@@ -1,11 +1,11 @@
+import { landlordLogout } from '@/business';
+import AlterComp from '@/components/Alter';
+import AuthConstant from '@/constant/AuthConstant';
+import useTenant from '@/hooks/useTenant';
+import authStore from '@/stores/auth';
+import { Button, View } from '@tarojs/components';
 import { showToast } from '@tarojs/taro';
 import { useState } from 'react';
-import { Button } from '@tarojs/components';
-import AlterComp from '@/components/Alter';
-import useTenant from '@/hooks/useTenant';
-import authStore from '@/stores/AuthStore';
-import AuthConstant from '@/constant/AuthConstant';
-import useLandlord from '@/hooks/useLandlord';
 interface IProps {
   isLogin: boolean;
 }
@@ -13,7 +13,6 @@ const Logout = (props: IProps) => {
   const { isLogin } = props;
   const [logoutPopupVisible, setLogoutPopupVisible] = useState(false);
   const { tenantLogout } = useTenant();
-  const { landlordLogout } = useLandlord();
   const { identity } = authStore;
   const { TENANT, LANDLORD } = AuthConstant;
   /**
@@ -31,10 +30,10 @@ const Logout = (props: IProps) => {
     });
   };
   return (
-    <>
+    <View className='mx-8 mt-8'>
       {isLogin && (
         <Button
-          className='logout-btn'
+          className='bg-mini-first text-font-second'
           onClick={() => setLogoutPopupVisible(true)}
         >
           退出登录
@@ -46,7 +45,7 @@ const Logout = (props: IProps) => {
         onConfirm={confirmLogout}
         content='您确定要退出登录吗？'
       />
-    </>
+    </View>
   );
 };
 

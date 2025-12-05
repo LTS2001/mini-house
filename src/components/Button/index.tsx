@@ -9,7 +9,7 @@ interface IProps {
   onClick?: Function;
 }
 
-const ButtonComp = (props: IProps) => {
+const Button = (props: IProps) => {
   const {
     className = '',
     bgColor = 'var(--mini-first)',
@@ -25,13 +25,13 @@ const ButtonComp = (props: IProps) => {
 
   return (
     <View
-      className={ `${ className } ${ size } button-comp-container` }
-      style={ {backgroundColor: bgColor} }
-      onTap={ handleTap }
+      className={`${className} ${size} button-comp-container`}
+      style={{ backgroundColor: bgColor }}
+      onTap={handleTap}
     >
-      { title }
+      {title}
     </View>
   );
 };
 
-export default ButtonComp;
+export default Button;

@@ -1,8 +1,8 @@
 import { useMemo, useEffect, useState } from "react";
 import TenantBusiness from "@/business/TenantBussiness";
-import leaseStore from "@/stores/LeaseStore";
+import leaseStore from "@/stores/lease";
 import { HouseConstant } from "@/constant/HouseConstant";
-import houseStore from "@/stores/HouseStore";
+import houseStore from "@/stores/house";
 import { HouseEntity } from "@/entities/HouseEntity";
 import { CommonUtil } from "@/utils/CommonUtil";
 

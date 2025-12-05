@@ -1,5 +1,5 @@
 import MapApi from '@/api/MapApi';
-import locationStore from '@/stores/LocationStore';
+import locationStore from '@/stores/location';
 import { showToast } from '@tarojs/taro';
 import { CommonUtil } from '@/utils/CommonUtil';
 import MapConstant from '@/constant/MapConstant';

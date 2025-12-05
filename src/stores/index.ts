@@ -1,0 +1,9 @@
+export { default as userStore } from './user';
+export { default as authStore } from './auth';
+export { default as systemStore } from './system';
+export { default as chatStore } from './chat';
+export { default as houseStore } from './house';
+export { default as leaseStore } from './lease';
+export { default as socketStore } from './socket';
+export { default as repairStore } from './repair';
+export { default as localtionStore } from './location';

@@ -1,13 +1,13 @@
 import { showToast } from "@tarojs/taro";
 import { View, Text } from "@tarojs/components";
 import Navbar from "@/components/Navbar";
-import leaseStore from "@/stores/LeaseStore";
+import leaseStore from "@/stores/lease";
 import { observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { HouseConstant } from "@/constant/HouseConstant";
 import { DatePicker, PickerOption, Loading } from "@nutui/nutui-react-taro";
 import { CommonUtil } from "@/utils/CommonUtil";
-import systemStore from "@/stores/SystemStore";
+import systemStore from "@/stores/system";
 import RentBillBusiness from "@/business/RentBillBusiness";
 import { RentBillEntity } from "@/entities/RentBillEntity";
 import ConfirmPopup from "./ConfirmPopup";

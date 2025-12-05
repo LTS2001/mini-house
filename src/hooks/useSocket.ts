@@ -1,9 +1,9 @@
 import Taro, { useDidShow } from '@tarojs/taro';
 import BusinessConstant from '@/constant/BusinessConstant';
 import { useEffect } from 'react';
-import socketStore from '@/stores/SocketStore';
-import userStore from '@/stores/UserStore';
-import authStore from '@/stores/AuthStore';
+import socketStore from '@/stores/socket';
+import userStore from '@/stores/user';
+import authStore from '@/stores/auth';
 import { eventCenter } from '@tarojs/runtime';
 import EventConstant from '@/constant/EventConstant';
 import AuthConstant from '@/constant/AuthConstant';

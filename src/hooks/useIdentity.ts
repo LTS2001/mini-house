@@ -1,31 +1,16 @@
-import { showToast, redirectTo } from '@tarojs/taro';
-import authenticateStore from '@/stores/AuthStore';
-import AuthConstant from '@/constant/AuthConstant';
 import LandlordBusiness from '@/business/LandlordBusiness';
 import TenantBusiness from '@/business/TenantBussiness';
-import ImageConstant from '@/constant/ImageConstant';
-import userStore from '@/stores/UserStore';
-import { TenantEntity } from '@/entities/TenantEntity';
+import AuthConstant from '@/constant/AuthConstant';
 import BusinessConstant from '@/constant/BusinessConstant';
+import ImageConstant from '@/constant/ImageConstant';
 import { LandlordEntity } from '@/entities/LandlordEntity';
-import authStore from '@/stores/AuthStore';
+import { TenantEntity } from '@/entities/TenantEntity';
+import { authStore } from '@/stores';
+import { redirectTo, showToast } from '@tarojs/taro';
 
 export default function useIdentity() {
-  const identity = authenticateStore.identity;
-  const { setUser } = userStore;
+  const { identity } = authStore;
   const { setPreIdentityState, clearIdentityState } = authStore;
-  /**
-   * 用户登录
-   * @param phone 手机
-   * @param password 密码
-   */
-  const userLogin = async (phone: string, password: string) => {
-    if (identity === AuthConstant.LANDLORD) {
-      await LandlordBusiness.landlordLogin(phone, password);
-    } else if (identity === AuthConstant.TENANT) {
-      await TenantBusiness.tenantLogin(phone, password);
-    }
-  };
 
   /**
    * 用户注册
@@ -49,21 +34,6 @@ export default function useIdentity() {
       await LandlordBusiness.landlordRegistry(phone, password);
     } else if (identity === AuthConstant.TENANT) {
       await TenantBusiness.tenantRegistry(phone, password);
-    }
-  };
-
-  /**
-   * 获取用户信息
-   */
-  const getUserInfo = async () => {
-    if (identity === AuthConstant.LANDLORD) {
-      // 房东端
-      const user: any = await LandlordBusiness.getLandlord();
-      user && setUser(user);
-    } else if (identity === AuthConstant.TENANT) {
-      // 租客端
-      const user: any = await TenantBusiness.getTenant();
-      user && setUser(user);
     }
   };
 
@@ -183,10 +153,8 @@ export default function useIdentity() {
   };
 
   return {
-    getUserInfo,
     uploadUserHeadImgUrl: uploadUserHeadImgUrl(),
     updateUser,
-    userLogin,
     userRegistry,
     userIdentityVerification,
     getUserByIdList,

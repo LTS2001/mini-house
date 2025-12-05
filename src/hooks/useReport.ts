@@ -1,5 +1,5 @@
 import HouseReportBusiness from '@/business/HouseReportBusiness';
-import reportStore from '@/stores/ReportStore';
+import reportStore from '@/stores/repair';
 import { useMemo } from 'react';
 import BusinessConstant from '@/constant/BusinessConstant';
 

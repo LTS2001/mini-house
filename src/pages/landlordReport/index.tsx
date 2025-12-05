@@ -1,11 +1,11 @@
 import { observer } from 'mobx-react-lite';
 import Navbar from '@/components/Navbar';
-import reportStore from '@/stores/ReportStore';
+import reportStore from '@/stores/repair';
 import { ReportEntity } from '@/entities/ReportEntity';
 import { Image, Text, View } from '@tarojs/components';
 import Forbid from '@/static/images/icon/forbid.png';
 import ReportCard from '@/components/ReportCard';
-import systemStore from '@/stores/SystemStore';
+import systemStore from '@/stores/system';
 import './index.less';
 import ButtonComp from '@/components/Button';
 import { useEffect, useState } from 'react';
@@ -13,8 +13,8 @@ import AlterComp from '@/components/Alter';
 import BusinessConstant from '@/constant/BusinessConstant';
 import HouseReportBusiness from '@/business/HouseReportBusiness';
 import useReport from '@/hooks/useReport';
-import userStore from '@/stores/UserStore';
-import socketStore from '@/stores/SocketStore';
+import userStore from '@/stores/user';
+import socketStore from '@/stores/socket';
 import AuthConstant from '@/constant/AuthConstant';
 import HouseBusiness from '@/business/HouseBusiness';
 

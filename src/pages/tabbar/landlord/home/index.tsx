@@ -1,31 +1,25 @@
-import { useState } from 'react';
-import { observer } from 'mobx-react-lite';
+import { delHouseApi } from '@/api';
+import { againGetLandlordHouseList } from '@/business';
+import { Alter, Button, Empty, HouseCard, Navbar, Tag } from '@/components';
+import { HouseToStatusMap } from '@/constants';
+import { HouseEntity } from '@/entities';
+import { authStore, houseStore, systemStore, userStore } from '@/stores';
 import { View } from '@tarojs/components';
-import Navbar from '@/components/Navbar';
 import Taro, { showToast } from '@tarojs/taro';
-import TagComp from '@/components/Tag';
-import ButtonComp from '@/components/Button';
-import AlterComp from '@/components/Alter';
-import houseStore from '@/stores/HouseStore';
-import { HouseEntity } from '@/entities/HouseEntity';
-import authStore from '@/stores/AuthStore';
-import systemStore from '@/stores/SystemStore';
-import { HouseConstant } from '@/constant/HouseConstant';
-import HouseCard from '@/components/HouseCard';
-import EmptyComp from '@/components/Empty';
-import './index.less';
-import useHouse from '@/hooks/useHouse';
-import HouseBusiness from '@/business/HouseBusiness';
+import { observer } from 'mobx-react-lite';
+import { useEffect, useState } from 'react';
 
 function Home() {
-  const {landlordHouseList, setEditorCurrentHouse} = houseStore;
-  const {isLogin} = authStore;
-  const {useGetLandlordHouseList, againGetLandlordHouseList} = useHouse();
+  const { landlordHouseList, setEditorCurrentHouse } = houseStore;
+  const { isLogin } = authStore;
+  const { user } = userStore;
   // 删除房屋提示框
   const [delHouseAlterVisible, setDelHouseAlterVisible] = useState(false);
   const [chooseHouse, setChooseHouse] = useState<HouseEntity.IResultHouse>();
-  // 获取该房东的房屋信息
-  useGetLandlordHouseList();
+  // 登录成功后获取房屋信息
+  useEffect(() => {
+    againGetLandlordHouseList();
+  }, [isLogin, user]);
 
   /**
    * 添加一个房子
@@ -67,20 +61,20 @@ function Home() {
    * 确认删除房屋
    */
   const confirmDelHouse = async () => {
-    if (chooseHouse?.status === HouseConstant.HouseToStatusMap.release) {
+    if (chooseHouse?.status === HouseToStatusMap.release) {
       closeDelAlter();
       showToast({
         title: '该房屋处于出租状态！',
-        icon: 'error'
+        icon: 'error',
       });
       return;
     }
-    await HouseBusiness.delHouse(chooseHouse?.houseId!);
+    await delHouseApi(chooseHouse?.houseId!);
     againGetLandlordHouseList();
     closeDelAlter();
     showToast({
       title: '删除成功！',
-      icon: 'success'
+      icon: 'success',
     });
   };
 
@@ -97,16 +91,16 @@ function Home() {
   };
 
   return (
-    <Navbar
-      mode='home'
-      title='全部房屋'
-      bgColor='var(--mini-first)'
-    >
-      <View className='landlord-home-container' style={ {height: systemStore.haveNavbarHaveTabbarHeight} }>
-        {
-          landlordHouseList?.length && isLogin ?
-            landlordHouseList.map((item: HouseEntity.IResultHouse, idx: number) => {
-              const {notLeaseNotReleased, notLeaseReleased, release} = HouseConstant.HouseToStatusMap;
+    <Navbar mode='home' title='全部房屋'>
+      <View
+        style={{ height: systemStore.haveNavbarHaveTabbarHeight }}
+        className='p-2 overflow-scroll'
+      >
+        {landlordHouseList?.length && isLogin ? (
+          landlordHouseList.map(
+            (item: HouseEntity.IResultHouse, idx: number) => {
+              const { notLeaseNotReleased, notLeaseReleased, release } =
+                HouseToStatusMap;
               // 已发布未租
               const publish = item.status == notLeaseReleased;
               // 待租
@@ -115,50 +109,81 @@ function Home() {
               const rented = item.status == release;
               return (
                 <HouseCard
-                  key={ idx }
-                  houseName={ item.name }
-                  isShowLandlord={ false }
-                  houseImg={ JSON.parse(item.houseImg)[0] }
-                  isStatusSlot={ true }
+                  key={idx}
+                  houseName={item.name}
+                  isShowLandlord={false}
+                  houseImg={JSON.parse(item.houseImg)[0]}
+                  isStatusSlot={true}
                   StatusSlotComponent={
                     <>
-                      <TagComp
-                        content={ forRent ? '待租' : rented ? '已租' : '删除' }
-                        bgColor={ forRent ? 'var(--mini-third)' : rented ? 'var(--mini-first)' : 'var(--mini-fifth)' }
+                      <Tag
+                        content={forRent ? '待租' : rented ? '已租' : '删除'}
+                        bgColor={
+                          forRent
+                            ? 'var(--mini-third)'
+                            : rented
+                            ? 'var(--mini-first)'
+                            : 'var(--mini-fifth)'
+                        }
                       />
-                      <TagComp
-                        content={ rented || publish ? '已发布' : '未发布' }
-                        bgColor={ rented || publish ? 'var(--mini-first)' : 'var(--mini-third)' }/>
+                      <Tag
+                        content={rented || publish ? '已发布' : '未发布'}
+                        bgColor={
+                          rented || publish
+                            ? 'var(--mini-first)'
+                            : 'var(--mini-third)'
+                        }
+                      />
                     </>
                   }
-                  housePrice={ item.price }
+                  housePrice={item.price}
                   dateText='创建时间：'
-                  date={ item.createdAt }
-                  address={ `${ item.provinceName }${ item.cityName }${ item.areaName }${ item.addressName }` }
-                  isFooterSlot={ true }
+                  date={item.createdAt}
+                  address={`${item.provinceName}${item.cityName}${item.areaName}${item.addressName}`}
+                  isFooterSlot={true}
                   FooterSlotComponent={
-                    <View className='btn-group'>
-                      <ButtonComp title='查看' bgColor='var(--mini-third)' onClick={ () => toHouseInfo(item) }/>
-                      <ButtonComp title='编辑' onClick={ () => toEditor(item) }/>
-                      <ButtonComp title='删除' bgColor='var(--mini-fifth)' onClick={ () => openDelAlter(item) }/>
+                    <View className='flex justify-start gap-4 items-center mt-3'>
+                      <Button
+                        title='查看'
+                        size='small'
+                        bgColor='var(--mini-third)'
+                        onClick={() => toHouseInfo(item)}
+                      />
+                      <Button
+                        size='small'
+                        title='编辑'
+                        onClick={() => toEditor(item)}
+                      />
+                      <Button
+                        title='删除'
+                        size='small'
+                        bgColor='var(--mini-fifth)'
+                        onClick={() => openDelAlter(item)}
+                      />
                     </View>
                   }
                 />
               );
-            }) : <EmptyComp text={ isLogin ? '暂无房屋，点击右下角新增一个吧' : '请登陆后查看' }/>
-        }
-        {
-          isLogin ? (
-            <View className='add-home' onClick={ addHouse }>
-              +
-            </View>
-          ) : null
-        }
+            }
+          )
+        ) : (
+          <Empty
+            text={isLogin ? '暂无房屋，点击右下角新增一个吧' : '请登陆后查看'}
+          />
+        )}
+        {isLogin ? (
+          <View
+            className='fixed bottom-32 right-12 rounded-full w-12 h-12 bg-mini-first text-font-second text-3xl flex justify-center items-center'
+            onClick={addHouse}
+          >
+            +
+          </View>
+        ) : null}
       </View>
-      <AlterComp
-        visible={ delHouseAlterVisible }
-        onClose={ closeDelAlter }
-        onConfirm={ confirmDelHouse }
+      <Alter
+        visible={delHouseAlterVisible}
+        onClose={closeDelAlter}
+        onConfirm={confirmDelHouse}
         content='你确定要删除该房屋吗？'
       />
     </Navbar>

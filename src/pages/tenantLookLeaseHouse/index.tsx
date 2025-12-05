@@ -7,21 +7,21 @@ import ChartImg from '@/static/images/icon/chat.png';
 import ButtonComp from '@/components/Button';
 import ShowCollectFees from '@/components/ShowCollectFees';
 import ShowHouseMessage from '@/components/ShowHouseMessage';
-import leaseStore from '@/stores/LeaseStore';
+import leaseStore from '@/stores/lease';
 import { getCurrentInstance, makePhoneCall, navigateTo } from '@tarojs/taro';
 import { CommonUtil } from '@/utils/CommonUtil';
 import './index.less';
 import TagComp from '@/components/Tag';
-import systemStore from '@/stores/SystemStore';
+import systemStore from '@/stores/system';
 import collectedImg from '@/static/images/icon/collected.png';
 import collectImg from '@/static/images/icon/collect.png';
 import { useEffect, useMemo, useState } from 'react';
 import useCollect from '@/hooks/useCollect';
 import ImageComp from '@/components/Image';
-import arrowImg from '@/static/images/icon/arrow-right.png';
 import useChat from '@/hooks/useChat';
-import chatStore from '@/stores/ChatStore';
-import userStore from '@/stores/UserStore';
+import chatStore from '@/stores/chat';
+import { userStore } from '@/stores';
+import { LocalIcon } from '@/components';
 
 const TenantLookLeaseHouse = () => {
   const { currentLeaseHouse } = leaseStore;
@@ -102,11 +102,7 @@ const TenantLookLeaseHouse = () => {
   };
 
   return (
-    <Navbar
-      mode='back'
-      bgColor='var(--mini-third)'
-      title={currentLeaseHouse.houseName}
-    >
+    <Navbar mode='back' title={currentLeaseHouse.houseName}>
       <View
         className='tenant-look-lease-house-container'
         style={{ height: systemStore.haveNavbarNotTabbarHeight }}
@@ -151,7 +147,7 @@ const TenantLookLeaseHouse = () => {
           </View>
           <View className='comment-enter' onClick={lookHouseComment}>
             <Text>查看房屋评论</Text>
-            <Image src={arrowImg} className='arrow-icon' />
+            <LocalIcon name='arrow-right' />
           </View>
           <View className='time-wrap'>
             <View className='move-into-time'>

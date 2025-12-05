@@ -1,69 +1,58 @@
-import { Image, View } from '@tarojs/components';
-import { observer } from 'mobx-react-lite';
-import settingImg from '@/static/images/icon/setting.png';
-import maintenanceImg from '@/static/images/icon/maintenance.png';
-import leaseImg from '@/static/images/icon/lease.png';
-import ComplaintImg from '@/static/images/icon/complaint.png';
-import SwitchIdentity from '@/static/images/icon/switch-identity.png';
-import './index.less';
-import { navigateTo } from '@tarojs/taro';
-import { useEffect, useMemo } from 'react';
-import houseStore from '@/stores/HouseStore';
-import userStore from '@/stores/UserStore';
-import authStore from '@/stores/AuthStore';
-import useIdentity from '@/hooks/useIdentity';
-import Navbar from '@/components/Navbar';
-import systemStore from '@/stores/SystemStore';
-import useLandlord from '@/hooks/useLandlord';
-import useLease from '@/hooks/useLease';
-import useReport from '@/hooks/useReport';
-import ImageComp from '@/components/Image';
+import { getTenantsByLandlordId, switchIdentity } from '@/business';
+import { Domain, Image, LocalIcon, Logout, Navbar } from '@/components';
 import useSocket from '@/hooks/useSocket';
-import Logout from '@/components/Logout';
-import Domain from '@/components/Domain';
+import {
+  authStore,
+  houseStore,
+  leaseStore,
+  repairStore,
+  userStore,
+} from '@/stores';
+import { Text, View } from '@tarojs/components';
+import { navigateTo } from '@tarojs/taro';
+import { observer } from 'mobx-react-lite';
+import { useEffect, useMemo } from 'react';
 
 function LandlordUserComp() {
   const { user, releaseTenant } = userStore;
   const { isLogin } = authStore;
-  const { switchIdentity } = useIdentity();
-  const { leasePendingNoticeNum } = useLease();
-  const { landlordReportPendingNoticeNum } = useReport();
-  const { getTenantsByLandlordId } = useLandlord();
+  const { pendingLeaseNum } = leaseStore;
+  const { pendingLandlordRepairNum } = repairStore;
   const { getWebSocketMessage } = useSocket();
 
   // 功能区列表
   const domainList = useMemo(
     () => [
       {
-        icon: <Image src={settingImg} className='icon' />,
+        icon: <LocalIcon name='setting' />,
         text: '个人设置',
         name: 'personalSettings',
         to: '/pages/selfInfo/index',
         notice: 0,
       },
       {
-        icon: <Image src={maintenanceImg} className='icon' />,
+        icon: <LocalIcon name='maintenance' />,
         text: '房屋维修',
         name: 'houseRepair',
         to: '/pages/landlordReport/index',
-        notice: landlordReportPendingNoticeNum,
+        notice: pendingLandlordRepairNum,
       },
       {
-        icon: <Image src={leaseImg} className='icon' />,
+        icon: <LocalIcon name='lease' />,
         text: '租赁申请',
         name: 'leaseApplication',
         to: '/pages/leaseNotice/index',
-        notice: leasePendingNoticeNum,
+        notice: pendingLeaseNum,
       },
       {
-        icon: <Image src={ComplaintImg} className='icon' />,
+        icon: <LocalIcon name='complaint' />,
         text: '投诉建议',
         name: 'complaint',
         to: '/pages/complaintList/index',
         notice: 0,
       },
     ],
-    [leasePendingNoticeNum, landlordReportPendingNoticeNum]
+    [pendingLeaseNum, pendingLandlordRepairNum]
   );
 
   useEffect(() => {
@@ -73,36 +62,37 @@ function LandlordUserComp() {
   }, [user?.id]);
 
   return (
-    <Navbar
-      className='landlord-user-container'
-      style={{ height: systemStore.notNavbarHaveTabbarHeight }}
-    >
+    <Navbar>
       <View
         onClick={() =>
           navigateTo({
             url: isLogin ? '/pages/selfInfo/index' : '/pages/login/index',
           })
         }
-        className='header'
+        className='flex flex-col justify-center items-center w-full h-[300px] bg-gradient-to-br from-mini-first from-0% to-mini-second to-90% text-font-second'
       >
-        <Image
-          src={SwitchIdentity}
-          className='switch-identity-icon'
-          style={{ top: systemStore.navbarHeight - 36 + 'px' }}
+        <LocalIcon
+          name='switch-identity'
           onClick={switchIdentity}
+          className='self-start ml-4'
         />
-        <ImageComp src={user?.headImg} className='header-img' />
-        <View className='header-name font-bold'>
+        <Image
+          src={user?.headImg}
+          className='rounded-full shadow-[1px_1px_5px_2px_var(--box-shadow2)] w-[120px] h-[120px]'
+        />
+        <View className='text-[20px] mt-2 font-bold'>
           {isLogin ? user?.name : '请登录'}
         </View>
       </View>
-      <View className='info'>
-        <View className='have-house'>
-          <View className='count font-bold'>{houseStore.houseNumberTotal}</View>
-          <View className='title'>已有房屋</View>
+      <View className='flex justify-between px-5 -mt-[50px] '>
+        <View className='flex flex-col justify-center items-center shadow-lg border border-split-line rounded-[10px] w-[40%] h-[100px] bg-bg-first'>
+          <View className='text-[40px] text-mini-first font-bold'>
+            {houseStore.houseNumberTotal}
+          </View>
+          <Text>已有房屋</Text>
         </View>
         <View
-          className='have-tenant'
+          className='flex flex-col justify-center items-center border shadow-lg border-split-line rounded-[10px] w-[40%] h-[100px] bg-bg-first'
           onClick={() => {
             if (!releaseTenant?.length) {
               return;
@@ -110,11 +100,15 @@ function LandlordUserComp() {
             navigateTo({ url: '/pages/existTenant/index' });
           }}
         >
-          <View className='count font-bold'>{releaseTenant?.length}</View>
+          <View className='text-[40px] text-mini-first font-bold'>
+            {releaseTenant?.length}
+          </View>
           <View className='title'>已有租客</View>
         </View>
       </View>
-      <Domain domainList={domainList} isLogin={isLogin} />
+      <View className='mt-8 mx-4'>
+        <Domain domainList={domainList} isLogin={isLogin} />
+      </View>
       <Logout isLogin={isLogin} />
     </Navbar>
   );

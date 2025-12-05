@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import systemStore from '@/stores/SystemStore';
+import systemStore from '@/stores/system';
 import Navbar from '@/components/Navbar';
 import { Text, View } from '@tarojs/components';
 import './index.less';

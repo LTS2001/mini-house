@@ -1,14 +1,15 @@
+import { landlordLogout } from '@/business';
+import AuthConstant from '@/constant/AuthConstant';
+import CodeConstant from '@/constant/CodeConstant';
+import useTenant from '@/hooks/useTenant';
+import authStore from '@/stores/auth';
 import {
   addInterceptor,
   Chain,
+  navigateTo,
+  request,
   showToast,
-  request, navigateTo
 } from '@tarojs/taro';
-import CodeConstant from '@/constant/CodeConstant';
-import authStore from '@/stores/AuthStore';
-import AuthConstant from '@/constant/AuthConstant';
-import useLandlord from '@/hooks/useLandlord';
-import useTenant from '@/hooks/useTenant';
 
 /**
  * 请求拦截器与响应拦截器
@@ -31,26 +32,29 @@ addInterceptor((chain: Chain) => {
           // 后端返回了Token字段，说明是登录接口请求成功
           authStore.setLoginState(true, res.header.Token);
         }
-        if (res.data && res.data.code === CodeConstant.SUCCESS) {// 获取服务器成功的数据
+        if (res.data && res.data.code === CodeConstant.SUCCESS) {
+          // 获取服务器成功的数据
           return res.data?.data;
-        } else if (res.data && res.data.code === CodeConstant.NOT_LOGIN_ERROR) {//未登录
+        } else if (res.data && res.data.code === CodeConstant.NOT_LOGIN_ERROR) {
+          //未登录
           if (authStore.isLogin) {
-            if (authStore.identity === AuthConstant.TENANT) { // 租客身份
+            if (authStore.identity === AuthConstant.TENANT) {
+              // 租客身份
               useTenant().tenantLogout();
-            } else if (authStore.identity === AuthConstant.LANDLORD) { // 房东身份
-              useLandlord().landlordLogout();
+            } else if (authStore.identity === AuthConstant.LANDLORD) {
+              // 房东身份
+              landlordLogout();
             }
-            navigateTo({url: '/pages/tabbar/index'});
+            navigateTo({ url: '/pages/tabbar/index' });
           }
-          showToast({title: '未登录', icon: 'error'});
-          return new Promise(() => {
-          });
-        } else if (res.data?.status === 0) { // 腾讯地图api
+          showToast({ title: '未登录', icon: 'error' });
+          return new Promise(() => {});
+        } else if (res.data?.status === 0) {
+          // 腾讯地图api
           return res.data;
         } else {
-          showToast({title: res.data.message, icon: 'none'});
-          return new Promise(() => {
-          });
+          showToast({ title: res.data.message, icon: 'none' });
+          return new Promise(() => {});
         }
       }
       return Promise.reject(res);
@@ -59,7 +63,7 @@ addInterceptor((chain: Chain) => {
       // 代表与服务器联系失败
       showToast({
         title: '出错了！',
-        icon: 'error'
+        icon: 'error',
       });
       return Promise.reject(error);
     });
@@ -76,7 +80,7 @@ export default function <T = any>(params: {
   url: string;
   data?: T;
 }) {
-  const {url, method, data = null} = params;
+  const { url, method, data = null } = params;
   return request({
     url,
     method,

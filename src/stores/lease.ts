@@ -1,8 +1,8 @@
-import { configure, makeAutoObservable } from "mobx";
-import { LeaseEntity } from "@/entities/LeaseEntity";
+import { configure, makeAutoObservable } from 'mobx';
+import { LeaseEntity } from '@/entities/LeaseEntity';
 
 configure({
-  enforceActions: "always",
+  enforceActions: 'always',
 });
 
 class LeaseStore {
@@ -23,22 +23,27 @@ class LeaseStore {
   /**
    * 待处理租赁申请
    */
-  pendingLeaseList: any | Array<LeaseEntity.IPendingLease> = [];
+  pendingLeaseList: LeaseEntity.IPendingLease[] = [];
+
+  /**
+   * pending lease number
+   */
+  pendingLeaseNum: number = 0;
 
   /**
    * 当前正在被收租的租客
    */
   currentRentBillTenant: LeaseEntity.IExistLease | any = {
-    houseAddress: "广东省深圳市南山区桃园路",
+    houseAddress: '广东省深圳市南山区桃园路',
     houseId: 5,
-    houseName: "豪门单身公寓",
+    houseName: '豪门单身公寓',
     landlordId: 12,
-    leaseDate: "2024-12-21T15:05:33.000Z",
+    leaseDate: '2024-12-21T15:05:33.000Z',
     leaseMonths: 13,
-    tenantHeadImg: "/upload_1734682148167.0.1396289794714498.0.jpg",
+    tenantHeadImg: '/upload_1734682148167.0.1396289794714498.0.jpg',
     tenantId: 4,
-    tenantName: "帅气租客yo",
-    tenantPhone: "18453793540",
+    tenantName: '帅气租客yo',
+    tenantPhone: '18453793540',
   };
 
   /**
@@ -67,7 +72,8 @@ class LeaseStore {
   /**
    * 设置待处理租赁申请
    */
-  setPendingLeaseList(pendingLeaseList: LeaseEntity.IPendingLease) {
+  setPendingLeaseList(pendingLeaseList: LeaseEntity.IPendingLease[]) {
+    this.pendingLeaseNum = pendingLeaseList.length;
     this.pendingLeaseList = pendingLeaseList;
   }
 

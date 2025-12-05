@@ -4,12 +4,12 @@ export default class BusinessConstant {
   /**
    * 服务器地址
    */
-  static ROOT_SERVER = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }`;
+  static ROOT_SERVER = `${ IndexConstant.PROTOCOL }://${ IndexConstant.SERVER_IP }:7002`;
 
   /**
    * WebSocket服务器地址
    */
-  static WEBSOCKET_SERVER = `${ IndexConstant.SOCKET_PROTOCOL }://${ IndexConstant.SERVER_IP }:6003`;
+  static WEBSOCKET_SERVER = `${ IndexConstant.SOCKET_PROTOCOL }://${ IndexConstant.SERVER_IP }:7003`;
 
   /**
    * 执行回退操作

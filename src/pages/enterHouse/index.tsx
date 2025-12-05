@@ -18,9 +18,9 @@ import { HouseEntity } from "@/entities/HouseEntity";
 import HouseBusiness from "@/business/HouseBusiness";
 import ImageConstant from "@/constant/ImageConstant";
 import CodeConstant from "@/constant/CodeConstant";
-import houseStore from "@/stores/HouseStore";
-import authStore from "@/stores/AuthStore";
-import systemStore from "@/stores/SystemStore";
+import houseStore from "@/stores/house";
+import authStore from "@/stores/auth";
+import systemStore from "@/stores/system";
 import { HouseConstant } from "@/constant/HouseConstant";
 import useHouse from "@/hooks/useHouse";
 

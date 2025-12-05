@@ -7,15 +7,15 @@ interface IProps {
   style?: Object;
 }
 
-const TagComp = (props: IProps) => {
+const Tag = (props: IProps) => {
   return (
     <View
       className='tag-container'
-      style={ {backgroundColor: props.bgColor, ...props.style} }
+      style={{ backgroundColor: props.bgColor, ...props.style }}
     >
-      { props.content }
+      {props.content}
     </View>
   );
 };
 
-export default TagComp;
+export default Tag;
